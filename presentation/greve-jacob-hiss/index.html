@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>UPerformance – Greve Jacob Hiss</title>
+<!-- Presentation och offertförslag till Greve Jacob Hiss (2026-12-01). Samma innehåll som PDF:en från 2026-12-01 – bara formen är ny.
+     Skärm: bilderna skalas efter fönstret, ← → / mellanslag byter bild, F = helskärm. Utskrift (PDF): en bild per sida, 1440 × 810.
+     Bild 8 kör den riktiga hälsoappen (halsoapp/app.html) i en iPhone-ram när presentationen visas från projektets server;
+     i PDF:en och utan server står appens riktiga skärmbild där. -->
+<link rel="stylesheet" href="../../assets/typsnitt/typsnitt.css?v=1">
+<style>
+:root {
+  --ink: #0b1520; --ink-2: #12263a; --navy: #183653; --mint: #7ee0c3; --mint-djup: #0f6e57; --is: #a7d2ff; --ben: #f6f4ef;
+  --sand: #ece6dc; --text: #0b1520; --text-2: #4a5866; --text-3: #7d8894; --kant: rgb(11 21 32 / .09);
+  --rubrik: 'Poppins', system-ui, sans-serif; --brod: 'Inter', 'Manrope', system-ui, sans-serif;
+  --mjuk: cubic-bezier(.22, 1, .36, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #05090d; }
+body { font-family: var(--brod); color: var(--text); -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1, "cv11" 1; }
+
+/* ---------- Bilderna ---------- */
+.deck { position: relative; }
+.s { position: relative; width: 1440px; height: 810px; overflow: hidden; background: var(--ben); padding: 76px 96px 70px; display: flex; flex-direction: column; }
+.s.mork { background: radial-gradient(120% 90% at 12% 0%, #16304a 0%, var(--ink) 52%, #060c13 100%); color: #f3f6f8; }
+.s.sand { background: linear-gradient(160deg, #f4efe7, #ebe3d6); }
+.s.mork::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(40% 50% at 88% 92%, rgb(126 224 195 / .16), transparent 70%), radial-gradient(35% 45% at 6% 8%, rgb(90 160 255 / .18), transparent 70%); }
+.s > * { position: relative; }
+.s:not(.titel):not(.upplagg):not(.pif) { justify-content: center; }
+.s:not(.titel):not(.upplagg):not(.pif) > .fot { position: absolute; left: 96px; right: 96px; bottom: 56px; }
+
+.ogon { font: 600 13px/1 var(--brod); letter-spacing: .14em; text-transform: uppercase; color: var(--mint-djup); display: flex; align-items: center; gap: 10px; margin: 0 0 18px; }
+.ogon::before { content: ''; width: 22px; height: 2px; border-radius: 2px; background: currentColor; }
+.mork .ogon { color: var(--mint); }
+h1, h2 { font-family: var(--rubrik); font-weight: 600; letter-spacing: -.025em; margin: 0; }
+h2 { font-size: 46px; line-height: 1.08; max-width: 1050px; }
+h2 em, h1 em { font-style: normal; color: var(--mint-djup); }
+.mork h2 em, .mork h1 em { color: var(--mint); }
+p { margin: 0; }
+.ingress { font-size: 21px; line-height: 1.5; color: var(--text-2); max-width: 920px; }
+.mork .ingress { color: rgb(243 246 248 / .72); }
+.fot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; font-size: 13px; line-height: 1.5; color: var(--text-3); }
+.mork .fot { color: rgb(243 246 248 / .5); }
+.marke-litet { width: 34px; height: 34px; flex: none; color: var(--navy); opacity: .85; }
+.mork .marke-litet { color: #fff; }
+.sidnr { position: absolute; right: 96px; top: 80px; font: 500 13px/1 var(--brod); color: var(--text-3); letter-spacing: .04em; }
+.mork .sidnr { color: rgb(243 246 248 / .4); }
+
+/* kort */
+.kort { background: #fff; border-radius: 22px; padding: 30px 30px 32px; box-shadow: 0 0 0 1px var(--kant), 0 18px 40px -26px rgb(11 21 32 / .35); }
+.kort .etikett { font: 600 12px/1 var(--brod); letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); margin-bottom: 14px; }
+.kort h3 { font: 600 24px/1.2 var(--rubrik); letter-spacing: -.015em; margin: 0 0 12px; }
+.kort p { font-size: 17.5px; line-height: 1.55; color: var(--text-2); }
+.kort.mork-kort { background: linear-gradient(160deg, #183653, #0e2236); color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / .08) inset, 0 24px 50px -28px rgb(11 21 32 / .7); }
+.kort.mork-kort .etikett { color: var(--mint); }
+.kort.mork-kort p { color: rgb(255 255 255 / .74); }
+.mork .kort.glas { background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 1px 0 rgb(255 255 255 / .08); color: #fff; }
+.mork .kort.glas p { color: rgb(255 255 255 / .7); }
+.mork .kort.glas .etikett { color: rgb(255 255 255 / .5); }
+.rutnat { display: grid; gap: 22px; }
+.nr { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font: 600 19px/1 var(--rubrik); color: var(--ink); background: linear-gradient(140deg, #c8f5e6, var(--mint)); margin-bottom: 22px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .7); }
+
+/* U-märket */
+.u { display: inline-block; }
+.u svg { width: 100%; height: 100%; display: block; }
+.u .ring { fill: none; stroke: currentColor; stroke-width: 18; }
+.u .bokstav { fill: currentColor; }
+.ordmarke { display: flex; align-items: center; gap: 14px; font: 400 22px/1 var(--rubrik); letter-spacing: -.01em; }
+.ordmarke .u { width: 54px; height: 54px; }
+
+/* tabeller */
+table { width: 100%; border-collapse: collapse; font-size: 16.5px; }
+th { font: 600 12px/1 var(--brod); letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); text-align: left; padding: 0 0 16px; }
+td { padding: 17px 0; border-top: 1px solid var(--kant); color: var(--text-2); }
+td:first-child { color: var(--text); }
+.h { text-align: right; white-space: nowrap; }
+th.h { text-align: right; }
+tr.summa td { border-top: 1.5px solid var(--text); font-weight: 600; color: var(--text); font-size: 18px; padding-top: 20px; }
+.pris { font-variant-numeric: tabular-nums; }
+
+/* ---------- 1 Titel ---------- */
+.titel { padding: 0; flex-direction: row; }
+.titel .vanster { flex: 1; padding: 80px 0 72px 96px; display: flex; flex-direction: column; }
+.titel h1 { font-size: 78px; line-height: 1.02; letter-spacing: -.035em; margin: auto 0 26px; max-width: 780px; }
+.titel .ingress { font-size: 22px; max-width: 640px; }
+.titel .avs { margin-top: 44px; display: flex; gap: 18px; align-items: center; font-size: 15px; color: rgb(243 246 248 / .6); }
+.titel .avs b { color: #fff; font-weight: 600; }
+.titel .hoger { width: 520px; position: relative; }
+.flode { position: absolute; inset: 0; width: 100%; height: 100%; }
+.titel-marke { position: absolute; right: 120px; top: 50%; translate: 0 -50%; width: 230px; height: 230px; color: #fff; filter: drop-shadow(0 0 40px rgb(126 224 195 / .35)); }
+
+/* ---------- 2 Vilka vi är ---------- */
+.berattelse { grid-template-columns: 1fr 1fr 1fr; margin-top: 44px; }
+.berattelse .kort { padding: 28px 28px 30px; }
+.berattelse .ar { font: 600 13px/1 var(--brod); letter-spacing: .12em; color: var(--mint-djup); text-transform: uppercase; margin-bottom: 16px; }
+.personer { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+.person { display: grid; grid-template-columns: 150px 1fr; gap: 24px; align-items: center; padding: 18px; }
+.person img { width: 150px; height: 170px; object-fit: cover; border-radius: 16px; filter: grayscale(1) contrast(1.05); }
+.person .roll { font: 600 12px/1 var(--brod); letter-spacing: .12em; text-transform: uppercase; color: var(--mint-djup); margin-bottom: 10px; }
+.person h3 { margin-bottom: 8px; }
+
+/* ---------- 3 Varumärken ---------- */
+.varumarken { grid-template-columns: 1fr 1fr; margin-top: 52px; }
+.avsandare { margin-top: 40px; display: inline-flex; align-items: center; gap: 14px; align-self: flex-start; padding: 14px 24px 14px 16px; border-radius: 999px; background: var(--ink); color: #fff; font: 500 20px/1 var(--rubrik); }
+.avsandare .u { width: 34px; height: 34px; }
+.tm { font-size: .55em; vertical-align: super; opacity: .7; }
+.varumarken .kort { padding: 38px 40px; }
+.varumarken h3 { font-size: 34px; }
+
+/* ---------- 4 Tal ---------- */
+.tal { grid-template-columns: repeat(3, 1fr); margin-top: 50px; }
+.tal .stort { font: 600 64px/1 var(--rubrik); letter-spacing: -.035em; margin-bottom: 18px; color: var(--navy); }
+.tal p { font-size: 18px; color: var(--text); line-height: 1.45; }
+.mellan { margin-top: 38px; font-size: 21px; line-height: 1.5; max-width: 1080px; color: var(--text-2); }
+
+/* ---------- 5 Lösningen ---------- */
+.steg3 { grid-template-columns: repeat(3, 1fr); margin-top: 52px; }
+.steg3 .kort { padding: 34px; position: relative; overflow: hidden; }
+.steg3 .kort h3 { font-size: 30px; }
+.slogan { margin-top: 40px; font: 600 30px/1.1 var(--rubrik); letter-spacing: -.02em; color: var(--navy); }
+
+/* ---------- 6 Vad vi mäter ---------- */
+.mater { grid-template-columns: repeat(4, 1fr); margin-top: 50px; }
+.mater .kort { padding: 30px 28px 32px; }
+.mater .ikon { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; margin-bottom: 24px; background: rgb(15 110 87 / .09); color: var(--mint-djup); }
+.mater .mork-kort .ikon { background: rgb(126 224 195 / .14); color: var(--mint); }
+.mater .ikon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- 7 Testdagen ---------- */
+.foton { grid-template-columns: repeat(3, 1fr); margin-top: 44px; flex: 1; min-height: 0; }
+.foto { position: relative; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
+.foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(6 12 19 / .88), rgb(6 12 19 / .1) 55%, transparent); }
+.foto p { position: relative; z-index: 1; padding: 26px 26px 28px; color: #fff; font-size: 17px; line-height: 1.45; }
+.foto .nrlitet { display: block; font: 600 12px/1 var(--brod); letter-spacing: .12em; color: var(--mint); margin-bottom: 10px; }
+
+/* ---------- 8 Upplägget + appen ---------- */
+.upplagg { flex-direction: row; gap: 70px; padding-right: 70px; }
+.upplagg .text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.tidslinje { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; position: relative; }
+.tidslinje::before { content: ''; position: absolute; left: 22px; right: 22px; top: 22px; height: 2px; background: linear-gradient(90deg, var(--mint), var(--is)); opacity: .7; }
+.tl .prick { width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--kant), 0 8px 20px -10px rgb(11 21 32 / .4); display: grid; place-items: center; position: relative; margin-bottom: 22px; }
+.tl .prick::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(140deg, var(--mint), #3ab896); }
+.tl .nar { font: 600 12px/1.3 var(--brod); letter-spacing: .1em; text-transform: uppercase; color: var(--mint-djup); margin-bottom: 8px; }
+.tl h3 { font: 600 22px/1.2 var(--rubrik); margin: 0 0 8px; }
+.tl p { font-size: 15.5px; line-height: 1.5; color: var(--text-2); }
+.appruta { margin-top: auto; display: flex; gap: 18px; align-items: center; padding: 22px 26px; border-radius: 20px; background: var(--ink); color: #fff; }
+.appruta .appikon { width: 52px; height: 52px; flex: none; border-radius: 14px; background: linear-gradient(150deg, #1d3c5b, #0b1520); display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+.appruta .appikon .u { width: 30px; height: 30px; color: #fff; }
+.appruta .etikett { font: 600 12px/1 var(--brod); letter-spacing: .12em; color: var(--mint); margin-bottom: 7px; }
+.appruta p { font-size: 16px; line-height: 1.45; color: rgb(255 255 255 / .82); }
+
+/* iPhone 17 Pro-ramen (som hemsidans trio) – skärmen 402 × 874 skalad */
+.telefon-plats { width: 330px; flex: none; display: grid; place-items: center; position: relative; }
+.telefon-plats::before { content: ''; position: absolute; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, rgb(126 224 195 / .35), transparent); filter: blur(10px); }
+.iphone { --s: .72; position: relative; width: calc(402px * var(--s) + 22px); height: calc(874px * var(--s) + 22px); border-radius: 58px; padding: 11px;
+  background: linear-gradient(145deg, #5a6470, #2b323a 30%, #1a1f25 60%, #4a535d); box-shadow: 0 0 0 1px #0d1116, inset 0 0 0 1px rgb(255 255 255 / .18), 0 50px 80px -30px rgb(11 21 32 / .7), 0 20px 40px -20px rgb(11 21 32 / .5); }
+.iphone .skarm { position: relative; width: 100%; height: 100%; border-radius: 48px; overflow: hidden; background: #0b1520; box-shadow: 0 0 0 3px #000; }
+.iphone .skarm img, .iphone .skarm iframe { position: absolute; left: 0; top: 0; width: 402px; height: 874px; border: 0; transform: scale(var(--s)); transform-origin: 0 0; }
+.iphone .skarm img { width: 100%; height: 100%; transform: none; object-fit: cover; }
+.iphone .o { position: absolute; z-index: 3; left: 50%; top: 21px; translate: -50% 0; width: 96px; height: 28px; border-radius: 20px; background: #000; }
+.iphone .knapp-s { position: absolute; right: -3px; top: 190px; width: 4px; height: 76px; border-radius: 0 3px 3px 0; background: #3a424b; }
+.iphone .knapp-v { position: absolute; left: -3px; top: 150px; width: 4px; height: 44px; border-radius: 3px 0 0 3px; background: #3a424b; box-shadow: 0 60px 0 #3a424b; }
+.live-etikett { position: absolute; z-index: 4; bottom: -6px; left: 50%; translate: -50% 0; display: none; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #fff; color: var(--ink); font: 600 12.5px/1 var(--brod); box-shadow: 0 8px 20px -10px rgb(11 21 32 / .5); white-space: nowrap; }
+.live-etikett i { width: 7px; height: 7px; border-radius: 50%; background: #2bbf8e; box-shadow: 0 0 0 3px rgb(43 191 142 / .2); }
+.telefon-plats[data-live] .live-etikett { display: inline-flex; }
+
+/* ---------- 9 & 11 Tabeller ---------- */
+.tabellkort { margin-top: 40px; padding: 34px 40px 18px; }
+.villkorsrad { margin-top: 22px; font-size: 14px; color: var(--text-3); line-height: 1.5; max-width: 1100px; }
+.tva-tal { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+.tva-tal .kort { padding: 26px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.tva-tal .belopp { font: 600 40px/1 var(--rubrik); letter-spacing: -.03em; }
+.tva-tal .spar .belopp { color: var(--mint-djup); }
+.tva-tal p { font-size: 15px; max-width: 300px; }
+
+/* ---------- 10 Paketpris ---------- */
+.pristre { grid-template-columns: 1fr 1.25fr 1fr; margin-top: 56px; align-items: stretch; }
+.pristre .kort { padding: 40px 38px; display: flex; flex-direction: column; }
+.pristre .belopp { font: 600 64px/1 var(--rubrik); letter-spacing: -.04em; margin: 6px 0 16px; }
+.pristre .ord .belopp { text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: rgb(255 255 255 / .35); color: rgb(255 255 255 / .55); }
+.pristre .ert { background: linear-gradient(155deg, #c8f5e6, var(--mint) 55%, #4fc9a4); color: var(--ink); box-shadow: 0 30px 60px -28px rgb(126 224 195 / .8), inset 0 1px 0 rgb(255 255 255 / .6); transform: translateY(-14px); }
+.pristre .ert .etikett { color: rgb(11 21 32 / .6); }
+.pristre .ert .belopp { font-size: 84px; color: var(--ink) !important; }
+.pristre .glas:not(.ord) .belopp { color: #fff !important; }
+.pristre .ord .belopp { color: rgb(255 255 255 / .6) !important; }
+.pristre .ert p { color: rgb(11 21 32 / .78); font-size: 18px; }
+.spar-bricka { align-self: flex-start; margin-top: auto; padding: 9px 16px; border-radius: 999px; background: var(--ink); color: var(--mint); font: 600 14px/1 var(--brod); }
+
+/* ---------- 12 Play it forward ---------- */
+.pif { flex-direction: row; gap: 80px; align-items: center; }
+.pif .text { flex: 1; }
+.pif .ingress { margin-top: 30px; font-size: 20px; }
+.pif .ingress + .ingress { margin-top: 18px; }
+.pif .citat { margin-top: 40px; font: 600 30px/1.15 var(--rubrik); letter-spacing: -.02em; color: var(--navy); }
+.pif-bild { width: 380px; height: 380px; flex: none; border-radius: 50%; position: relative; display: grid; place-items: center; }
+.pif-bild::before { content: ''; position: absolute; inset: -40px; border-radius: 50%; background: radial-gradient(closest-side, rgb(126 224 195 / .35), transparent); }
+.pif-bild img { position: relative; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 8px rgb(255 255 255 / .6); filter: drop-shadow(0 30px 40px rgb(11 21 32 / .3)); }
+
+/* ---------- 13 Villkor ---------- */
+.villkor { grid-template-columns: 1fr 1fr; margin-top: 46px; }
+.villkor ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.villkor li { display: flex; gap: 14px; align-items: flex-start; font-size: 17.5px; line-height: 1.4; color: var(--text); }
+.villkor li::before { content: ''; flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%;
+  background: rgb(15 110 87 / .1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f6e57' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 13px no-repeat; }
+.villkor ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; counter-reset: n; }
+.villkor ol li::before { counter-increment: n; content: counter(n); background: linear-gradient(140deg, #c8f5e6, var(--mint)); display: grid; place-items: center; font: 600 12px/1 var(--rubrik); color: var(--ink); }
+.kontakt { margin-top: 30px; font-size: 16px; color: var(--text-2); }
+.kontakt b { color: var(--text); }
+
+/* ---------- 14 Slut ---------- */
+.slut { align-items: center; justify-content: center; text-align: center; }
+.slut .ordmarke { color: #fff; font-size: 30px; }
+.slut .ordmarke .u { width: 84px; height: 84px; }
+.slut h2 { font-size: 72px; margin: 46px auto 22px; letter-spacing: -.035em; }
+.slut .webb { font: 500 20px/1 var(--brod); color: var(--mint); letter-spacing: .02em; }
+
+/* ---------- 15 Paket ---------- */
+.paket { grid-template-columns: repeat(4, 1fr); margin-top: 46px; align-items: stretch; }
+.paket .kort { padding: 32px 28px; display: flex; flex-direction: column; }
+.paket .pk-pris { font: 600 36px/1 var(--rubrik); letter-spacing: -.03em; margin: 4px 0 18px; }
+.paket .pk-pris { color: var(--ink) !important; } .paket .mork-kort .pk-pris { color: var(--mint) !important; }
+.tal .stort { color: var(--navy) !important; } .tva-tal .belopp { color: var(--ink) !important; } .tva-tal .spar .belopp { color: var(--mint-djup) !important; }
+.paket h3 { font-size: 28px; margin-bottom: 4px; }
+
+/* ---------- 16 Tillval ---------- */
+.tillval { grid-template-columns: 1fr 1fr; margin-top: 40px; }
+.tillval .kort { padding: 30px 34px 14px; }
+.tillval td { padding: 14px 0; font-size: 16px; }
+
+/* ---------- Skärm: skala, navigering ---------- */
+@media screen {
+  /* låst på plats: ingenting (appen i telefonen, fokus, tangenter) kan rulla bort bilderna */
+  html, body { overflow: clip; overscroll-behavior: none; height: 100%; }
+  .deck { position: fixed; inset: 0; overflow: clip; contain: strict; }
+  .s { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; translate: -50% -50%; scale: var(--skala, 1); opacity: 0; pointer-events: none; transition: opacity .45s var(--mjuk); box-shadow: 0 30px 80px rgb(0 0 0 / .5); }
+  .s[data-aktiv] { opacity: 1; pointer-events: auto; }
+  .s[data-aktiv] .in { animation: in .7s var(--mjuk) both; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
+  .rad { position: fixed; left: 50%; bottom: 18px; translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 999px; background: rgb(20 28 36 / .7); backdrop-filter: blur(16px); color: #fff; font: 500 13px/1 var(--brod); opacity: 0; transition: opacity .3s; z-index: 10; }
+  body:hover .rad, .rad:focus-within { opacity: 1; }
+  .rad button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgb(255 255 255 / .1); color: #fff; cursor: pointer; font-size: 16px; }
+  .rad button:hover { background: rgb(255 255 255 / .2); }
+}
+@keyframes in { from { opacity: 0; translate: 0 16px; } } /* translate (inte transform) – transform är ledig för korten som lutar */
+/* Flödet (samma som inloggningen och hemsidan): en duk bakom innehållet på de mörka bilderna */
+.flode-duk { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.s.mork > :not(.flode-duk) { z-index: 1; }
+/* korten lutar efter pekaren (som hemsidans paket) */
+.kort, .foto { transform: perspective(1000px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg)); transition: transform .5s var(--mjuk); }
+.kort[data-lutar], .foto[data-lutar] { transition: transform .12s linear; }
+.kort { position: relative; }
+.kort::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / .2), transparent 65%); }
+.kort[data-lutar]::after { opacity: 1; }
+/* hemsidans premiumram: ett ljus som vandrar runt kanten (konisk gradient som vrids inuti en stilla mask) */
+.prem-ram { position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; pointer-events: none; overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.prem-ram i { position: absolute; left: 50%; top: 50%; width: 160%; aspect-ratio: 1; translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0 62%, #fff 80%, #a7d2ff 86%, transparent 94%); animation: prem-varv 4.5s linear infinite; }
+.prem-ram i + i { animation-duration: 7s; animation-direction: reverse; opacity: .5; }
+.prem-glod { position: absolute; inset: -18px; border-radius: 36px; pointer-events: none; z-index: -1; background: radial-gradient(closest-side, rgb(126 224 195 / .55), transparent); animation: prem-glod 3.6s ease-in-out infinite; }
+.s:not([data-aktiv]) :is(.prem-ram i, .prem-glod) { animation-play-state: paused; }
+@keyframes prem-varv { to { rotate: 360deg; } }
+@keyframes prem-glod { 50% { opacity: .55; scale: .96; } }
+@media print { .prem-ram, .prem-glod { display: none; } }
+@media (prefers-reduced-motion: reduce) { .s, .s[data-aktiv] .in { transition: none; animation: none; } }
+
+/* ---------- Utskrift: en bild per sida ---------- */
+@page { size: 1440px 810px; margin: 0; }
+@media print {
+  html, body { background: none; }
+  .s { page-break-after: always; break-after: page; }
+  .rad { display: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="rington" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ee0c3"/><stop offset="1" stop-color="#a7d2ff"/></linearGradient>
+    <symbol id="u" viewBox="0 0 396 395"><path fill="none" stroke="currentColor" stroke-width="18" d="M198,10c103.9,0,188,84,188,187.5s-84.1,187.5-188,187.5S10,301,10,197.5,94.1,10,198,10Z"/><path fill="currentColor" d="M177.5,127.8v88.6c0,7.3,1.6,13,4.7,17.3,3.3,4.1,8.4,6.2,15.5,6.2s12.4-2.1,15.8-6.2c3.4-4.3,5.1-10.1,5.1-17.3v-88.6h49.1v88.6c0,14.9-3.1,27.8-9.3,38.4-6.2,10.5-14.7,18.4-25.5,23.8-10.8,5.3-22.9,8-36.2,8s-25.2-2.7-35.5-8c-10.2-5.3-18.2-13.2-24-23.8-5.8-10.5-8.7-23.3-8.7-38.4v-88.6h49.1-.1Z"/></symbol>
+  </defs>
+</svg>
+
+<main class="deck">
+
+<!-- 1 Titel -->
+<section class="s mork titel" aria-label="1">
+  <div class="vanster">
+    <div class="ordmarke in"><span class="u"><svg><use href="#u"/></svg></span>Performance</div>
+    <h1 class="in" style="--i:1">Testa dig som eliten.<br>Varje medarbetare → sitt <em>bästa jag.</em></h1>
+    <p class="ogon in" style="--i:2;margin:0 0 16px">Förslag till Greve Jacob Hiss · December 2026</p>
+    <p class="ingress in" style="--i:3">UP Personal Best – presentation och offertförslag för 200 montörer, servicetekniker och medarbetare</p>
+    <p class="avs in" style="--i:4"><span><b>Gustav Svensson</b>, CEO</span><span>·</span><span>uperformance.se</span></p>
+  </div>
+  <div class="hoger">
+        <span class="u titel-marke"><svg viewBox="0 0 396 395"><path fill="rgb(255 255 255 / .04)" stroke="url(#rington)" stroke-width="10" d="M198,10c103.9,0,188,84,188,187.5s-84.1,187.5-188,187.5S10,301,10,197.5,94.1,10,198,10Z"/><path fill="#fff" d="M177.5,127.8v88.6c0,7.3,1.6,13,4.7,17.3,3.3,4.1,8.4,6.2,15.5,6.2s12.4-2.1,15.8-6.2c3.4-4.3,5.1-10.1,5.1-17.3v-88.6h49.1v88.6c0,14.9-3.1,27.8-9.3,38.4-6.2,10.5-14.7,18.4-25.5,23.8-10.8,5.3-22.9,8-36.2,8s-25.2-2.7-35.5-8c-10.2-5.3-18.2-13.2-24-23.8-5.8-10.5-8.7-23.3-8.7-38.4v-88.6h49.1-.1Z"/></svg></span>
+  </div>
+</section>
+
+<!-- 2 Vilka vi är -->
+<section class="s" aria-label="2">
+  <p class="ogon in">Vilka vi är</p>
+  <h2 class="in" style="--i:1">Det började med ett lag som <em>inte borde ha vunnit</em></h2>
+  <div class="rutnat berattelse">
+    <div class="kort in" style="--i:2"><p class="ar">Slutet av 70-talet</p><p>IFK Göteborg – hantverkare som spelade på halvtid – mätte varje spelare, gav var och en en egen plan och nådde toppen i Europa.</p></div>
+    <div class="kort in" style="--i:3"><p class="ar">Mönstret</p><p>I decennier såg Dale Reese skador som hade gått att undvika om någon mätt och följt upp i tid.</p></div>
+    <div class="kort in" style="--i:4"><p class="ar">Mötet</p><p>I landslaget mötte Dale Gustav Svensson. Frågan blev: varför gör inte alla så här? Svaret blev UPerformance, sedan 2020.</p></div>
+  </div>
+  <div class="personer">
+    <div class="kort person in" style="--i:5"><img src="bilder/s2-0.jpeg" alt="Gustav Svensson"><div><p class="roll">CEO</p><h3>Gustav Svensson</h3><p>32 landskamper, VM 2018 och EM 2020. Svensk mästare och MLS Cup-vinnare.</p></div></div>
+    <div class="kort person in" style="--i:6"><img src="bilder/s2-1.jpeg" alt="Dale Reese"><div><p class="roll">Medicinskt ansvarig</p><h3>Dale Reese</h3><p>Idrottsskadeterapeut från IFK Göteborg, sedan klubb- och landslag i Europa.</p></div></div>
+  </div>
+</section>
+
+<!-- 3 Varumärken -->
+<section class="s sand" aria-label="3">
+  <p class="ogon in">Vilka vi är</p>
+  <h2 class="in" style="--i:1">En avsändare, <em>två varumärken</em></h2>
+  <div class="avsandare in" style="--i:2"><span class="u"><svg><use href="#u"/></svg></span>UPerformance</div>
+  <div class="rutnat varumarken">
+    <div class="kort in" style="--i:3"><p class="etikett">Elitklubbar</p><h3>UP Baseline<span class="tm">™</span></h3><p>Everything starts with a baseline. Metoden vi använder i elitfotbollen för att förebygga skador och följa spelarna över tid.</p></div>
+    <div class="kort mork-kort in" style="--i:4"><p class="etikett">Företag – det ni köper</p><h3>UP Personal Best<span class="tm">™</span></h3><p>Samma metod, anpassad för arbetslivet. Varje medarbetare mäts mot sig själv och tränar mot sitt eget bästa.</p></div>
+  </div>
+</section>
+
+<!-- 4 Varför -->
+<section class="s" aria-label="4">
+  <p class="ogon in">Varför det spelar roll</p>
+  <h2 class="in" style="--i:1">En hissmontörs arbetsdag är <em>ett fysiskt pass</em></h2>
+  <div class="rutnat tal">
+    <div class="kort in" style="--i:2"><p class="stort">1 av 4</p><p>Ungefär var fjärde sysselsatt i Sverige har besvär som orsakats av arbetet.</p></div>
+    <div class="kort in" style="--i:3"><p class="stort">Nr 1</p><p>Belastningsskador dominerar bland arbetssjukdomarna – hos både kvinnor och män.</p></div>
+    <div class="kort in" style="--i:4"><p class="stort">Axel &amp; knä</p><p>Arbete ovanför axelhöjd och under knähöjd, i trånga schakt och på stegar, pekas ut som riskfaktorer för belastning.</p></div>
+  </div>
+  <p class="mellan in" style="--i:5">Tunga komponenter, vridna arbetsställningar och mycket tid i bil. Den som vet var kroppen är svag kan träna bort risken – innan den blir en sjukskrivning.</p>
+  <div class="fot"><span>Källor: Arbetsmiljöverket, Arbetsorsakade besvär 2024; Arbetsmiljöverket, Ett hållbart arbetsliv; AFS 2012:2 Belastningsergonomi</span><span class="u marke-litet"><svg><use href="#u"/></svg></span></div>
+</section>
+
+<!-- 5 Lösningen -->
+<section class="s" aria-label="5">
+  <p class="ogon in">Lösningen</p>
+  <h2 class="in" style="--i:1">UP Personal Best™ – <em>proaktivt</em> istället för reaktivt</h2>
+  <div class="rutnat steg3">
+    <div class="kort in" style="--i:2"><div class="nr">1</div><h3>Mät</h3><p>Varje medarbetare testas på plats hos er. Testerna är anpassade efter montörens arbetsställningar och ger en individuell riskprofil.</p></div>
+    <div class="kort in" style="--i:3"><div class="nr">2</div><h3>Agera</h3><p>Personlig återkoppling och ett eget program i UPerformance App – för att stärka just de svaga länkarna.</p></div>
+    <div class="kort in" style="--i:4"><div class="nr">3</div><h3>Följ upp</h3><p>Andra testet visar utvecklingen. Ni får insikter på gruppnivå – aldrig enskildas data.</p></div>
+  </div>
+  <p class="slogan in" style="--i:5">Sluta gissa. Börja mäta.</p>
+</section>
+
+<!-- 6 Vad vi mäter -->
+<section class="s" aria-label="6">
+  <p class="ogon in">Vad vi mäter</p>
+  <h2 class="in" style="--i:1">Rörelse, styrka och <em>de medicinska värdena</em></h2>
+  <div class="rutnat mater">
+    <div class="kort in" style="--i:2"><div class="ikon"><svg viewBox="0 0 24 24"><path d="M9 4h6M12 4v3M5 9h14l-1 11H6z"/><path d="M9 13h6M9 16h4"/></svg></div><p class="etikett">Bas</p><h3>Grunden</h3><p>Hälsodeklaration, BMI, branschanpassat rörlighetstest och individuell riskprofil.</p></div>
+    <div class="kort in" style="--i:3"><div class="ikon"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M7 21l3-6 3 2v4M13 17l3-5-4-3-4 3M16 12l3 1"/></svg></div><p class="etikett">Rörelse</p><h3>Funktions&shy;screening</h3><p>Rörelsekvalitet och asymmetrier – där belastningsskadorna börjar.</p></div>
+    <div class="kort in" style="--i:4"><div class="ikon"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg></div><p class="etikett">Styrka</p><h3>Styrketest</h3><p>Kraften som bär lyft och tunga moment hela arbetsdagen.</p></div>
+    <div class="kort mork-kort in" style="--i:5"><div class="ikon"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></div><p class="etikett">Medicinskt</p><h3>Blod &amp; EKG</h3><p>Blodprover, EKG, blodtryck och spirometri – via vår legitimerade medicinska partner.</p></div>
+  </div>
+  <p class="mellan in" style="--i:6">Rörelse och styrka två gånger per år. Medicinskt paket en gång per år.</p>
+</section>
+
+<!-- 7 Testdagen -->
+<section class="s" aria-label="7">
+  <p class="ogon in">Testdagen</p>
+  <h2 class="in" style="--i:1">Så går det till</h2>
+  <div class="rutnat foton">
+    <div class="foto in" style="--i:2"><img src="bilder/s7-0.jpeg" alt=""><p><span class="nrlitet">01</span>Rörelse och styrka mäts och analyseras – på plats hos er.</p></div>
+    <div class="foto in" style="--i:3"><img src="bilder/s7-1.jpeg" alt=""><p><span class="nrlitet">02</span>Medicinska värden: blodtryck, blodprover, EKG och spirometri (genom tredjepart).</p></div>
+    <div class="foto in" style="--i:4"><img src="bilder/s7-2.jpeg" alt=""><p><span class="nrlitet">03</span>Resultatet gås igenom direkt – och följer med in i appen.</p></div>
+  </div>
+</section>
+
+<!-- 8 Upplägget + appen -->
+<section class="s upplagg" aria-label="8">
+  <div class="text">
+    <p class="ogon in">Upplägget</p>
+    <h2 class="in" style="--i:1">Ett år med <em>UPerformance</em></h2>
+    <div class="tidslinje">
+      <div class="tl in" style="--i:2"><div class="prick"></div><p class="nar">Omgång 1 · [vår 2027]</p><h3>Utgångsläget</h3><p>Bas, funktionsscreening, styrketest och medicinskt paket – på plats hos er.</p></div>
+      <div class="tl in" style="--i:3"><div class="prick"></div><p class="nar">Hela året</p><h3>Träna rätt</h3><p>Personlig återkoppling och ett eget program i UPerformance App, anpassat efter varje medarbetares resultat.</p></div>
+      <div class="tl in" style="--i:4"><div class="prick"></div><p class="nar">Omgång 2 · [höst 2027]</p><h3>Utvecklingen</h3><p>Rörelse och styrka mäts igen. Nu syns progressionen – för individen och för er som arbetsgivare.</p></div>
+    </div>
+    <div class="appruta in" style="--i:5"><span class="appikon"><span class="u"><svg><use href="#u"/></svg></span></span><div><p class="etikett">UPERFORMANCE APP</p><p>Via vår app följer vi varje medarbetare och notifierar hen till att nå sina uppsatta mål – hela vägen mellan testerna.</p></div></div>
+  </div>
+  <div class="telefon-plats in" style="--i:3" data-telefon>
+    <div class="iphone"><span class="knapp-s"></span><span class="knapp-v"></span>
+      <div class="skarm"><img src="bilder/app-start.jpg" alt="UPerformance App – startskärmen"><span class="o"></span></div>
+    </div>
+    <span class="live-etikett"><i></i>Appen live – prova själv</span>
+  </div>
+</section>
+
+<!-- 9 Det här ingår -->
+<section class="s" aria-label="9">
+  <p class="ogon in">Offertförslag · Greve Jacob Hiss</p>
+  <h2 class="in" style="--i:1">Det här ingår <em>per medarbetare</em></h2>
+  <div class="kort tabellkort in" style="--i:2">
+    <table>
+      <thead><tr><th>Ingår</th><th>Frekvens</th><th class="h">Ordinarie pris</th><th class="h">Per år</th></tr></thead>
+      <tbody>
+        <tr><td>Bas – hälsodeklaration, BMI, branschanpassat rörlighetstest, riskprofil</td><td>2 ggr/år</td><td class="h pris">1 995 kr</td><td class="h pris">3 990 kr</td></tr>
+        <tr><td>Funktionsscreening (rörelse)</td><td>2 ggr/år</td><td class="h pris">695 kr</td><td class="h pris">1 390 kr</td></tr>
+        <tr><td>Styrketest (styrka)</td><td>2 ggr/år</td><td class="h pris">545 kr</td><td class="h pris">1 090 kr</td></tr>
+        <tr><td>Medicinskt paket – blodprover, EKG, blodtryck, spirometri</td><td>1 gång/år</td><td class="h pris">2 495 kr</td><td class="h pris">2 495 kr</td></tr>
+        <tr class="summa"><td colspan="3">Ordinarie värde per medarbetare och år</td><td class="h pris">8 965 kr</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="villkorsrad in" style="--i:3">Alla priser exklusive moms. Paketpriset baseras på ett avtal om 3 år. Medicinskt paket utförs av UPerformance legitimerade medicinska partner.</p>
+</section>
+
+<!-- 10 Paketpris -->
+<section class="s mork" aria-label="10">
+  <p class="ogon in">Paketpris</p>
+  <h2 class="in" style="--i:1">Allt ovan – för <em>nästan halva priset</em></h2>
+  <div class="rutnat pristre">
+    <div class="kort glas ord in" style="--i:2"><p class="etikett">Ordinarie</p><p class="belopp">8 965 kr</p><p>per medarbetare och år</p></div>
+    <div class="kort ert in" style="--i:3"><span class="prem-glod" aria-hidden="true"></span><span class="prem-ram" aria-hidden="true"><i></i><i></i></span><p class="etikett">Ert paketpris</p><p class="belopp">4 995 kr</p><p>per medarbetare och år.</p><span class="spar-bricka">Ni sparar 3 970 kr (44 %)</span></div>
+    <div class="kort glas in" style="--i:4"><p class="etikett">+ UPerformance App</p><p class="belopp">79 kr</p><p>per användare och månad (948 kr per år)</p></div>
+  </div>
+  <div class="fot"><span>Priser exklusive moms.</span><span class="u marke-litet"><svg><use href="#u"/></svg></span></div>
+</section>
+
+<!-- 11 Total investering -->
+<section class="s" aria-label="11">
+  <p class="ogon in">Offertförslag · 200 medarbetare</p>
+  <h2 class="in" style="--i:1">Er totala <em>investering per år</em></h2>
+  <div class="kort tabellkort in" style="--i:2">
+    <table>
+      <thead><tr><th>Del</th><th>Beräkning</th><th class="h">Per år</th></tr></thead>
+      <tbody>
+        <tr><td>UP Personal Best – tester och medicinskt paket</td><td class="pris">200 × 4 995 kr</td><td class="h pris">999 000 kr</td></tr>
+        <tr><td>UPerformance App</td><td class="pris">200 × 79 kr × 12 mån</td><td class="h pris">189 600 kr</td></tr>
+        <tr class="summa"><td colspan="2">Total investering</td><td class="h pris">1 188 600 kr</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tva-tal">
+    <div class="kort in" style="--i:3"><div><p class="etikett" style="font:600 12px/1 var(--brod);letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin-bottom:10px">Ordinarie värde</p><p>Samma innehåll till ordinarie pris, inklusive app.</p></div><p class="belopp pris">1 982 600 kr</p></div>
+    <div class="kort spar in" style="--i:4"><div><p class="etikett" style="font:600 12px/1 var(--brod);letter-spacing:.12em;text-transform:uppercase;color:var(--mint-djup);margin-bottom:10px">Ni sparar</p><p>per år jämfört med ordinarie pris.</p></div><p class="belopp pris">794 000 kr</p></div>
+  </div>
+  <div class="fot"><span>Alla belopp exklusive moms. Beräknat på 200 medarbetare.</span><span class="u marke-litet"><svg><use href="#u"/></svg></span></div>
+</section>
+
+<!-- 12 Play it forward -->
+<section class="s sand pif" aria-label="12">
+  <div class="text">
+    <p class="ogon in">Play it forward</p>
+    <h2 class="in" style="--i:1">Er rörelse blir <em>någon annans start</em></h2>
+    <p class="ingress in" style="--i:2">10 % av er testinvestering går till rörelse för unga. Det ingår för alla våra kunder och redovisas varje år.</p>
+    <p class="ingress in" style="--i:3">Ni väljer mottagare – en förening eller organisation som främjar rörelse för unga, gärna i närområdet. Väljer ni ingen går det till UNICEF.</p>
+    <p class="citat in" style="--i:4">Din rörelse blir någon annans start.</p>
+  </div>
+  <div class="pif-bild in" style="--i:3"><img src="bilder/s12-0.png" alt="Play it forward 2027"></div>
+</section>
+
+<!-- 13 Villkor -->
+<section class="s" aria-label="13">
+  <p class="ogon in">Villkor och nästa steg</p>
+  <h2 class="in" style="--i:1">Så kommer <em>vi igång</em></h2>
+  <div class="rutnat villkor">
+    <div class="kort in" style="--i:2"><p class="etikett">Villkor</p>
+      <ul><li>Priser exklusive moms</li><li>Avtalsperiod 3 år</li><li>Paketpris baserat på 200 medarbetare</li><li>Testerna genomförs på plats hos er</li><li>Medicinskt paket via legitimerad medicinsk partner</li><li>Offerten gäller till och med [datum]</li></ul></div>
+    <div class="kort mork-kort in" style="--i:3"><p class="etikett">Nästa steg</p>
+      <ol style="color:#fff"><li style="color:#fff">Avstämning med HR och ledning</li><li style="color:#fff">Planera testdagar runt schema och jourer</li><li style="color:#fff">Kickoff och första testomgång [månad 2027]</li></ol></div>
+  </div>
+  <p class="kontakt in" style="--i:4"><b>Gustav Svensson</b>, CEO · uperformance.se</p>
+</section>
+
+<!-- 14 Slut -->
+<section class="s mork slut" aria-label="14">
+  <div class="ordmarke in" style="justify-content:center"><span class="u"><svg><use href="#u"/></svg></span>Performance</div>
+  <h2 class="in" style="--i:1">Sluta gissa. <em>Börja mäta.</em></h2>
+  <p class="webb in" style="--i:2">uperformance.se</p>
+</section>
+
+<!-- 15 Paket (extrabild) -->
+<section class="s" aria-label="15">
+  <p class="ogon in">Extrabild · UP Personal Best</p>
+  <h2 class="in" style="--i:1">Våra paket</h2>
+  <div class="rutnat paket">
+    <div class="kort in" style="--i:2"><p class="etikett">Grunden</p><h3>Bas</h3><p class="pk-pris">1 995 kr</p><p>Hälsodeklaration, BMI, branschanpassat rörlighetstest, individuell riskprofil och UPerformance App (introperiod).</p></div>
+    <div class="kort in" style="--i:3"><p class="etikett">Rörelse</p><h3>Bas+</h3><p class="pk-pris">3 495 kr</p><p>Bas plus handgreppstyrka, mobilitetsmätning och funktionsscreening.</p></div>
+    <div class="kort in" style="--i:4"><p class="etikett">Prestation</p><h3>Bas++</h3><p class="pk-pris">4 495 kr</p><p>Bas plus prestationspaket (styrka, hopp, mjölksyra, handgreppstyrka), funktionsscreening och mobilitetsmätning.</p></div>
+    <div class="kort mork-kort in" style="--i:5"><span class="prem-ram" aria-hidden="true"><i></i></span><p class="etikett">Efter era behov</p><h3>Skräddarsytt</h3><p class="pk-pris">Offereras</p><p>Bygg ert eget med tillval. Medicinskt paket – blod, EKG, blodtryck, spirometri – kan läggas till på alla paket.</p></div>
+  </div>
+  <div class="fot"><span>Pris per medarbetare och testtillfälle, exklusive moms.</span><span class="u marke-litet"><svg><use href="#u"/></svg></span></div>
+</section>
+
+<!-- 16 Tillval (extrabild) -->
+<section class="s" aria-label="16">
+  <p class="ogon in">Extrabild · Tillvalsmeny</p>
+  <h2 class="in" style="--i:1">Forma ert test eller <em>komplettera med fler tester</em></h2>
+  <div class="rutnat tillval">
+    <div class="kort in" style="--i:2"><table><thead><tr><th>Tester</th><th class="h">Pris</th></tr></thead><tbody>
+      <tr><td>Funktionsscreening</td><td class="h pris">695 kr</td></tr><tr><td>Styrketest</td><td class="h pris">545 kr</td></tr><tr><td>Hopp-/spänsttest</td><td class="h pris">545 kr</td></tr>
+      <tr><td>Mobilitetsmätning</td><td class="h pris">495 kr</td></tr><tr><td>Mjölksyretest</td><td class="h pris">495 kr</td></tr><tr><td>Handgreppstyrka</td><td class="h pris">395 kr</td></tr></tbody></table></div>
+    <div class="kort in" style="--i:3"><table><thead><tr><th>Paket och tjänster</th><th class="h">Pris</th></tr></thead><tbody>
+      <tr><td>Prestationspaket – fyra prestationstester</td><td class="h pris">1 695 kr</td></tr><tr><td>Medicinskt paket – blod, EKG, blodtryck, spirometri</td><td class="h pris">Offereras</td></tr>
+      <tr><td>Vasaloppet eller Göteborgsvarvet</td><td class="h pris">2 495 kr</td></tr><tr><td>Uppföljning och coaching</td><td class="h pris">895 kr</td></tr>
+      <tr><td>UPerformance App, per månad</td><td class="h pris">79 kr</td></tr><tr><td>Team Insights, per företag och år</td><td class="h pris">4 995 kr</td></tr></tbody></table></div>
+  </div>
+  <div class="fot"><span>Pris per medarbetare och tillfälle om inget annat anges, exklusive moms. Tillvalen läggs ovanpå Bas.</span><span class="u marke-litet"><svg><use href="#u"/></svg></span></div>
+</section>
+
+</main>
+<nav class="rad" aria-label="Bilder"><button type="button" data-forra aria-label="Föregående">←</button><span data-raknare>1 / 16</span><button type="button" data-nasta aria-label="Nästa">→</button><button type="button" data-hel aria-label="Helskärm">⤢</button></nav>
+
+<script>
+(() => {
+  'use strict';
+  const bilder = [...document.querySelectorAll('.s')];
+  // sidnummer i hörnet (inte på titel och slut)
+  bilder.forEach((s, i) => { if (!s.matches('.titel, .slut, .upplagg')) s.insertAdjacentHTML('beforeend', `<span class="sidnr">${String(i + 1).padStart(2, '0')}</span>`); });
+
+  /* Flödet – samma silkesband som inloggningssidan (crm/logga-in.js) och hemsidans hjälte: ett trettiotal hårfina linjer som vrider
+     sig och böljar i en mjuk U-form, mint → is, och följer musen svagt. En duk per mörk bild; alla ritas en gång direkt (så att PDF:en
+     får bilden), sedan rör sig bara den bild som visas. */
+  const lugn = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const floden = [...document.querySelectorAll('.s.mork')].map((s) => {
+    const duk = document.createElement('canvas'); duk.className = 'flode-duk'; duk.setAttribute('aria-hidden', 'true'); s.prepend(duk);
+    const g = duk.getContext('2d'); const k = 1; const b = duk.width = 1440 * k, h = duk.height = 810 * k;
+    const ton = g.createLinearGradient(0, 0, b, 0);
+    ton.addColorStop(0, '#6fb6ff'); ton.addColorStop(.3, '#a7d2ff'); ton.addColorStop(.55, '#8fe6cf'); ton.addColorStop(.8, '#7ee0c3'); ton.addColorStop(1, '#6fb6ff');
+    const titel = s.classList.contains('titel');
+    const f = { s, t: 3, fram: 1, cx: 0, cy: 0 };
+    f.rita = (synlig) => {
+      const t = f.t, steg = 12 * k, TRADAR = 34, PI = Math.PI;
+      const sy = h * (titel ? .76 : .86), U = h * (titel ? .26 : .18), W = 80 * k;
+      const mitt = (u) => { const kant = (u - .5) * 2; return sy - kant * kant * U + Math.sin(u * 2.3 * PI + t * .28 + f.cx * .5) * 26 * k + Math.sin(u * 5.1 * PI - t * .19) * 9 * k + f.cy * 14 * k; };
+      g.clearRect(0, 0, b, h); g.globalCompositeOperation = 'lighter'; g.strokeStyle = ton; g.lineCap = 'round';
+      const slut = b * synlig * 1.1;
+      for (let j = 0; j < TRADAR; j++) {
+        const v = j / (TRADAR - 1) - .5; let ds = 0, n = 0; g.beginPath();
+        for (let x = -steg; x <= Math.min(b + steg, slut); x += steg) {
+          const u = x / b, bredd = W * (.42 + .58 * (.5 + .5 * Math.sin(u * 2.9 * PI + t * .21 + 1.1)));
+          const vrid = u * 2.6 * PI + t * .24 + Math.sin(u * 4.2 + t * .17) * .7 + f.cx * .35;
+          const y = mitt(u) + v * 2 * bredd * Math.cos(vrid) + Math.sin(u * 9 + j * .4 + t * .5) * 1.4 * k;
+          ds += v * Math.sin(vrid); n++; if (x <= -steg + .5) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        if (n < 2) continue;
+        const djup = Math.max(0, Math.min(1, .5 + ds / n));
+        g.globalAlpha = (.07 + .3 * djup) * (.45 + .55 * (1 - Math.abs(v) * .9)) * synlig; g.lineWidth = (.6 + .9 * djup) * k; g.stroke();
+      }
+      g.beginPath(); for (let x = -steg; x <= Math.min(b + steg, slut); x += steg * 2) { const y = mitt(x / b); if (x <= -steg + .5) g.moveTo(x, y); else g.lineTo(x, y); }
+      g.globalAlpha = .05 * synlig; g.lineWidth = W * 1.5; g.stroke(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    };
+    f.rita(1);
+    return f;
+  });
+
+  if (matchMedia('print').matches) return;
+
+  // Skärmläget: en bild i taget, skalad efter fönstret
+  let nu = Math.max(0, Math.min(bilder.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  const rakn = document.querySelector('[data-raknare]');
+  const skala = () => document.documentElement.style.setProperty('--skala', Math.min(innerWidth / 1440, innerHeight / 810));
+  const visa = (i) => {
+    nu = Math.max(0, Math.min(bilder.length - 1, i));
+    bilder.forEach((s, j) => s.toggleAttribute('data-aktiv', j === nu));
+    rakn.textContent = `${nu + 1} / ${bilder.length}`;
+    history.replaceState(null, '', '#' + (nu + 1));
+    // appen kör bara när bild 8 visas – annars står den stilla (3D:n i telefonen drog kraft från de andra bilderna)
+    if (bilder[nu].querySelector('[data-telefon]')) liveApp(); else pausaApp();
+    flodeNu = floden.find((f) => f.s === bilder[nu]) || null; if (flodeNu && !lugn) { flodeNu.fram = 0; startaFlode(); }
+    if (!lugn) raknaUpp(bilder[nu]);
+  };
+  // Flödet på bilden som visas (ritas in från vänster som på inloggningen, följer musen svagt)
+  let flodeNu = null, flodeRaf = 0, forra = 0, musX = 0, musY = 0;
+  addEventListener('pointermove', (e) => { musX = e.clientX / innerWidth * 2 - 1; musY = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+  function startaFlode() {
+    if (flodeRaf) return; forra = 0;
+    const loop = (tid) => {
+      flodeRaf = 0; const f = flodeNu; if (!f || document.hidden) return;
+      const dt = Math.min(.05, (tid - (forra || tid)) / 1000); forra = tid;
+      f.t += dt; f.fram = Math.min(1, f.fram + dt / 1.8);
+      f.cx += (musX - f.cx) * Math.min(1, dt * 1.2); f.cy += (musY - f.cy) * Math.min(1, dt * 1.2);
+      f.rita(1 - Math.pow(1 - f.fram, 3));
+      flodeRaf = requestAnimationFrame(loop);
+    };
+    flodeRaf = requestAnimationFrame(loop);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) startaFlode(); });
+  // Räkneverk (som hemsidans nyckeltal): beloppen räknas upp när bilden visas
+  const fmt = (n) => Math.round(n).toLocaleString('sv-SE').replace(/\u00a0/g, ' ');
+  function raknaUpp(s) {
+    s.querySelectorAll('.belopp, .stort, .pk-pris, tr.summa .pris').forEach((el, i) => {
+      if (!el.dataset.mal) el.dataset.mal = el.textContent;
+      const m = el.dataset.mal.match(/^([\d\s]+)(\s*kr)$/); if (!m) return;
+      const mal = +m[1].replace(/\s/g, ''), svans = m[2], t0 = performance.now() + 250 + i * 90, lang = 1300;
+      const steg = (tid) => { const p = Math.min(1, Math.max(0, (tid - t0) / lang)); el.textContent = fmt(mal * (1 - Math.pow(1 - p, 4))) + svans; if (p < 1) requestAnimationFrame(steg); else el.textContent = el.dataset.mal; };
+      el.textContent = '0' + svans; requestAnimationFrame(steg);
+    });
+  }
+  // Korten lutar efter pekaren och får ett ljus där musen är (bara med mus)
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !lugn) {
+    let senast = null;
+    document.addEventListener('pointermove', (e) => {
+      const k = e.target.closest && e.target.closest('.s[data-aktiv] :is(.kort, .foto)');
+      if (senast && senast !== k) { senast.removeAttribute('data-lutar'); senast.style.removeProperty('--rx'); senast.style.removeProperty('--ry'); }
+      senast = k; if (!k) return;
+      const r = k.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      k.setAttribute('data-lutar', ''); k.style.setProperty('--rx', ((px - .5) * 7).toFixed(2) + 'deg'); k.style.setProperty('--ry', ((.5 - py) * 7).toFixed(2) + 'deg');
+      k.style.setProperty('--mx', (px * 100).toFixed(1) + '%'); k.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+    }, { passive: true });
+  }
+  addEventListener('resize', skala); skala();
+  document.addEventListener('fullscreenchange', () => setTimeout(skala, 50));
+  addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); }, { passive: true });
+  document.querySelector('.deck').addEventListener('scroll', (e) => { e.currentTarget.scrollTop = 0; e.currentTarget.scrollLeft = 0; });
+  addEventListener('keydown', (e) => {
+    if (e.target && e.target.closest && e.target.closest('iframe')) return;
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); visa(nu + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); visa(nu - 1); }
+    if (e.key === 'Home') visa(0); if (e.key === 'End') visa(bilder.length - 1);
+    if (e.key.toLowerCase() === 'f') helskarm();
+  });
+  const helskarm = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+  document.querySelector('[data-forra]').onclick = () => visa(nu - 1);
+  document.querySelector('[data-nasta]').onclick = () => visa(nu + 1);
+  document.querySelector('[data-hel]').onclick = helskarm;
+
+  // Bild 8: den riktiga hälsoappen i telefonen (bara när presentationen körs från en server – från en fil eller i PDF:en står skärmbilden kvar)
+  let laddad = false;
+  function pausaApp() { const f = document.querySelector('.skarm iframe'); if (f) f.style.display = 'none'; }
+  function liveApp() {
+    const fn = document.querySelector('.skarm iframe'); if (fn) { fn.style.display = ''; try { if (fn.contentDocument && /app.html$/.test(fn.contentDocument.location.pathname)) demo(fn.contentDocument); } catch {} }
+    if (laddad || location.protocol === 'file:') return; laddad = true;
+    const plats = document.querySelector('[data-telefon]'); const skarm = plats.querySelector('.skarm');
+    const f = document.createElement('iframe');
+    f.title = 'UPerformance App'; f.src = '../../halsoapp/app.html'; f.style.opacity = '0'; f.style.transition = 'opacity .6s';
+    f.addEventListener('load', () => {
+      let doc = null; try { doc = f.contentDocument; } catch { /* annat ursprung */ }
+      if (doc && !/app\.html$/.test(doc.location.pathname)) return; // den tomma sidan före appen
+      // utan Prototyp-etiketten i presentationen (appen själv är orörd – samma ursprung, så stilen kan läggas in här)
+      if (doc && !doc.getElementById('pres-stil')) { const st = doc.createElement('style'); st.id = 'pres-stil'; st.textContent = '.valkommen-topp .exempel { display: none !important; }'; doc.head.appendChild(st); }
+      setTimeout(() => { f.style.opacity = '1'; plats.setAttribute('data-live', ''); }, 300);
+      if (doc && !lugn) demo(doc);
+    });
+    skarm.insertBefore(f, skarm.querySelector('.o'));
+  }
+  /* Appens demo: appen spelar upp sig själv – skapar en profil (exempeldata) och går mellan flikarna – tills man själv trycker i
+     telefonen. Klicken går genom appens egna knappar, så det är exakt appen som visas. Ett riktigt tryck stoppar demon. */
+  let demoIgang = false;
+  async function demo(d) {
+    if (demoIgang) return; demoIgang = true;
+    let stopp = false; d.addEventListener('pointerdown', (e) => { if (e.isTrusted) stopp = true; }, { capture: true });
+    const paus = (ms) => new Promise((res) => setTimeout(res, ms));
+    const hitta = async (sel, ms = 7000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const el = d.querySelector(sel); if (el && !el.disabled && el.offsetParent !== null) return el; await paus(150); } return null; };
+    const tryck = async (sel, efter) => { if (stopp) throw 0; const el = await hitta(sel); if (!el || stopp) throw 0; el.click(); await paus(efter); };
+    try {
+      await paus(2600);
+      if (d.querySelector('[data-g="borja"]')) {
+        await tryck('[data-g="borja"]', 1700);
+        await tryck('[data-g="fraga-nasta"]', 1600);                                    // namnet är förifyllt (Andreas)
+        await tryck('[data-g="kon"][data-v="man"]', 900); await tryck('[data-g="fraga-nasta"]', 1600);
+        await tryck('[data-g="pass"]', 900); await tryck('[data-g="fraga-nasta"]', 1600);
+        await paus(1400); await tryck('[data-g="fraga-nasta"]', 1600);                  // ont: "Jag har inte ont"
+        await tryck('[data-g="mal"]', 900); await tryck('[data-g="fraga-nasta"]', 1700);
+        await tryck('[data-g="valj-niva"][data-v="motionar"]', 1300); await tryck('[data-g="skapa"]', 5500);
+      }
+      const flikar = ['idag', 'kropp', 'screening', 'jag'];
+      for (let v = 0; !stopp; v++) { await tryck('[data-flik="' + flikar[v % flikar.length] + '"]', 5200); }
+    } catch (err) { if (!stopp) demoIgang = false; /* avbruten när bild 8 lämnades – börjar om nästa gång; efter ett riktigt tryck är appen fri att prova */ }
+  }
+  visa(nu);
+})();
+</script>
+</body>
+</html>

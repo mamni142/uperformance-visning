@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Uperformance – Hälsoappen · prototyp</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap">
+<script>
+  // På en riktig telefon öppnas appen direkt i helskärm.
+  if (matchMedia('(max-width: 600px), (pointer: coarse) and (max-width: 900px)').matches) { const p = new URLSearchParams(location.search).get('pres'); location.replace(p === 'landslaget' || p === 'imaginecare' ? 'app.html?tema=' + p : 'app.html'); }
+</script>
+<style>
+  :root { --ink: #0b1520; --accent: #7ee0c3; --is: #a7d2ff; --ben: #f6f4ef; --mjuk: cubic-bezier(.22, 1, .36, 1); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { min-height: 100vh; display: grid; grid-template-columns: minmax(280px, 440px) auto; justify-content: center; align-items: center; gap: clamp(32px, 6vw, 96px);
+    padding: 32px; font: 500 15px/1.5 'Manrope', system-ui, sans-serif; color: var(--ben); overflow-x: hidden;
+    background: radial-gradient(60% 60% at 75% 40%, rgba(58, 169, 201, .22), transparent 70%), radial-gradient(50% 60% at 15% 90%, rgba(126, 224, 195, .14), transparent 70%), #0b1520; }
+  .sida-text { max-width: 440px; }
+  .etikett { margin-bottom: 12px; }
+  .tanke { margin: 0 0 22px; }
+  .tanke ul { list-style: none; margin: 0; padding: 0; border-radius: 22px; overflow: hidden; background: rgba(246, 244, 239, .04);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), inset 0 0 0 .5px rgba(255, 255, 255, .08); }
+  .tanke li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 12px 14px; animation: rad-in .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--n) * 70ms + .4s); }
+  .tanke li + li { box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .08); }
+  .tanke b { display: block; font: 650 .9rem/1.3 'Poppins', sans-serif; letter-spacing: -.01em; color: var(--ben); }
+  .tanke small { display: block; margin-top: 2px; font-size: .78rem; line-height: 1.45; color: rgba(246, 244, 239, .62); }
+  .tanke-ikon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: #0b1520; background: linear-gradient(160deg, #a6f0d9, #5fd3b0);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .tanke-ikon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .tanke li:nth-child(3n+2) .tanke-ikon { background: linear-gradient(160deg, #d3e8ff, #8fbef2); }
+  .tanke li:nth-child(3n) .tanke-ikon { background: linear-gradient(160deg, #ffe3a1, #f0b545); }
+  .funk { margin: 0 0 24px; }
+  .funk div { display: flex; flex-wrap: wrap; gap: 6px; }
+  .funk div span { padding: 6px 11px; border-radius: 999px; font: 600 .76rem 'Manrope'; color: rgba(246, 244, 239, .86); background: rgba(246, 244, 239, .06);
+    box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1); animation: rad-in .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--n) * 40ms + .9s); }
+  @keyframes rad-in { from { opacity: 0; transform: translateY(8px); } }
+  .marke { width: 180px; height: 56px; color: var(--ben); }
+  h1 { font: 600 clamp(2rem, 3.2vw, 2.9rem)/1.04 'Poppins', sans-serif; letter-spacing: -.045em; margin: 28px 0 14px; }
+  h1 em { font-style: normal; background: linear-gradient(100deg, var(--accent), var(--is)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  p { color: rgba(246, 244, 239, .72); margin: 0 0 22px; }
+  .kontroller { display: grid; gap: 10px; }
+  .kontroller > span, .etikett { display: block; font: 700 .68rem/1 'Poppins'; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .knappar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .knappar button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(246, 244, 239, .16); background: rgba(246, 244, 239, .06); color: var(--ben);
+    font: 600 .9rem 'Manrope'; cursor: pointer; transition: background .25s, transform .15s; }
+  .knappar button:hover { background: rgba(126, 224, 195, .16); }
+  .knappar button:active { transform: scale(.96); }
+  .not { margin-top: 26px; font-size: .78rem; color: rgba(246, 244, 239, .5); display: flex; gap: 8px; align-items: center; }
+  .not::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #f0b545; flex: none; }
+  /* iPhone 17 Pro: 402 × 874 punkter, titanram, Dynamic Island */
+  .telefon { position: relative; zoom: var(--skala, 1); width: 426px; height: 898px; padding: 12px; border-radius: 68px; flex: none;
+    background: linear-gradient(145deg, #59626c, #20262d 22%, #3a424b 50%, #1b2026 78%, #4d555e);
+    box-shadow: 0 0 0 1.5px #0d1116, inset 0 0 0 1.5px rgba(255, 255, 255, .18), 0 60px 120px -40px rgba(0, 0, 0, .9), 0 30px 60px -30px rgba(58, 169, 201, .35);
+    transform: perspective(1800px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)); transition: transform .9s var(--mjuk); animation: in 1.2s var(--mjuk) both; }
+  @keyframes in { from { opacity: 0; transform: perspective(1800px) translateY(40px) scale(.97); } }
+  .telefon::before, .telefon::after { content: ''; position: absolute; width: 4px; border-radius: 3px; background: linear-gradient(90deg, #2a3038, #5a636d); }
+  .telefon::before { left: -3px; top: 190px; height: 64px; box-shadow: 0 84px 0 #3a424b; }
+  .telefon::after { right: -3px; top: 240px; height: 100px; }
+  .skarm { position: relative; width: 402px; height: 874px; border-radius: 56px; overflow: hidden; background: #000; box-shadow: 0 0 0 2px #000; isolation: isolate; }
+  .skarm iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .ön { position: absolute; z-index: 5; left: 50%; top: 11px; width: 126px; height: 37px; margin-left: -63px; border-radius: 20px; background: #000; pointer-events: none; }
+  .statusrad { position: absolute; z-index: 4; left: 0; right: 0; top: 0; height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 6px 34px 0 46px;
+    font: 600 16px/1 -apple-system, 'SF Pro Text', 'Manrope', sans-serif; color: var(--sr, #fff); pointer-events: none; transition: color .6s; }
+  .statusrad svg { height: 12px; width: auto; fill: currentColor; margin-left: 6px; }
+  .hem-strek { position: absolute; z-index: 4; left: 50%; bottom: 8px; width: 140px; height: 5px; margin-left: -70px; border-radius: 3px; background: var(--sr, #fff); opacity: .9; pointer-events: none; transition: background .6s; }
+  .reflex { position: absolute; inset: 0; z-index: 3; border-radius: 56px; pointer-events: none; background: linear-gradient(125deg, rgba(255, 255, 255, .07), transparent 32%); }
+  @media (max-width: 960px) { body { grid-template-columns: 1fr; justify-items: center; } .sida-text { text-align: center; } .tanke li { text-align: left; } .funk div { justify-content: center; } .knappar { justify-content: center; } .telefon { --ry: 0deg; --rx: 0deg; } }
+
+  /* Placeringen (2026-11-18): allt ryms i fönstret – telefonen står still och centrerad, texten är tät i två spalter */
+  body { height: 100vh; min-height: 0; overflow: hidden; align-items: center; padding: 24px 40px; grid-template-columns: minmax(320px, 560px) auto; gap: clamp(32px, 5vw, 80px); }
+  .sida-text { max-width: 560px; max-height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: none; padding-right: 4px; }
+  .sida-text::-webkit-scrollbar { display: none; }
+  .marke { width: 150px; height: 46px; }
+  h1 { font-size: clamp(1.8rem, 2.6vw, 2.5rem); margin: 18px 0 10px; }
+  .sida-text > p { font-size: .95rem; margin-bottom: 18px; }
+  .tanke ul { display: grid; grid-template-columns: 1fr 1fr; }
+  .tanke li { padding: 11px 12px; grid-template-columns: 30px 1fr; gap: 10px; }
+  .tanke li + li { box-shadow: none; }
+  .tanke li:nth-child(n+3) { box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .08); }
+  .tanke li:nth-child(even) { box-shadow: inset .5px 0 0 rgba(255, 255, 255, .08); }
+  .tanke li:nth-child(even):nth-child(n+3) { box-shadow: inset .5px 0 0 rgba(255, 255, 255, .08), inset 0 .5px 0 rgba(255, 255, 255, .08); }
+  .tanke-ikon { width: 30px; height: 30px; border-radius: 9px; }
+  .tanke-ikon svg { width: 16px; height: 16px; }
+  .tanke b { font-size: .82rem; }
+  .tanke small { font-size: .72rem; line-height: 1.4; }
+  .tanke, .funk { margin-bottom: 16px; }
+  .funk div span { padding: 5px 10px; font-size: .72rem; }
+  .not { margin-top: 16px; }
+  .kontroller { margin-bottom: 4px; }
+  .not-topp { margin: 12px 0 20px; }
+  @media (max-width: 1100px) { .tanke ul { grid-template-columns: 1fr; } .tanke li:nth-child(n) { box-shadow: none; } .tanke li + li { box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .08); } }
+  @media (max-width: 960px) { body { height: auto; overflow: visible; } .sida-text { max-height: none; overflow: visible; } }
+
+  /* Tre spalter (2026-11-18): text + I appen till vänster, telefonen i mitten, tanken bakom till höger – inget att rulla */
+  body { grid-template-columns: minmax(300px, 460px) auto minmax(300px, 420px); justify-content: center; gap: clamp(28px, 3.5vw, 64px); padding: 24px 32px; }
+  .telefon { grid-column: 2; grid-row: 1; }
+  .sida-text { grid-column: 1; grid-row: 1; }
+  .sida-hoger { grid-column: 3; grid-row: 1; max-height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: none; }
+  .sida-hoger::-webkit-scrollbar { display: none; }
+  .sida-hoger .tanke { margin: 0; }
+  .sida-hoger .tanke ul { grid-template-columns: 1fr; }
+  .sida-hoger .tanke li:nth-child(n) { box-shadow: none; }
+  .sida-hoger .tanke li + li { box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .08); }
+  .sida-hoger .tanke b { font-size: .86rem; }
+  .sida-hoger .tanke small { font-size: .74rem; }
+  @media (max-width: 1240px) { body { grid-template-columns: minmax(300px, 1fr) auto; } .sida-hoger { grid-column: 1; grid-row: 2; } body { height: auto; overflow: visible; } }
+  @media (max-width: 960px) { body { grid-template-columns: 1fr; } .telefon, .sida-text, .sida-hoger { grid-column: 1; grid-row: auto; } .sida-hoger { max-height: none; } }
+  @media (prefers-reduced-motion: reduce) { .telefon { animation: none; transition: none; } }
+
+  /* Presentationsväxeln (2026-11-18): Uperformance | Längdlandslaget – samma app, två presentationer, byte med en mjuk våg */
+  .pres { position: relative; display: grid; width: fit-content; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 18px; border-radius: 999px;
+    background: rgba(246, 244, 239, .07); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12); isolation: isolate; }
+  .pres button { position: relative; z-index: 1; min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: rgba(246, 244, 239, .72);
+    font: 650 .84rem 'Manrope'; cursor: pointer; transition: color .35s; white-space: nowrap; }
+  .pres button[aria-pressed="true"] { color: #0b1520; }
+  .pres-markor { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 16px) / 3); border-radius: 999px; background: linear-gradient(180deg, #a6f0d9, var(--accent));
+    transition: transform .55s cubic-bezier(.32, .72, 0, 1), background .5s; box-shadow: 0 8px 20px -10px var(--accent); }
+  body[data-pres="landslaget"] .pres-markor { transform: translateX(calc(100% + 4px)); background: linear-gradient(180deg, #ffe066, #ffcd00); }
+  /* Växeln levande: ljus som vandrar runt kanten, markören töjer sig när den glider, glans som sveper, ring där man klickar */
+  .pres { --pk: 126, 224, 195; overflow: hidden; transition: box-shadow .5s; }
+  body[data-pres="landslaget"] .pres { --pk: 255, 205, 0; }
+  .pres:hover { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .2), 0 0 24px -8px rgba(var(--pk), .55); }
+  .pres-kant { position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; padding: 1px;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .pres-kant i { position: absolute; left: 50%; top: 50%; width: 140%; aspect-ratio: 1; margin: -70% 0 0 -70%; border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0 62%, rgba(var(--pk), .0) 64%, rgba(var(--pk), .95) 80%, #fff 82%, transparent 86% 100%); animation: pres-varv 5.5s linear infinite; }
+  @keyframes pres-varv { to { transform: rotate(1turn); } }
+  .pres-markor { background: none !important; overflow: hidden; }
+  .pres-markor::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, #c6f7e8, #7ee0c3 55%, #4fcfa8); transition: opacity .5s;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -2px 4px rgba(0, 0, 0, .12); }
+  .pres-markor::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .75) 48%, transparent 64%);
+    transform: translateX(-120%); animation: pres-glans 4.2s ease-in-out 1.2s infinite; }
+  @keyframes pres-glans { 0% { transform: translateX(-120%); } 32%, 100% { transform: translateX(120%); } }
+  body[data-pres="landslaget"] .pres-markor::before { background: linear-gradient(180deg, #fff0a0, #ffd633 55%, #f0b400); }
+  body[data-pres="landslaget"] .pres-markor { box-shadow: 0 8px 22px -8px rgba(255, 190, 0, .9); }
+  .pres-markor[data-glid]::before { animation: pres-toj .6s cubic-bezier(.3, .7, .3, 1); }
+  @keyframes pres-toj { 0% { transform: scaleX(1); } 35% { transform: scaleX(1.14) scaleY(.9); } 70% { transform: scaleX(.97) scaleY(1.03); } 100% { transform: none; } }
+  .pres button { transition: color .35s, transform .18s cubic-bezier(.3, .7, .3, 1), text-shadow .35s; -webkit-tap-highlight-color: transparent; }
+  .pres button:hover:not([aria-pressed="true"]) { color: #fff; text-shadow: 0 0 12px rgba(var(--pk), .6); }
+  .pres button:active { transform: scale(.95); }
+  .pres button:focus-visible { outline: 2px solid rgba(var(--pk), .9); outline-offset: 2px; }
+  .pres-ring { position: absolute; z-index: 1; width: 16px; height: 16px; margin: -8px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 255, 255, .85), rgba(var(--pk), .4) 45%, transparent 70%);
+    animation: pres-ring .7s cubic-bezier(.2, .8, .2, 1) forwards; }
+  @keyframes pres-ring { from { transform: scale(.4); opacity: 1; } to { transform: scale(9); opacity: 0; } }
+  .pres-gnista { position: absolute; z-index: 3; width: 4px; height: 4px; margin: -2px; border-radius: 50%; pointer-events: none; background: #fff; box-shadow: 0 0 6px 2px rgba(var(--pk), .9);
+    animation: pres-gnista .65s cubic-bezier(.2, .8, .2, 1) forwards; }
+  @keyframes pres-gnista { to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .pres-kant i, .pres-markor::after, .pres-markor[data-glid]::before, .pres-ring, .pres-gnista { animation: none !important; } .pres-ring, .pres-gnista { display: none; } }
+  body[data-pres="imaginecare"] .pres-markor { transform: translateX(calc(200% + 8px)); }
+  body[data-pres="imaginecare"] .pres { --pk: 92, 199, 173; }
+  body[data-pres="imaginecare"] .pres-markor::before { background: linear-gradient(180deg, #9fe6d3, #4cbca2 55%, #2f9a82); }
+  body[data-pres="imaginecare"] .pres-markor { box-shadow: 0 8px 22px -8px rgba(58, 165, 142, .9); }
+  body[data-pres="imaginecare"] .pres button[aria-pressed="true"] { color: #fff; }
+  body[data-pres="imaginecare"] { --accent: #5cc7ad; --is: #bff0e2;
+    background: radial-gradient(60% 60% at 75% 30%, rgba(76, 188, 162, .32), transparent 70%), radial-gradient(50% 60% at 15% 90%, rgba(191, 240, 226, .1), transparent 70%), #072723; }
+  body[data-pres="imaginecare"] .tanke-ikon { background: linear-gradient(160deg, #7fd3bf, #2f9a82) !important; color: #fff; }
+  body[data-pres="imaginecare"] .telefon { box-shadow: 0 0 0 1.5px #0d1116, inset 0 0 0 1.5px rgba(255, 255, 255, .18), 0 60px 120px -40px rgba(0, 0, 0, .9), 0 30px 70px -26px rgba(76, 188, 162, .5); }
+  body[data-pres="imaginecare"] .knappar button:hover { background: rgba(92, 199, 173, .16); }
+  .ic-marke-sida { display: none; } body[data-pres="imaginecare"] .ic-marke-sida { display: grid; gap: 3px; } body[data-pres="imaginecare"] .marke { display: none; }
+  .ic-marke-sida b { font: 800 1.15rem/1 'Poppins'; letter-spacing: .14em; } .ic-marke-sida small { font: 600 .72rem 'Manrope'; letter-spacing: .04em; color: var(--accent); }
+  .marke, .ls-marke-sida, .ic-marke-sida { height: 46px; align-content: center; }
+  /* jämna höjder: raderna i chipslistan och tankelistan ligger tätt överst, de sträcks inte ut till den lediga höjden */
+  [data-txt] { align-content: flex-start; align-items: flex-start; } ul[data-txt] { align-content: start; } [data-txt] > span { align-self: auto; }
+  .ls-marke-sida { display: none; }
+  body[data-pres="landslaget"] .ls-marke-sida { display: grid; gap: 3px; }
+  body[data-pres="landslaget"] .marke { display: none; }
+  .ls-marke-sida b { font: 800 1.15rem/1 'Poppins'; letter-spacing: .14em; }
+  .ls-marke-sida small { font: 600 .72rem 'Manrope'; letter-spacing: .04em; color: var(--accent); }
+  body[data-pres="landslaget"] { --accent: #ffcd00; --is: #6db6ff;
+    background: radial-gradient(60% 60% at 75% 30%, rgba(77, 163, 255, .3), transparent 70%), radial-gradient(50% 60% at 15% 90%, rgba(255, 205, 0, .12), transparent 70%), #041733; }
+  body[data-pres="landslaget"] .tanke-ikon { background: linear-gradient(160deg, #ffe066, #ffcd00) !important; color: #072a5c; }
+  body[data-pres="landslaget"] .tanke li:nth-child(3n+2) .tanke-ikon { background: linear-gradient(160deg, #cfe6ff, #6db6ff) !important; }
+  body[data-pres="landslaget"] .telefon { box-shadow: 0 0 0 1.5px #0d1116, inset 0 0 0 1.5px rgba(255, 255, 255, .18), 0 60px 120px -40px rgba(0, 0, 0, .9), 0 30px 70px -26px rgba(77, 163, 255, .5); }
+  body[data-pres="landslaget"] .knappar button:hover { background: rgba(255, 205, 0, .16); }
+  .skarm iframe { transition: opacity .45s ease, transform .6s cubic-bezier(.32, .72, 0, 1), filter .45s; }
+  .skarm[data-byter] iframe { opacity: 0; transform: scale(.96); filter: blur(6px); }
+  [data-text-byte] { transition: opacity .3s ease, transform .4s cubic-bezier(.32, .72, 0, 1); }
+  body[data-byter-text] [data-text-byte] { opacity: 0; transform: translateY(8px); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.1s; }
+  ::view-transition-new(root) { animation: pres-vag 1.1s cubic-bezier(.45, 0, .2, 1) both; }
+  ::view-transition-old(root) { animation: none; }
+  @keyframes pres-vag { from { clip-path: circle(0 at var(--px, 20%) var(--py, 10%)); } to { clip-path: circle(160% at var(--px, 20%) var(--py, 10%)); } }
+
+  /* Allt i ett fönster (2026-11-19, användaren: "få ihop allt snyggt så jag inte behöver scrolla"): tre spalter ned till 1000 px,
+     storlekar och luft följer fönstrets höjd, knapparna på en rad */
+  @media (min-width: 1000px) {
+    body { grid-template-columns: minmax(260px, 430px) auto minmax(240px, 360px) !important; height: 100vh !important; overflow: hidden !important;
+      gap: clamp(20px, 3vw, 56px) !important; padding: 16px 24px !important; }
+    .telefon { grid-column: 2 !important; grid-row: 1 !important; } .sida-text { grid-column: 1 !important; grid-row: 1 !important; max-height: calc(100vh - 32px); }
+    .sida-hoger { grid-column: 3 !important; grid-row: 1 !important; max-height: calc(100vh - 32px); }
+    .pres { margin-bottom: clamp(8px, 1.6vh, 18px); } .pres button { min-height: clamp(32px, 4.2vh, 38px); padding: 0 clamp(10px, 1vw, 16px); font-size: clamp(.74rem, 1.4vh, .84rem); }
+    h1 { font-size: clamp(1.45rem, min(2.4vw, 4.4vh), 2.5rem) !important; margin: clamp(8px, 1.6vh, 18px) 0 clamp(6px, 1vh, 10px) !important; }
+    .sida-text > p { font-size: clamp(.8rem, 1.6vh, .95rem) !important; margin-bottom: clamp(8px, 1.6vh, 18px) !important; }
+    .kontroller { gap: clamp(6px, 1vh, 10px); }
+    .knappar { flex-wrap: nowrap; } .knappar button { flex: 0 1 auto; min-height: clamp(34px, 4.6vh, 44px); padding: 0 clamp(10px, 1.1vw, 18px); font-size: clamp(.76rem, 1.5vh, .9rem); white-space: nowrap; }
+    .not-topp { margin: clamp(8px, 1.2vh, 12px) 0 clamp(10px, 1.8vh, 20px) !important; font-size: clamp(.7rem, 1.3vh, .78rem); }
+    .funk div { gap: clamp(4px, .6vh, 6px); } .funk div span { padding: clamp(3px, .5vh, 5px) 9px; font-size: clamp(.64rem, 1.3vh, .72rem); }
+    .etikett { margin-bottom: clamp(6px, 1vh, 12px); }
+    .tanke li { padding: clamp(6px, 1.1vh, 12px) 12px !important; } .sida-hoger .tanke small { font-size: clamp(.66rem, 1.3vh, .74rem); } .sida-hoger .tanke b { font-size: clamp(.76rem, 1.5vh, .86rem); }
+  }
+
+  /* ImagineCares logga som i appen: teal på en vit glasbricka, kommer in mjukt och ett ljus drar förbi ibland (bara transform/opacitet) */
+  .ic-pill { position: relative; display: inline-flex; align-items: center; justify-self: start; padding: 7px 14px 7px 9px; border-radius: 999px; overflow: hidden;
+    background: rgba(255, 255, 255, .94); box-shadow: 0 10px 26px -14px rgba(0, 0, 0, .6), inset 0 1px 0 #fff; animation: ic-pill-in .7s cubic-bezier(.2, 1.3, .35, 1) both; }
+  .ic-pill img { display: block; width: 168px; height: auto; }
+  .ic-pill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .95) 50%, transparent 65%); transform: translateX(-120%); animation: ic-pill-glans 6s ease-in-out 1.2s infinite; }
+  @keyframes ic-pill-in { from { opacity: 0; transform: translateY(6px) scale(.94); } }
+  @keyframes ic-pill-glans { 0% { transform: translateX(-120%); } 22%, 100% { transform: translateX(120%); } }
+  body[data-pres="imaginecare"] .ic-marke-sida { height: auto; gap: 6px; }
+  @media (prefers-reduced-motion: reduce) { .ic-pill, .ic-pill::after { animation: none; } }
+
+  /* Samma loggbricka i alla tre presentationerna: vit glasbricka, loggan i sina egna färger, en rad under */
+  .marke.up-marke-sida, body[data-pres="landslaget"] .ls-marke-sida, body[data-pres="imaginecare"] .ic-marke-sida { display: grid; gap: 6px; height: auto !important; width: auto !important; justify-items: start; }
+  body[data-pres="landslaget"] .marke, body[data-pres="imaginecare"] .marke { display: none !important; }
+  .ic-pill { height: 40px; box-sizing: border-box; }
+  .up-marke-sida .ic-pill svg { display: block; height: 26px; width: auto; color: #183653; }
+  .ls-marke-sida .ic-pill img { width: auto !important; height: 30px; }
+  .ic-marke-sida .ic-pill img { width: auto !important; height: 22px; }
+  .up-marke-sida small, .ls-marke-sida small, .ic-marke-sida small { font: 600 .72rem 'Manrope'; letter-spacing: .04em; color: var(--accent); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 1274.2 395">
+    <path fill="none" stroke="currentColor" stroke-width="20" d="M198,10c103.9,0,188,84,188,187.5s-84.1,187.5-188,187.5S10,301,10,197.5,94.1,10,198,10Z"/>
+    <path fill="currentColor" d="M177.5,127.8v88.6c0,7.3,1.6,13,4.7,17.3,3.3,4.1,8.4,6.2,15.5,6.2s12.4-2.1,15.8-6.2c3.4-4.3,5.1-10.1,5.1-17.3v-88.6h49.1v88.6c0,14.9-3.1,27.8-9.3,38.4-6.2,10.5-14.7,18.4-25.5,23.8-10.8,5.3-22.9,8-36.2,8s-25.2-2.7-35.5-8c-10.2-5.3-18.2-13.2-24-23.8-5.8-10.5-8.7-23.3-8.7-38.4v-88.6h49.1-.1Z"/>
+    <path fill="currentColor" d="M518.7,181.6c0,7.7-2.5,13.9-7.6,18.7-5.1,4.7-12.7,7.1-22.8,7.1h-18.2v38.4h-9v-90h27.2c10,0,17.6,2.4,22.7,7.1,5.1,4.7,7.7,11,7.7,18.8h0ZM488.3,199.6c14.1,0,21.1-6,21.1-18s-1.7-10.6-5-13.6c-3.3-3.1-8.7-4.6-16.1-4.6h-18.2v36.3h18.2ZM597.4,207c0,3.1,0,5.4-.3,7.1h-58.3c.3,5.3,1.5,9.9,3.9,13.6,2.3,3.8,5.4,6.7,9.1,8.6,3.8,1.9,7.9,2.8,12.4,2.8s10.7-1.4,14.7-4.2,6.7-6.7,8-11.5h9.5c-1.7,6.9-5.4,12.5-11.1,16.9-5.6,4.3-12.6,6.4-21.1,6.4s-12.5-1.5-17.8-4.4c-5.2-3-9.4-7.2-12.4-12.6-2.9-5.5-4.4-11.9-4.4-19.2s1.5-13.7,4.4-19.2,7-9.7,12.2-12.6c5.2-2.9,11.2-4.4,17.9-4.4s12.5,1.5,17.5,4.4c5.1,2.9,8.9,6.9,11.6,11.8,2.7,4.9,4.1,10.3,4.1,16.3v.2ZM588.3,206.7c0-5.2-1-9.7-3.2-13.4-2.1-3.7-5.1-6.5-8.9-8.4-3.8-1.9-7.9-2.8-12.4-2.8-6.7,0-12.4,2.1-17.1,6.4-4.7,4.3-7.3,10.3-7.9,18.2h49.5ZM622.9,187.9c2-4.4,5-7.8,9-10.2,4.1-2.4,9.1-3.6,15.1-3.6v9.4h-2.4c-6.5,0-11.8,1.8-15.7,5.3s-5.9,9.4-5.9,17.6v39.3h-9v-70.3h9v12.5h0ZM688.2,183h-16.3v62.7h-9v-62.7h-9.8v-7.6h9.8v-4.9c0-7.6,1.9-13.3,5.8-16.9,3.9-3.6,10.3-5.4,19.1-5.4v7.7c-5.8,0-10,1.1-12.4,3.3-2.3,2.2-3.5,6-3.5,11.2v4.9h16.3v7.6h0ZM733.2,246.7c-6.6,0-12.6-1.5-17.9-4.4-5.2-3-9.4-7.2-12.5-12.6-3-5.5-4.5-11.9-4.5-19.2s1.5-13.6,4.6-19.1,7.3-9.7,12.6-12.6c5.3-3,11.3-4.5,17.9-4.5s12.6,1.5,17.9,4.5c5.4,2.9,9.6,7.1,12.6,12.6,3.1,5.4,4.6,11.8,4.6,19.1s-1.5,13.6-4.6,19.1-7.3,9.7-12.7,12.7c-5.4,2.9-11.4,4.4-18,4.4h0ZM733.2,238.9c4.6,0,8.9-1,12.9-3.1,3.9-2.1,7.1-5.3,9.5-9.5,2.5-4.3,3.7-9.5,3.7-15.7s-1.2-11.4-3.6-15.6c-2.4-4.3-5.6-7.5-9.5-9.5-3.9-2.1-8.2-3.2-12.9-3.2s-8.9,1.1-12.9,3.2c-3.9,2.1-7.1,5.2-9.5,9.5-2.3,4.2-3.5,9.4-3.5,15.6s1.2,11.4,3.5,15.7c2.4,4.2,5.5,7.4,9.4,9.5s8.2,3.1,12.9,3.1h0ZM794,187.9c2-4.4,5-7.8,9-10.2,4.1-2.4,9.1-3.6,15.1-3.6v9.4h-2.4c-6.5,0-11.8,1.8-15.7,5.3s-5.9,9.4-5.9,17.6v39.3h-9v-70.3h9v12.5h0ZM915.3,174.1c8.2,0,14.9,2.6,20.1,7.9,5.2,5.1,7.9,12.7,7.9,22.5v41.2h-8.9v-40.2c0-7.6-1.8-13.5-5.5-17.5s-8.7-6.1-15.1-6.1-11.9,2.2-15.8,6.6c-3.9,4.4-5.9,10.7-5.9,19.1v38.1h-8.9v-40.2c0-7.6-1.8-13.5-5.5-17.5s-8.8-6.1-15.2-6.1-11.9,2.2-15.8,6.6c-3.9,4.4-5.9,10.7-5.9,19.1v38.1h-9v-70.3h9v12.1c2.2-4.4,5.4-7.7,9.5-9.9,4.1-2.3,8.7-3.5,13.8-3.5s11.4,1.5,16,4.4,8,7.2,10,12.9c1.9-5.6,5.1-9.8,9.7-12.7,4.6-3,9.9-4.5,15.7-4.5h-.2ZM959.2,210.4c0-7.2,1.4-13.5,4.2-18.9,2.9-5.5,6.9-9.7,12-12.6,5.1-3,10.9-4.5,17.4-4.5s12.4,1.5,17.3,4.6c4.9,3.1,8.4,7,10.6,11.8v-15.4h9v70.3h-9v-15.6c-2.2,4.8-5.8,8.8-10.7,12-4.8,3.1-10.6,4.6-17.3,4.6s-12.1-1.5-17.3-4.5c-5.1-3-9.1-7.3-12-12.7-2.8-5.5-4.2-11.8-4.2-19.1h0ZM1020.6,210.6c0-5.7-1.2-10.6-3.5-14.9-2.3-4.3-5.5-7.6-9.5-9.9-3.9-2.3-8.3-3.5-13.1-3.5s-9.4,1.1-13.4,3.3c-3.9,2.2-7.1,5.5-9.4,9.8-2.2,4.2-3.3,9.2-3.3,15.1s1.1,10.8,3.3,15.2c2.3,4.3,5.4,7.6,9.4,9.9,3.9,2.2,8.4,3.3,13.4,3.3s9.2-1.2,13.1-3.5c4-2.3,7.2-5.6,9.5-9.9,2.3-4.3,3.5-9.3,3.5-14.9h0ZM1083.1,174.1c8.4,0,15.3,2.6,20.6,7.9,5.3,5.1,8,12.7,8,22.5v41.2h-8.9v-40.2c0-7.6-1.9-13.5-5.8-17.5-3.8-4-9-6.1-15.6-6.1s-12.2,2.1-16.2,6.4c-4,4.3-6.1,10.6-6.1,18.9v38.4h-9v-70.3h9v12c2.2-4.3,5.4-7.6,9.7-9.8,4.2-2.3,9-3.5,14.3-3.5h0ZM1127.5,210.6c0-7.3,1.5-13.6,4.4-19.1s7-9.7,12.1-12.6c5.1-3,11-4.5,17.6-4.5s15.8,2.1,21.4,6.4c5.7,4.3,9.3,10.1,10.9,17.5h-9.7c-1.2-5.1-3.8-9-7.9-11.8-3.9-2.9-8.9-4.4-14.8-4.4s-9,1.1-12.7,3.2c-3.8,2.1-6.8,5.4-9,9.7-2.1,4.2-3.2,9.4-3.2,15.6s1.1,11.4,3.2,15.7c2.2,4.3,5.2,7.5,9,9.7,3.8,2.1,8,3.2,12.7,3.2s10.9-1.4,14.8-4.2c4-2.9,6.7-7,7.9-12.1h9.7c-1.6,7.2-5.3,13-10.9,17.4-5.7,4.4-12.8,6.6-21.4,6.6s-12.5-1.5-17.6-4.4c-5.1-3-9.2-7.2-12.1-12.6-2.9-5.5-4.4-11.9-4.4-19.2h0ZM1274.2,207c0,3.1,0,5.4-.3,7.1h-58.3c.3,5.3,1.5,9.9,3.9,13.6,2.3,3.8,5.4,6.7,9.1,8.6,3.8,1.9,7.9,2.8,12.4,2.8s10.7-1.4,14.7-4.2,6.7-6.7,8-11.5h9.5c-1.7,6.9-5.4,12.5-11.1,16.9-5.6,4.3-12.6,6.4-21.1,6.4s-12.5-1.5-17.8-4.4c-5.2-3-9.4-7.2-12.4-12.6-2.9-5.5-4.4-11.9-4.4-19.2s1.5-13.7,4.4-19.2,7-9.7,12.2-12.6c5.2-2.9,11.2-4.4,17.9-4.4s12.5,1.5,17.5,4.4c5.1,2.9,8.9,6.9,11.6,11.8,2.7,4.9,4.1,10.3,4.1,16.3v.2ZM1265,206.7c0-5.2-1-9.7-3.2-13.4-2.1-3.7-5.1-6.5-8.9-8.4s-7.9-2.8-12.4-2.8c-6.7,0-12.4,2.1-17.1,6.4-4.7,4.3-7.3,10.3-7.9,18.2h49.5Z"/>
+  </symbol></svg>
+  <div class="sida-text">
+    <div class="pres" role="group" aria-label="Presentation"><span class="pres-kant" aria-hidden="true"><i></i></span><span class="pres-markor" aria-hidden="true"></span><button type="button" data-pres="uperformance" aria-pressed="true">Uperformance</button><button type="button" data-pres="landslaget" aria-pressed="false">Längdlandslaget</button><button type="button" data-pres="imaginecare" aria-pressed="false">ImagineCare</button></div>
+    <span class="marke up-marke-sida"><span class="ic-pill"><svg viewBox="0 0 1274.2 395" aria-label="Uperformance"><use href="#logo"/></svg></span><small>Hälsoappen · prototyp</small></span>
+    <span class="ls-marke-sida"><span class="ic-pill"><img src="partner/ssf/ssf-bla.svg" alt="Svenska Skidförbundet"></span><small>Längdlandslaget · koncept av Uperformance</small></span><span class="ic-marke-sida"><span class="ic-pill"><img src="partner/imaginecare/imaginecare.svg" alt="ImagineCare"></span><small>Koncept av Uperformance</small></span>
+    <h1 data-text-byte data-txt="h1">Hälsoappen – <em>din kropp, dina värden</em>, nästa steg.</h1>
+    <p data-text-byte data-txt="p">En app som följer dig före, under och efter testdagen – med ett upplägg för motionärer och ett för elit.</p>
+    <div class="kontroller">
+      <span>Prova</span>
+      <div class="knappar"><button data-skicka="om">Spela introt igen</button><button data-skicka="motionar" data-txt="k1">Motionär</button><button data-skicka="elit" data-txt="k2">Elit</button></div>
+    </div>
+    <div class="not not-topp" data-text-byte data-txt="not">Prototyp med exempeldata – inga riktiga personuppgifter.</div>
+    <section class="funk" aria-labelledby="funk-rubrik"><span class="etikett" id="funk-rubrik">I appen</span>
+      <div data-text-byte data-txt="funk"><span style="--n:0">Profil på fem frågor</span><span style="--n:1">Kroppskarta i 3D</span><span style="--n:2">Dagsform med ett tryck</span><span style="--n:3">Belastning (ACWR)</span><span style="--n:4">Skaderegister</span><span style="--n:5">Testvärden mot baslinjen</span><span style="--n:6">Förscreening och testdag</span><span style="--n:7">Medicinsk kontroll (PCME)</span><span style="--n:8">Träningsschema med incheckning</span><span style="--n:9">Coach: mjuk, mitt emellan, hård</span><span style="--n:10">Lopp på karta, färg efter farten</span><span style="--n:11">Din plan: varför och vad du gör</span><span style="--n:12">Motionär eller elit</span></div></section>
+  </div>
+  <div class="telefon" id="telefon">
+    <div class="skarm">
+      <div class="statusrad"><span data-klocka>9:41</span><span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.3-1.4A10.5 10.5 0 0 0 8 .5C5.2.5 2.6 1.6.7 3.5L2 4.9a8.5 8.5 0 0 1 6-2.4zm0 4c1.2 0 2.3.5 3.2 1.2l1.3-1.4A6.6 6.6 0 0 0 8 4.5c-1.7 0-3.3.7-4.5 1.8l1.3 1.4C5.7 7 6.8 6.5 8 6.5zm0 2.4L6.3 10.6 8 12l1.7-1.4z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2"/><rect x="24.5" y="4" width="1.8" height="4" rx=".9" opacity=".5"/></svg></span></div>
+      <div class="ön" aria-hidden="true"></div>
+      <iframe id="app" src="app.html?v=145" title="Uperformance hälsoapp" allow="fullscreen"></iframe>
+      <div class="reflex" aria-hidden="true"></div>
+      <div class="hem-strek" aria-hidden="true"></div>
+    </div>
+  </div>
+<aside class="sida-hoger">
+    <section class="tanke" aria-labelledby="tanke-rubrik"><span class="etikett" id="tanke-rubrik">Tanken bakom</span>
+      <ul data-text-byte data-txt="tanke"><li style="--n:0"><span class="tanke-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-5h4v5M13 20V9h4v11M10 6l2-2 2 2"/></svg></span><div><b>Grunden före prestation</b><small>Rörlighet, styrka och koordination först – snabbhet och explosivitet byggs ovanpå.</small></div></li><li style="--n:1"><span class="tanke-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg></span><div><b>En process, inte ett test</b><small>Förscreening, testdag, rapport och uppföljning. Testtillfället blir ett program.</small></div></li><li style="--n:2"><span class="tanke-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z M9 12l2 2 4-4"/></svg></span><div><b>Ingen diagnos – en remiss</b><small>Varje värde kontrolleras av specialist. Vid avvikelser hänvisar vi vidare.</small></div></li><li style="--n:3"><span class="tanke-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11V8a6 6 0 0 1 12 0v3 M5 11h14v9H5z"/></svg></span><div><b>Hälsodata hålls isär från medicinsk data</b><small>Medicinska värden ses bara av medicinsk personal.</small></div></li><li style="--n:4"><span class="tanke-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8 M15 8h5v5"/></svg></span><div><b>Din baslinje, inte genomsnittet</b><small>Varje test jämförs med dina egna värden och normvärden för ålder och kön.</small></div></li><li style="--n:5"><span class="tanke-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 9v4l2.5 2"/></svg></span><div><b>Belastning och tillgänglighet över tid</b><small>Skaderegister med varning efter 14 dagar och akut:kronisk belastning.</small></div></li></ul></section>
+</aside>
+<script>
+  const f = document.getElementById('app'), tel = document.getElementById('telefon');
+  const klocka = () => { const d = new Date(); document.querySelector('[data-klocka]').textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  klocka(); setInterval(klocka, 15000);
+  // Telefonen får plats i fönstret (riktiga mått, skalad).
+  const skala = () => { const smal = innerWidth < 960; const h = (smal ? innerHeight * 1 : innerHeight) - 48; tel.style.setProperty('--skala', Math.min(1, h / 898, (innerWidth - 32) / 426).toFixed(3)); };
+  skala(); addEventListener('resize', skala);
+  document.querySelectorAll('[data-skicka]').forEach((b) => b.addEventListener('click', () => {
+    const v = b.dataset.skicka; f.contentWindow.postMessage(v === 'om' ? { up: 'om' } : { up: 'niva', v }, location.origin);
+  }));
+  // Statusraden följer appens tema (mörk text på ljust läge).
+  const kolla = () => { try { const n = f.contentDocument.body.dataset.niva; tel.style.setProperty('--sr', n === 'motionar' ? '#0b1520' : '#fff'); } catch (e) {} };
+  f.addEventListener('load', () => { kolla(); try { new MutationObserver(kolla).observe(f.contentDocument.body, { attributes: true, attributeFilter: ['data-niva'] }); } catch (e) {} });
+  // Telefonen vrider sig lite efter musen.
+  // Telefonen står rak (ingen lutning efter musen – knapparna såg sneda ut).
+  // Presentationerna: Uperformance och Längdlandslaget (koncept). Samma app – texterna, färgerna och appens tema byts.
+  const ik = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const TXT = { uperformance: {}, landslaget: {
+    h1: 'Längdlandslaget – <em>hela säsongen</em> i en app.',
+    p: 'Ett koncept av Uperformance: samma hälsoapp, med landslagets färger, partner och funktioner för längdåkare – från höstens rullskidor till Vasaloppet.',
+    not: 'Koncept – inte en officiell app från Svenska Skidförbundet. Exempeldata.',
+    funk: ['Profil på fem frågor', 'Kroppskarta i 3D', 'Skidpass i schemat', 'Vallaguiden', 'Vasaloppet på 3D-karta', 'Belöningar från partnerna', 'Belastning (ACWR)', 'Skaderegister', 'Medicinsk kontroll (PCME)', 'Coach i tre tonlägen', 'VM i Falun 2027', 'Motionär eller elit'],
+    k1: 'Motionär', k2: 'Elit',
+    tanke: [['M3 19.2l16.5-3.4M4.4 21.2l16-3.2M14.6 4.4a1.8 1.8 0 1 0 0 .1M13.2 7.4 9.6 11.2l3.4 2.4-1.6 4.4', 'Byggd för längdåkning', 'Klassiskt, skate, rullskidor och intervaller i samma schema – med vallaguiden före passet.'],
+      ['M4 12h4l2-6 4 12 2-6h4', 'Belastning som håller hela säsongen', 'Akut:kronisk belastning, dagsform och skaderegister – från barmarksperioden till mästerskapet.'],
+      ['M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z M9 12l2 2 4-4', 'Ingen diagnos – en remiss', 'Värdena kontrolleras av landslagets medicinska team. Vid avvikelser hänvisar vi vidare.'],
+      ['M6 11V8a6 6 0 0 1 12 0v3 M5 11h14v9H5z', 'Hälsodata hålls isär från medicinsk data', 'Medicinska värden ses bara av medicinsk personal.'],
+      ['M12 2l2.6 6.2L21 9l-5 4.4L17.4 20 12 16.8 6.6 20 8 13.4 3 9l6.4-.8z', 'Partnerna syns där åkaren är', 'Loggorna i kartan och belöningar längs Vasaloppet – exempel som bestäms med partnerna.'],
+      ['M4 7h16M4 12h10M4 17h6M17 14l3 3-3 3', 'Egen design på samma grund', 'Samma app som Uperformance – landslagets färger, rörelser och funktioner ovanpå.']] },
+    imaginecare: {
+      h1: 'ImagineCare – <em>vården hemma</em>, tryggt och enkelt.',
+      p: 'Ett koncept av Uperformance: samma app, med ImagineCares färger och upplägg för egenmonitorering och distansmonitorering – patienten mäter hemma och vården följer värdena.',
+      not: 'Koncept – inte en officiell app från ImagineCare. Exempeldata, inga riktiga personuppgifter.',
+      k1: 'Mät hemma', k2: 'Vård i hemmet',
+      funk: ['Mina aktiviteter', 'Blodtryck', 'Vikt', 'Blodsocker', 'Frågor om KOL', 'Självskattat mående', 'Syremättnad', 'EKG', 'Avvikande värden markeras', 'Chatt med vården', 'En insikt för dagen', 'Kroppskarta i 3D'],
+      tanke: [['M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z', 'Vården flyttar hem', 'Patienten mäter hemma och vården ser värdena – egenmonitorering och distansmonitorering i samma app.'],
+        ['M4 12h4l2-6 4 12 2-6h4', 'Avvikelser syns direkt', 'Värden över gränsen markeras för både patienten och vårdkontakten. Gränserna i prototypen är exempel – vården sätter dem per patient.'],
+        ['M4 5h16v11H8l-4 4z', 'Chatt med vården', 'Frågor och besked om medicin utan att vänta på nästa besök.'],
+        ['M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z M9 12l2 2 4-4', 'Ingen diagnos', 'Appen tolkar inga värden – vården bedömer. Vid akut sjukdom ring 112.'],
+        ['M6 11V8a6 6 0 0 1 12 0v3 M5 11h14v9H5z', 'Data hos vården', 'Mätningarna delas bara med vårdgivaren – i en riktig tjänst krävs inloggning med BankID.'],
+        ['M4 7h16M4 12h10M4 17h6M17 14l3 3-3 3', 'Egen design på samma grund', 'Samma app som Uperformance – ImagineCares färger och vårdens funktioner ovanpå.']] } };
+  // spara Uperformance-texterna som de står i sidan
+  document.querySelectorAll('[data-txt]').forEach((el) => { TXT.uperformance[el.dataset.txt] = el.innerHTML; });
+  const sattText = (p) => { const t = TXT[p];
+    document.querySelectorAll('[data-txt]').forEach((el) => { const k = el.dataset.txt, v = t[k];
+      if (p === 'uperformance' || typeof v === 'string') el.innerHTML = p === 'uperformance' ? TXT.uperformance[k] : v;
+      else if (k === 'funk') el.innerHTML = v.map((x, n) => `<span style="--n:${n}">${x}</span>`).join('');
+      else if (k === 'tanke') el.innerHTML = v.map(([d, b, sm], n) => `<li style="--n:${n}"><span class="tanke-ikon">${ik(d)}</span><div><b>${b}</b><small>${sm}</small></div></li>`).join(''); }); };
+  // Samma höjd i alla tre presentationer: varje textblock (och märket) får den största höjden, så att inget flyttar sig vid bytet.
+  function jamna() { const el = [...document.querySelectorAll('[data-txt]')], nu = document.body.dataset.pres || 'uperformance', max = new Map();
+    el.forEach((x) => { x.style.minHeight = ''; });
+    for (const p of ['uperformance', 'landslaget', 'imaginecare']) { sattText(p); el.forEach((x) => max.set(x, Math.max(max.get(x) || 0, x.getBoundingClientRect().height))); }
+    sattText(nu); el.forEach((x) => { if (x.tagName !== 'BUTTON') x.style.minHeight = Math.ceil(max.get(x)) + 'px'; }); }
+  const skarmEl = document.querySelector('.skarm');
+  function bytPres(p, ev, { direkt = false } = {}) {
+    if (document.body.dataset.pres === p && !direkt) return;
+    const satt = () => { document.body.dataset.pres = p; document.querySelectorAll('[data-pres]').forEach((b) => b.getAttribute('aria-pressed') !== null && b.setAttribute('aria-pressed', b.dataset.pres === p)); sattText(p);
+      document.title = p === 'landslaget' ? 'Längdlandslaget – Hälsoappen · koncept av Uperformance' : p === 'imaginecare' ? 'ImagineCare – Hälsoappen · koncept av Uperformance' : 'Uperformance – Hälsoappen · prototyp'; };
+    const u = new URL(location.href); if (p !== 'uperformance') u.searchParams.set('pres', p); else u.searchParams.delete('pres'); history.replaceState(null, '', u);
+    // appen i telefonen: tona ut, byt tema, tona in när den laddat
+    const src = `app.html?v=145${p !== 'uperformance' ? '&tema=' + p : ''}`;
+    if (direkt) { satt(); if (!f.src.endsWith(src)) f.src = src; return; }
+    skarmEl.dataset.byter = ''; setTimeout(() => { f.src = src; }, 380);
+    f.addEventListener('load', () => setTimeout(() => delete skarmEl.dataset.byter, 120), { once: true });
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const b = ev?.currentTarget?.getBoundingClientRect?.(); if (b) { document.documentElement.style.setProperty('--px', `${b.left + b.width / 2}px`); document.documentElement.style.setProperty('--py', `${b.top + b.height / 2}px`); }
+      document.startViewTransition(satt);
+    } else { document.body.dataset.byterText = ''; setTimeout(() => { satt(); delete document.body.dataset.byterText; }, 300); }
+  }
+  // Klickkänslan: en ljusring där man tryckte, gnistor ur markören och en töjning när den glider (bara vid ett verkligt byte)
+  const presEl = document.querySelector('.pres'), presMarkor = presEl.querySelector('.pres-markor'), lugnPres = matchMedia('(prefers-reduced-motion: reduce)');
+  function presKlick(b, ev) {
+    if (lugnPres.matches) return; const r0 = presEl.getBoundingClientRect(), x = (ev.clientX || r0.left + b.offsetLeft + b.offsetWidth / 2) - r0.left, y = (ev.clientY || r0.top + r0.height / 2) - r0.top;
+    const ring = document.createElement('span'); ring.className = 'pres-ring'; ring.style.left = x + 'px'; ring.style.top = y + 'px'; presEl.append(ring); ring.addEventListener('animationend', () => ring.remove());
+    if (b.getAttribute('aria-pressed') === 'true') return;
+    presMarkor.removeAttribute('data-glid'); void presMarkor.offsetWidth; presMarkor.setAttribute('data-glid', ''); setTimeout(() => presMarkor.removeAttribute('data-glid'), 650);
+    const mx = b.offsetLeft + b.offsetWidth / 2, my = r0.height / 2;
+    for (let i = 0; i < 10; i++) { const g = document.createElement('span'), v = i / 10 * 6.283 + .3, d = 18 + (i % 3) * 10; g.className = 'pres-gnista';
+      g.style.cssText = `left:${mx}px;top:${my}px;--dx:${(Math.cos(v) * d * 1.8).toFixed(1)}px;--dy:${(Math.sin(v) * d * .6).toFixed(1)}px;animation-delay:${(.25 + (i % 4) * .03).toFixed(2)}s`;
+      presEl.append(g); g.addEventListener('animationend', () => g.remove()); }
+  }
+  document.querySelectorAll('.pres [data-pres]').forEach((b) => b.addEventListener('click', (ev) => { presKlick(b, ev); bytPres(b.dataset.pres, ev); }));
+  { const p0 = new URLSearchParams(location.search).get('pres'); if (p0 === 'landslaget' || p0 === 'imaginecare') bytPres(p0, null, { direkt: true }); }
+  jamna(); let jt = 0; addEventListener('resize', () => { clearTimeout(jt); jt = setTimeout(jamna, 150); }); document.fonts?.ready.then(jamna);
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+/* Landslagets Idag: hjältelandskap bakom hälsningen, säsongskortet och kortens frostkant. Laddas efter landslaget-bg.css. */
+
+/* 01 Hjälten: landskapet går kant i kant bakom hälsningen */
+body[data-tema="landslaget"] .idag-vy > .valkomst::before, body[data-tema="landslaget"] .idag-vy > .valkomst::after { display: none !important; }
+.ls-hero { position: absolute; z-index: 0; left: calc(var(--sida, 20px) * -1); right: calc(var(--sida, 20px) * -1); top: calc((var(--topp, 54px) + 16px) * -1); bottom: -18px; overflow: hidden; pointer-events: none;
+  background: linear-gradient(180deg, #0a3470 0%, #0b3e80 45%, rgba(11, 62, 128, 0) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+body[data-niva="motionar"] .ls-hero { background: linear-gradient(180deg, #8ec5ff 0%, #c9e3ff 50%, rgba(242, 246, 251, 0) 100%); }
+.ls-hero-ns { position: absolute; inset: -10% -30% 40%; filter: blur(16px); }
+.ls-hero-ns i { position: absolute; left: 0; right: 0; height: 40%; border-radius: 50%; mix-blend-mode: screen; opacity: .75; }
+.ls-hero-ns i:nth-child(1) { top: 10%; background: linear-gradient(90deg, transparent, rgba(70, 230, 190, .8) 35%, rgba(77, 163, 255, .6) 65%, transparent); animation: ls-band 12s ease-in-out infinite alternate; }
+.ls-hero-ns i:nth-child(2) { top: 34%; background: linear-gradient(90deg, transparent 15%, rgba(120, 140, 255, .55) 45%, rgba(255, 205, 0, .3) 75%, transparent); animation: ls-band 16s ease-in-out -5s infinite alternate-reverse; }
+.ls-hero-ns i:nth-child(3) { top: 22%; height: 22%; background: linear-gradient(90deg, transparent 35%, rgba(220, 255, 245, .55) 55%, transparent 75%); animation: ls-band 8s ease-in-out -2s infinite alternate; }
+body[data-niva="motionar"] .ls-hero-ns { opacity: .55; }
+.ls-hero-stj i { position: absolute; left: var(--x); top: var(--y); width: 2px; height: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px #fff; animation: ls-blink 4s ease-in-out var(--d) infinite; }
+body[data-niva="motionar"] .ls-hero-stj { display: none; }
+.ls-hero-fj { position: absolute; left: 0; bottom: 18%; width: 200%; height: 34%; animation: ls-fjall 80s linear infinite; }
+.ls-hero-fj1 { bottom: 26%; animation-duration: 120s; }
+.ls-hero-fj1 path { fill: #165092; opacity: .75; } .ls-hero-fj2 path { fill: #0c3166; opacity: .8; }
+.ls-hero-fj1 { filter: drop-shadow(0 -1.5px 0 rgba(230, 245, 255, .6)); } .ls-hero-fj2 { filter: drop-shadow(0 -1.5px 0 rgba(230, 245, 255, .45)); }
+body[data-niva="motionar"] .ls-hero-fj1 path { fill: #a9cdf5; opacity: .9; } body[data-niva="motionar"] .ls-hero-fj2 path { fill: #d5e7fb; opacity: .95; }
+.ls-hero-sno b { position: absolute; top: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: .7; animation: ls-hsno var(--t) linear var(--d) infinite; }
+body[data-niva="motionar"] .ls-hero-sno b { box-shadow: 0 0 2px rgba(40, 90, 160, .5); }
+@keyframes ls-hsno { to { transform: translate3d(12px, 340px, 0); } }
+body[data-tema="landslaget"] .idag-vy > .valkomst > :not(.ls-hero) { position: relative; z-index: 1; }
+
+/* 02 Säsongskortet */
+.ls-sasong { overflow: hidden; background: radial-gradient(90% 120% at 100% 0%, rgba(255, 205, 0, .16), transparent 55%), radial-gradient(80% 100% at 0% 100%, rgba(77, 163, 255, .18), transparent 60%), var(--yta) !important; }
+.ls-s-topp { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ls-s-topp h3 { margin: 4px 0 2px; font: 650 22px/1.15 var(--font-rubrik) !important; letter-spacing: -.02em; }
+.ls-s-topp small { font-size: 13px; color: var(--text-2); }
+.ls-s-ned { display: grid; justify-items: end; text-align: right; }
+.ls-s-ned b { font: 600 42px/1 var(--font-siffror) !important; letter-spacing: -.03em; background: linear-gradient(180deg, #ffe066, #ffcd00 60%, #e0a800); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ls-s-ned small { margin-top: 2px; font: 600 11px/1.2 var(--font-brod); color: var(--text-3); }
+.ls-s-bana { position: relative; height: 92px; margin: 34px 2px 0; }
+.ls-s-bana svg { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 40px; overflow: visible; }
+.ls-s-spar { fill: none; stroke: var(--kant-2); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
+.ls-s-spar-klar { stroke: #ffcd00; filter: drop-shadow(0 0 4px rgba(255, 205, 0, .6));
+  stroke-dasharray: 1; stroke-dashoffset: 1; animation: ls-s-rita 1.6s cubic-bezier(.4, 0, .2, 1) .5s forwards; }
+@keyframes ls-s-rita { to { stroke-dashoffset: calc(1 - var(--a-tal, .5)); } }
+.ls-s-akare { position: absolute; top: 0; left: 0; width: 30px; height: 30px; margin: -10px 0 0 -15px; display: grid; place-items: center; border-radius: 50%;
+  color: #072a5c; background: linear-gradient(160deg, #ffe066, #ffcd00); box-shadow: 0 6px 14px -6px rgba(200, 150, 0, .8), 0 0 0 4px rgba(255, 205, 0, .2);
+  offset-path: path('M0 30 C60 30 90 12 150 14 C210 16 240 30 300 22'); offset-rotate: 0deg; offset-distance: 0%; animation: ls-s-aka 1.6s cubic-bezier(.4, 0, .2, 1) .5s forwards; }
+.ls-s-akare svg { width: 17px; height: 17px; animation: ls-s-hopp 1.2s ease-in-out 2.1s infinite; }
+@keyframes ls-s-aka { to { offset-distance: var(--a); } }
+@keyframes ls-s-hopp { 50% { transform: translateY(-2px) rotate(-6deg); } }
+.ls-s-fas { position: absolute; top: 44px; left: var(--p); transform: translateX(-50%); display: grid; justify-items: center; gap: 1px; text-align: center; width: 76px; }
+.ls-s-fas[data-n="0"] { transform: none; justify-items: start; text-align: left; }
+.ls-s-fas[data-n="3"] { transform: translateX(-100%); justify-items: end; text-align: right; }
+.ls-s-fas i { width: 8px; height: 8px; margin-bottom: 4px; border-radius: 50%; background: var(--kant-2); transition: background .4s; }
+.ls-s-fas[data-klar] i { background: #ffcd00; box-shadow: 0 0 6px rgba(255, 205, 0, .7); }
+.ls-s-fas b { font: 600 12.5px var(--font-rubrik); } .ls-s-fas small { font: 500 11px var(--font-brod); color: var(--text-3); }
+.ls-s-fas:not([data-klar]) b { color: var(--text-2); }
+.ls-s-fot { display: grid; grid-template-columns: 16px 1fr; gap: 6px; margin: 6px 0 0; font-size: 12px; color: var(--text-3); }
+.ls-s-fot svg { width: 14px; height: 14px; margin-top: 1px; }
+
+/* 03 Korten: en tunn frostkant i blått–gult överst och en lugn glans som drar förbi en gång */
+body[data-tema="landslaget"] .idag-vy > .kort, body[data-tema="landslaget"] .idag-vy .bento-ruta, body[data-tema="landslaget"] .idag-vy > .mh, body[data-tema="landslaget"] .idag-vy > section.h3 { position: relative; }
+body[data-tema="landslaget"] .idag-vy :is(> .kort, .bento-ruta)::after { content: ''; position: absolute; left: 18px; right: 18px; top: 0; height: 1.5px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(109, 182, 255, .7) 30%, rgba(255, 205, 0, .8) 70%, transparent); opacity: .6; }
+body[data-tema="landslaget"][data-niva="motionar"] .idag-vy :is(> .kort, .bento-ruta)::after { opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .ls-hero *, .ls-s-akare, .ls-s-akare svg, .ls-s-spar-klar { animation: none !important; } .ls-s-akare { offset-distance: var(--a); } .ls-s-spar-klar { stroke-dashoffset: 0; } }
+
+/* hjältens fjäll tydligare */
+.ls-hero-fj1 path { opacity: .95 !important; } body[data-niva="elit"] .ls-hero-fj1 path { fill: #1d5aa3 !important; } body[data-niva="elit"] .ls-hero-fj2 path { fill: #0f3a75 !important; opacity: .95 !important; }
+
+/* 04 Landslaget tävlar över hela hjälten (SMIL längs spåret, bara transform/opacitet) */
+.ls-backe { position: absolute; left: 0; right: 0; bottom: calc(18px + 78px); width: 100%; height: 100px; overflow: visible; }
+.ls-backe-yta { fill: url(#ls-backe-g); }
+.ls-backe-spar { fill: none; stroke: rgba(230, 242, 255, .5); stroke-width: 1; stroke-dasharray: 2.5 3; }
+.ls-ak { --dr: #2f86ff; --ben: #0d2a55; --gul: #ffcd00; filter: drop-shadow(0 0 .6px rgba(255, 255, 255, .95)) drop-shadow(0 0 3px rgba(150, 200, 255, .35)); }
+.ls-ak :is(polyline, line) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ls-ak .ak-ben { stroke: var(--ben); stroke-width: 2.3; } .ls-ak .ak-bak .ak-ben { stroke: #08203f; }
+.ls-ak .ak-kropp { stroke: var(--dr); stroke-width: 3.4; } .ls-ak .ak-rand { stroke: var(--gul); stroke-width: 1; }
+.ls-ak .ak-arm { stroke: var(--dr); stroke-width: 1.8; } .ls-ak .ak-bak .ak-arm { stroke: #1f63c8; }
+.ls-ak .ak-skida { stroke: #e9f2ff; stroke-width: 1.1; } .ls-ak .ak-stav { stroke: #c9d6e6; stroke-width: .7; }
+.ls-ak .ak-huvud { fill: #f1d2b6; } .ls-ak .ak-mossa { fill: var(--gul); } .ls-ak .ak-nr { fill: var(--gul); }
+body[data-niva="motionar"] .ls-backe-spar { stroke: rgba(10, 52, 112, .35); }
+body[data-niva="motionar"] .ls-backe-yta { fill: rgba(255, 255, 255, .5); }
+body[data-niva="motionar"] .ls-ak { --dr: #0b5cc2; filter: drop-shadow(0 1px 1px rgba(10, 40, 90, .25)); }
+body[data-niva="motionar"] .ls-ak .ak-skida { stroke: #5a6f86; } body[data-niva="motionar"] .ls-ak .ak-stav { stroke: #6f8297; }
+@media (prefers-reduced-motion: reduce) { .ls-ak { display: none; } }
+
+/* 05 Säsongskortet: en tydlig markör "Idag" på spåret */
+.ls-s-akare { width: 46px !important; height: 40px !important; margin: 0 !important; display: block !important; border-radius: 0 !important;
+  background: none !important; box-shadow: none !important; color: #072a5c !important; offset-anchor: 50% 100%; offset-rotate: 0deg !important; }
+.ls-s-akare > b { position: absolute; left: 50%; top: 0; transform: translateX(-50%); padding: 3px 8px; border-radius: 999px; font: 700 10.5px/1.2 var(--font-rubrik);
+  letter-spacing: .02em; white-space: nowrap; color: #072a5c; background: linear-gradient(160deg, #ffe066, #ffcd00); box-shadow: 0 4px 10px -4px rgba(200, 150, 0, .9); }
+.ls-s-akare > b::after { content: ''; position: absolute; left: 50%; bottom: -3px; width: 6px; height: 6px; margin-left: -3px; background: #ffcd00; transform: rotate(45deg); border-radius: 1px; }
+.ls-s-akare > i { position: absolute; left: 50%; bottom: 0; width: 12px; height: 12px; margin: 0 0 -6px -6px; border-radius: 50%; background: #ffcd00; border: 2.5px solid #fff;
+  box-shadow: 0 0 0 4px rgba(255, 205, 0, .25), 0 2px 6px rgba(0, 0, 0, .3); }
+.ls-s-akare > i::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(255, 205, 0, .6); animation: ls-s-puls 2s ease-out 2.1s infinite; opacity: 0; }
+@keyframes ls-s-puls { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+body[data-niva="elit"] .ls-s-akare > i { border-color: #0a3470; }
+
+/* 06 Kropp: vinterscen bakom kroppen – norrsken och lätt snöfall */
+body[data-tema="landslaget"] .kv-scen { position: relative; isolation: isolate; }
+.ls-kv-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; border-radius: inherit;
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent); }
+.ls-kv-bg > i { position: absolute; left: -30%; right: -30%; height: 30%; border-radius: 50%; mix-blend-mode: screen; filter: blur(18px); opacity: .55; }
+.ls-kv-bg > i:nth-child(1) { top: 4%; background: linear-gradient(90deg, transparent, rgba(70, 230, 190, .55) 35%, rgba(77, 163, 255, .5) 65%, transparent); animation: ls-band 14s ease-in-out infinite alternate; }
+.ls-kv-bg > i:nth-child(2) { top: 16%; background: linear-gradient(90deg, transparent 15%, rgba(120, 140, 255, .45) 45%, rgba(255, 205, 0, .22) 75%, transparent); animation: ls-band 18s ease-in-out -6s infinite alternate-reverse; }
+.ls-kv-bg > i:nth-child(3) { top: 9%; height: 16%; background: linear-gradient(90deg, transparent 35%, rgba(220, 255, 245, .4) 55%, transparent 75%); animation: ls-band 10s ease-in-out -3s infinite alternate; }
+body[data-niva="motionar"] .ls-kv-bg > i { opacity: .3; mix-blend-mode: multiply; }
+.ls-kv-bg b { position: absolute; top: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: .55; animation: ls-kvsno var(--t) linear var(--d) infinite; }
+body[data-niva="motionar"] .ls-kv-bg b { background: #9cc4ee; }
+@keyframes ls-kvsno { to { transform: translate3d(14px, 540px, 0); } }
+
+/* 07 Kroppen i spåret */
+.ls-spar { background: radial-gradient(90% 110% at 100% 0%, rgba(255, 205, 0, .13), transparent 55%), radial-gradient(80% 100% at 0% 100%, rgba(77, 163, 255, .16), transparent 60%), var(--yta) !important; }
+.ls-spar-ikon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: #072a5c; background: linear-gradient(160deg, #ffe066, #ffcd00); box-shadow: 0 6px 14px -8px rgba(200, 150, 0, .9); }
+.ls-spar-ikon svg { width: 20px; height: 20px; }
+.ls-spar-val { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin: 14px 0 10px; padding: 3px; border-radius: 999px; background: rgba(var(--t-rgb, 127 140 160) / .14); background: color-mix(in srgb, var(--text) 9%, transparent); }
+.ls-spar-markor { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 999px; background: linear-gradient(160deg, #ffe066, #ffcd00);
+  box-shadow: 0 4px 12px -6px rgba(200, 150, 0, .9); transform: translateX(calc(var(--n) * 100%)); transition: transform .45s cubic-bezier(.32, .72, 0, 1); }
+.ls-spar-val button { position: relative; z-index: 1; height: 34px; border: 0; background: none; color: var(--text-2); font: 600 13.5px var(--font-rubrik); border-radius: 999px; cursor: pointer; transition: color .3s; }
+.ls-spar-val button[aria-pressed="true"] { color: #072a5c; }
+.ls-spar-text { margin: 0 0 8px; font-size: 13.5px; line-height: 1.4; color: var(--text-2); min-height: 38px; }
+.ls-spar-lista { display: grid; gap: 2px; }
+.ls-spar-rad { display: grid; grid-template-columns: minmax(0, 1fr) 96px 16px; align-items: center; gap: 12px; width: 100%; padding: 10px 2px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer;
+  border-top: .5px solid var(--kant); }
+.ls-spar-rad:first-child { border-top: 0; }
+.ls-spar-rad > svg { width: 14px; height: 14px; color: var(--text-3); }
+.ls-spar-namn { display: grid; gap: 1px; min-width: 0; } .ls-spar-namn b { font: 600 14.5px var(--font-rubrik); }
+.ls-spar-namn small { font-size: 12px; color: var(--text-3); } .ls-spar-namn small[data-ton="rod"] { color: #ff7a5c; } .ls-spar-namn small[data-ton="gul"] { color: #e0a800; }
+.ls-spar-stapel { height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; }
+.ls-spar-stapel i { display: block; height: 100%; width: var(--b); border-radius: inherit; background: linear-gradient(90deg, #3b8ff0, #6db6ff); transform-origin: left; animation: ls-spar-v .7s cubic-bezier(.2, .8, .2, 1) both calc(.15s + var(--k) * .06s); }
+.ls-spar-rad[data-niva="3"] .ls-spar-stapel i { background: linear-gradient(90deg, #ffcd00, #ffe066); }
+@keyframes ls-spar-v { from { transform: scaleX(0); } }
+[data-byte].ls-spar-text, [data-byte].ls-spar-lista .ls-spar-rad { animation: ls-spar-in .4s cubic-bezier(.2, .8, .2, 1) both; }
+[data-byte].ls-spar-lista .ls-spar-rad { animation-delay: calc(var(--k) * .04s); }
+@keyframes ls-spar-in { from { opacity: 0; transform: translateY(6px); } }
+.ls-spar-fot { display: grid; grid-template-columns: 16px 1fr; gap: 6px; margin: 10px 0 0; font-size: 12px; color: var(--text-3); }
+.ls-spar-fot svg { width: 14px; height: 14px; margin-top: 1px; }
+@media (prefers-reduced-motion: reduce) { .ls-kv-bg *, .ls-spar *, .ls-s-akare > i::after { animation: none !important; } .ls-spar-markor { transition: none; } }
+
+/* 08 Kroppens bakgrund: fjäll, granskog och svenska flaggor som vajar (bara transform) */
+.kv-landskap { position: absolute; left: 0; right: 0; bottom: 18%; width: 100%; height: 34%; }
+.kv-fj1 { fill: #123a6e; opacity: .75; } .kv-fj1-sno { fill: #dfeeff; opacity: .55; } .kv-fj2 { fill: #0c2a52; opacity: .85; }
+.kv-skog path { fill: #0a2244; opacity: .9; }
+.kv-stang { fill: #dfe7f1; } .kv-driva { fill: #eaf3ff; opacity: .85; } .kv-flagga { filter: drop-shadow(0 1px 1.5px rgba(0, 10, 30, .45)); }
+body[data-niva="motionar"] .kv-fj1 { fill: #b9d3ef; opacity: .7; } body[data-niva="motionar"] .kv-fj1-sno { fill: #fff; opacity: .9; }
+body[data-niva="motionar"] .kv-fj2 { fill: #d6e6f7; opacity: .9; } body[data-niva="motionar"] .kv-skog path { fill: #8fb0cf; opacity: .8; }
+body[data-niva="motionar"] .kv-stang { fill: #8fa3b9; } body[data-niva="motionar"] .kv-flagga { filter: drop-shadow(0 1px 1px rgba(20, 50, 90, .25)); }
+
+/* 09 Norrsken bland bergen på Kropp (2026-11-19): slöjor av strålar som böljar bakom de bortre fjällen, ett grönt sken faller på snön.
+   Bara transform/opacitet i looparna; flaggorna är borttagna. */
+.kv-landskap { height: 46% !important; overflow: visible; }
+.kv-ns { mix-blend-mode: screen; }
+.kv-ns-slaja { transform-box: view-box; transform-origin: 200px 60px; }
+.kv-ns-1 { animation: kv-ns-a 14s ease-in-out infinite alternate; }
+.kv-ns-2 { animation: kv-ns-b 19s ease-in-out -6s infinite alternate; opacity: .85; }
+.kv-ns-3 { animation: kv-ns-c 9s ease-in-out -3s infinite alternate; }
+@keyframes kv-ns-a { 0% { transform: translateX(-18px) skewX(-8deg) scaleY(.92); opacity: .7; } 50% { opacity: 1; } 100% { transform: translateX(22px) skewX(10deg) scaleY(1.12); opacity: .8; } }
+@keyframes kv-ns-b { 0% { transform: translateX(20px) skewX(9deg) scaleY(1.08); opacity: .5; } 50% { opacity: .9; } 100% { transform: translateX(-24px) skewX(-7deg) scaleY(.9); opacity: .6; } }
+@keyframes kv-ns-c { 0% { transform: translateX(-10px) scaleY(.85); opacity: .35; } 100% { transform: translateX(14px) scaleY(1.2); opacity: .9; } }
+.kv-ns-glod { transform-box: fill-box; transform-origin: center; animation: kv-ns-glod 7s ease-in-out infinite; }
+@keyframes kv-ns-glod { 50% { transform: scaleX(1.08); opacity: .55; } }
+.kv-fj-sken { fill: url(#kv-ns-sken); opacity: .55; mix-blend-mode: screen; pointer-events: none; animation: kv-ns-glod 7s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+body[data-niva="motionar"] .kv-ns { mix-blend-mode: multiply; opacity: .55; }
+body[data-niva="motionar"] .kv-fj-sken { opacity: .25; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: reduce) { .kv-ns-slaja, .kv-ns-glod, .kv-fj-sken { animation: none; } }
+
+/* 10 Hjältens backe stilrenare (2026-11-19, "gillar inte prickarna … för många"): en mjuk ljus spårlinje i stället för streck, tre åkare i lugnare takt, färre snöflingor */
+.ls-backe-spar { stroke-dasharray: none !important; stroke: rgba(230, 242, 255, .35) !important; stroke-width: 1.2 !important; }
+body[data-niva="motionar"] .ls-backe-spar { stroke: rgba(10, 52, 112, .2) !important; }
+.ls-backe-yta { opacity: .7; }
+.ls-hero-sno b { opacity: .45 !important; }
+.ls-hero-stj i { opacity: .5; }

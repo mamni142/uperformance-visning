@@ -1,0 +1,68 @@
+/* Levande grafer och skarpare laddningsskärm (iOS 18). Laddas sist. Bara transform/opacitet i det som rör sig hela tiden. */
+
+/* 01 Ljussvep över staplar och andelsfält – en ljusstrimma som drar förbi var sjätte sekund */
+.lp-km, .lp-andel, .mini-staplar, .staplar { position: relative; }
+.lp-km::after, .lp-andel::after, .idag-vy .mini-staplar::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .55) 48%, transparent 66%); mix-blend-mode: soft-light;
+  transform: translateX(-120%); animation: lev-svep 6s cubic-bezier(.4, 0, .2, 1) 1.4s infinite; }
+.lp-andel { overflow: hidden; }
+.lp-km { overflow: visible; }
+.lp-km::after { -webkit-mask: linear-gradient(#000, #000); }
+@keyframes lev-svep { 0% { transform: translateX(-120%); } 28%, 100% { transform: translateX(120%); } }
+
+/* 02 Staplarna per km: tryck eller dra för värdet – vald stapel lyfts, de andra tonas ner */
+.lp-km i { cursor: pointer; transition: opacity .25s, transform .3s cubic-bezier(.2, 1.3, .35, 1), filter .25s; }
+.lp-km:has(i[data-vald]) i:not([data-vald]) { opacity: .35; }
+.lp-km i[data-vald] { transform: scaleY(1.06); filter: brightness(1.08); }
+.lp-km-tips { position: absolute; z-index: 2; left: var(--x, 50%); bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; padding: 6px 11px; border-radius: 999px;
+  font: 600 .74rem var(--font-brod); color: var(--text); background: var(--lg-yta-tat, rgba(20, 34, 48, .9)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: inset 0 0 0 .5px var(--lg-kant, rgba(255, 255, 255, .15)), 0 8px 18px -10px rgba(0, 0, 0, .5); animation: lev-tips .25s cubic-bezier(.2, 1.3, .35, 1) both; }
+.lp-km-tips::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--z); vertical-align: 0; }
+.lp-km-tips[hidden] { display: none; }
+@keyframes lev-tips { from { opacity: 0; transform: translateX(-50%) translateY(4px) scale(.95); } }
+
+/* 03 Andelsfältets delar andas in efter varandra och förklaringens prickar pulserar mjukt */
+.lp-andel i:nth-child(2) { animation-delay: .35s; } .lp-andel i:nth-child(3) { animation-delay: .5s; } .lp-andel i:nth-child(4) { animation-delay: .65s; }
+.lp-andel-text span { animation: ts-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+.lp-andel-text span:nth-child(2) { animation-delay: .1s; } .lp-andel-text span:nth-child(3) { animation-delay: .2s; } .lp-andel-text span:nth-child(4) { animation-delay: .3s; }
+.lp-andel-text i { animation: lev-prick 2.8s ease-in-out infinite; }
+@keyframes lev-prick { 50% { transform: scale(1.35); } }
+
+/* 04 Laddningsskärmen: U-märket på en glasskiva med ljus överkant, skarpare linjer, lugnare partiklar */
+.splash-mark svg { border-radius: 50%; shape-rendering: geometricPrecision;
+  background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .2), rgba(255, 255, 255, .05) 42%, rgba(126, 224, 195, .04) 70%, transparent 72%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .28), inset 0 -10px 24px rgba(0, 0, 0, .25), 0 24px 60px -24px rgba(0, 0, 0, .7), 0 0 60px -10px rgba(126, 224, 195, .25);
+  animation: lev-skiva 1.1s cubic-bezier(.2, .8, .2, 1) .9s both; }
+@keyframes lev-skiva { from { box-shadow: none; background: none; } }
+.intro-partiklar i { opacity: .55; }
+.splash-ord svg, .splash-ord p { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+.splash-ord p { letter-spacing: .26em; }
+
+@media (prefers-reduced-motion: reduce) { .lp-km::after, .lp-andel::after, .idag-vy .mini-staplar::after, .lp-andel-text i { animation: none; display: none; } .splash-mark svg { animation: none; } }
+
+/* 05 Lopp-arket i iOS 18-stil */
+/* uppspelningen: en tonad kapsel med spela-symbol */
+.lp-spela { min-height: 48px !important; color: var(--accent-text) !important; background: rgba(126, 224, 195, .16) !important; box-shadow: none !important; font-weight: 650 !important; }
+.lp-spela svg { width: 16px !important; height: 16px !important; }
+body[data-niva="motionar"] .lp-spela { background: rgba(15, 110, 87, .1) !important; }
+/* fartförklaringen: en tunn kapsel i stället för fyra rutor */
+.lp-legend { display: flex !important; justify-content: space-between; gap: 0 !important; padding: 8px 12px; border-radius: 999px; background: var(--yta-2); }
+.lp-legend span { display: inline-flex !important; align-items: center; gap: 6px !important; padding: 0 !important; background: none !important; box-shadow: none !important; font: 600 .78rem var(--font-rubrik) !important; }
+.lp-legend i { width: 9px !important; height: 9px !important; border-radius: 50% !important; }
+.lp-legend small { display: none !important; }
+/* siffrorna som i Fitness: etikett i tonfärg, stort tal */
+.lp-fakta div { padding: 12px 13px !important; border-radius: 18px !important; background: var(--yta-2) !important; }
+.lp-fakta dt { font: 600 .74rem var(--font-rubrik) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--accent-text) !important; }
+.lp-fakta div:nth-child(2) dt { color: #2a7fe0 !important; } .lp-fakta div:nth-child(3) dt { color: #e07f0f !important; }
+body[data-niva="elit"] .lp-fakta div:nth-child(2) dt { color: #7ab8ff !important; } body[data-niva="elit"] .lp-fakta div:nth-child(3) dt { color: #ffb347 !important; }
+.lp-fakta dd { font: 700 1.3rem/1.1 var(--font-rubrik) !important; letter-spacing: -.02em; margin-top: 6px !important; }
+/* belöningarna: en grupperad lista med hårfina avdelare, loggorna som appikoner */
+.lp-bel-lista { gap: 0 !important; border-radius: 18px; overflow: hidden; background: var(--yta); box-shadow: 0 0 0 .5px var(--kant); }
+.lp-bel-rad { border-radius: 0 !important; box-shadow: none !important; background: none !important; position: relative; padding: 12px 14px !important; }
+.lp-bel-rad + .lp-bel-rad::before { content: ''; position: absolute; top: 0; left: 76px; right: 0; height: .5px; background: var(--kant-2); }
+.lp-bel-rad[data-upplast] { background: linear-gradient(90deg, rgba(126, 224, 195, .1), transparent 70%) !important; }
+.lp-bel-logga { width: 50px !important; height: 50px !important; border-radius: 13px !important; box-shadow: inset 0 0 0 .5px rgba(11, 21, 32, .1), 0 4px 10px -6px rgba(11, 21, 32, .3) !important; }
+.lp-bel-logga img { max-width: 38px !important; max-height: 20px !important; }
+.lp-bel-las { background: none !important; padding: 0 !important; font-size: .76rem !important; }
+.lp-bel-kod { border-style: solid !important; border-color: transparent !important; background: rgba(126, 224, 195, .16) !important; border-radius: 999px !important; padding: 7px 13px !important; }
+.lp-bel { background: var(--yta-2) !important; border-color: var(--kant) !important; }
