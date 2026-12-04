@@ -686,3 +686,16 @@ blockquote { margin: 6px 0 0; font-size: 28px; font-weight: 500; color: var(--te
 .upp[data-mobil] .erbj-kort { min-width: 0; }
 .upp[data-mobil] .person { min-height: 0; }
 .upp[data-mobil] .person > span:last-child { font-size: 13px; line-height: 1.45; }
+/* skärmens rundade hörn klipps med clip-path – overflow + radie klipper inte iframen när telefonen skalas med transform (Safari) */
+.skarm { clip-path: inset(0 round 56px); }
+.skarm iframe { border-radius: 56px; }
+/* telefonens ram som showcasens (2026-12-04, användaren: "kanterna ser buggat ut"): titan i kanten (border), svart skärmkant innanför (padding) */
+.tel { padding: 8px; border: 4px solid transparent; border-radius: 68px;
+  background: linear-gradient(#020304, #020304) padding-box,
+    linear-gradient(90deg, #6f7276 0%, #e9eaec 1.4%, #b3b6ba 3%, #d3d5d8 9%, #c6c8cc 50%, #d3d5d8 91%, #b3b6ba 97%, #e9eaec 98.6%, #6f7276 100%) border-box;
+  box-shadow: 0 0 0 .75px #55585c, inset 0 0 0 1px #16181b, 0 2px 3px rgba(19, 44, 51, .18), 0 40px 80px -40px rgba(19, 44, 51, .55), 0 90px 150px -70px rgba(19, 44, 51, .5); }
+.upp[data-ton="mork"] .tel { box-shadow: 0 0 0 .75px #55585c, inset 0 0 0 1px #16181b, 0 60px 120px -40px rgba(0, 0, 0, .7), 0 0 120px -30px rgba(219, 181, 144, .3); }
+.tel::before, .tel::after { width: 5px; background: linear-gradient(90deg, #85888c, #e4e5e7 40%, #b9bbbf 70%, #8d9094); box-shadow: 0 0 0 .5px #5f6266; }
+.tel::before { left: -8px; top: 222px; height: 60px; box-shadow: 0 0 0 .5px #5f6266, 0 74px 0 #c3c5c9; }
+.tel::after { right: -8px; top: 248px; height: 96px; }
+.skarm { border-radius: 56px; box-shadow: none; }
