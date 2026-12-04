@@ -648,6 +648,66 @@
     S: [0.185, 1.43, -0.035], E: [0.315, 1.165, -0.09], W: [0.418, 0.955, -0.03], T: [0.432, 0.77, 0.01],
     Hp: [0.09, 0.93, 0], K: [0.135, 0.52, 0.02], A: [0.19, 0.095, -0.045], Ta: [0.215, 0.025, 0.11],
   };
+  /* Sittande ryttare (2026-12-04, sitsanalysen: "lägg den riktiga avataren på hästen"). Kroppen står i nätet; i grafikkortet
+     böjs den med en enkel benstomme: 17 kapslar (bålen i tre delar, nacke, huvud, armar och ben) – varje hörn följer de
+     närmaste kapslarnas ben (mjukt viktat efter avståndet), så att leder och kläder böjs utan skarvar. Benens läge räknas i
+     sittPose (samma funktion ger mätlinjernas leder i sits.js). Vinklar i grader från lodlinjen i sidled, + = framåt. */
+  const SITT_KAP = (() => {
+    const sp = (p) => [-p[0], p[1], p[2]], L = LM, k = [];
+    k.push([[0, 0.86, 0], [0, 1.0, 0.01], 0.14, 0.135, 0], [[0, 1.0, 0.02], [0, 1.24, 0], 0.135, 0.14, 1], [[0, 1.24, -0.01], [0, 1.43, -0.02], 0.15, 0.15, 2],
+      [[0, 1.47, -0.035], [0, 1.6, -0.01], 0.062, 0.058, 3], [[0, 1.615, 0.025], [0, 1.73, 0.01], 0.085, 0.085, 3]);
+    for (const [f, o] of [[(p) => p, 0], [sp, 3]]) k.push([f(L.S), f(L.E), 0.055, 0.042, 4 + o], [f(L.E), f(L.W), 0.042, 0.03, 5 + o], [f(L.W), f(L.T), 0.034, 0.02, 6 + o]);
+    for (const [f, o] of [[(p) => p, 0], [sp, 3]]) k.push([f(L.Hp), f(L.K), 0.085, 0.056, 10 + o], [f(L.K), f(L.A), 0.055, 0.034, 11 + o], [f(L.A), f(L.Ta), 0.04, 0.03, 12 + o]);
+    return k;
+  })();
+  const n5 = (x) => (Math.round(x * 1e5) / 1e5).toFixed(5);
+  const v3 = (p) => `vec3(${n5(p[0])},${n5(p[1])},${n5(p[2])})`;
+  const SITT_GLSL = `uniform float uSitt; uniform float uDoljFjarr; uniform vec4 uBq[16]; uniform vec3 uBt[16];
+vec3 qrot(vec4 q, vec3 v){ return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+float kap(vec3 p, vec3 a, vec3 b, float ra, float rb){ vec3 ba = b - a; float t = clamp(dot(p - a, ba) / dot(ba, ba), 0.0, 1.0); return length(p - a - ba * t) - mix(ra, rb, t); }
+float posera(inout vec3 p, inout vec3 n){
+  float d[${SITT_KAP.length}];
+  ${SITT_KAP.map(([a, b, ra, rb], i) => `d[${i}] = kap(p, ${v3(a)}, ${v3(b)}, ${n5(ra)}, ${n5(rb)});`).join('\n  ')}
+  float dm = 9.0; for (int i = 0; i < ${SITT_KAP.length}; i++) dm = min(dm, d[i]);
+  vec3 ap = vec3(0.0), an = vec3(0.0); float ws = 0.0, fj = 0.0, w;
+  ${SITT_KAP.map(([, , , , ben], i) => `w = exp(-(d[${i}] - dm) * 55.0); ap += w * (qrot(uBq[${ben}], p) + uBt[${ben}]); an += w * qrot(uBq[${ben}], n); ws += w;${ben >= 10 && ben <= 12 ? ' fj += w;' : ''}`).join('\n  ')}
+  p = ap / ws; n = normalize(an); return fj / ws;
+}\n`;
+  // kvaternioner: q = [x, y, z, w]
+  const qAx = (ax, g) => { const a = (g * Math.PI) / 360, s = Math.sin(a); return [ax[0] * s, ax[1] * s, ax[2] * s, Math.cos(a)]; };
+  const qMul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+  const qVrid = (q, v) => { const u = [q[0], q[1], q[2]], t = mul(cross(u, v), 2); return add(add(v, mul(t, q[3])), cross(u, t)); };
+  // vinkel i sidled från lodlinjen (+ framåt) för ett ben som pekar nedåt/uppåt i vila
+  const vNed = (a, b) => (Math.atan2(b[2] - a[2], a[1] - b[1]) * 180) / Math.PI, vUpp = (a, b) => (Math.atan2(b[2] - a[2], b[1] - a[1]) * 180) / Math.PI;
+  function sittPose(v = {}) {
+    const g = { bal: 4, huvud: 6, overarm: 8, underarm: 60, lar: 34, skankel: 4, ...v };
+    const L = LM, sp = (p) => [-p[0], p[1], p[2]], X = [1, 0, 0], Z = [0, 0, 1];
+    const H0 = [0, 0.93, 0], N = [0, 1.5, -0.04], ben = [];
+    const satt = (i, q, J, Jn) => { ben[i] = { q, t: sub(Jn, qVrid(q, J)) }; };
+    const flytt = (i, p) => add(qVrid(ben[i].q, p), ben[i].t);
+    satt(0, [0, 0, 0, 1], H0, H0);
+    const dB = g.bal - vUpp(H0, [0, 1.43, -0.035]);
+    satt(1, qAx(X, dB * 0.5), H0, H0); satt(2, qAx(X, dB), H0, H0);
+    satt(3, qAx(X, g.huvud - vUpp(N, [0, 1.73, 0.01])), N, flytt(2, N));
+    for (const [s, o, f] of [[1, 0, (p) => p], [-1, 3, sp]]) {
+      const S = f(L.S), E = f(L.E), W = f(L.W), Hp = f(L.Hp), K = f(L.K), A = f(L.A);
+      const qa = qMul(qAx(X, -(g.overarm - vNed(S, E))), qAx(Z, -16 * s));
+      satt(4 + o, qa, S, flytt(2, S));
+      const qu = qMul(qAx(X, -(g.underarm - vNed(E, W))), qAx(Z, -34 * s));
+      satt(5 + o, qu, E, flytt(4 + o, E)); satt(6 + o, qu, W, flytt(5 + o, W));
+      satt(10 + o, qMul(qAx(X, -(g.lar - vNed(Hp, K))), qAx(Z, 16 * s)), Hp, Hp);
+      const qs = qMul(qAx(X, -(-g.skankel - vNed(K, A))), qAx(Z, 4 * s));
+      satt(11 + o, qs, K, flytt(10 + o, K)); satt(12 + o, qAx(Z, 4 * s), A, flytt(11 + o, A));
+    }
+    const q = new Float32Array(64), t = new Float32Array(48);
+    ben.forEach((b, i) => { q.set(b.q, i * 4); t.set(b.t, i * 3); });
+    // lederna efter posen – höger sida (-x) är den som syns från vänster i bilden, och tvärtom
+    const led = (sida) => { const f = sida < 0 ? sp : (p) => p, o = sida < 0 ? 3 : 0;
+      return { hoft: f(L.Hp), kna: flytt(10 + o, f(L.K)), hal: flytt(11 + o, f(L.A)), axel: flytt(2, f(L.S)), armb: flytt(4 + o, f(L.E)), hand: flytt(5 + o, f(L.W)),
+        nacke: flytt(2, N), huvud: flytt(3, [0, 1.62, 0.02]), topp: flytt(3, [0, 1.8, 0]) }; };
+    return { q, t, led };
+  }
+
   function byggModell(buf, niva, LM, RID) {
     const dv = new DataView(buf);
     if (dv.getUint32(0, true) !== 0x314b5055) throw new Error('fel format'); // 'UPK1'
@@ -909,12 +969,13 @@ float ringAA(float d, float px, float fw){ return 1.0 - smoothstep(px * fw * 0.5
      2 tofs, 3 lapp), aReg/aKurv = u/v (lappens textur, mössans höjd). */
   const TB_VS = `
 attribute vec3 aPos; attribute vec3 aNor; attribute float aAo; attribute float aReg; attribute float aKurv;
-uniform mat4 uVP, uM; varying vec3 vObj; varying vec3 vVar; varying vec3 vNor; varying float vTyp; varying vec2 vUV; varying vec3 vON; varying vec3 vVarm;
+${SITT_GLSL}uniform mat4 uVP, uM; varying vec3 vObj; varying vec3 vVar; varying vec3 vNor; varying float vTyp; varying vec2 vUV; varying vec3 vON; varying vec3 vVarm;
 uniform vec3 uZc[${MAXZ}]; uniform vec3 uZn[${MAXZ}]; uniform vec4 uZf[${MAXZ}]; uniform float uZr[${MAXZ}]; uniform float uZant;
-void main(){ vec4 w = uM * vec4(aPos, 1.0); vObj = aPos; vVar = w.xyz; vNor = (uM * vec4(aNor, 0.0)).xyz; vTyp = aAo; vUV = vec2(aReg, aKurv); vON = aNor;
+void main(){ vec3 sP = aPos, sN = aNor; float fjarr = 0.0; if (uSitt > 0.5) fjarr = posera(sP, sN);
+  vec4 w = uM * vec4(sP, 1.0); vObj = aPos; vVar = w.xyz; vNor = (uM * vec4(sN, 0.0)).xyz; vTyp = aAo; vUV = vec2(aReg, aKurv); vON = aNor;
   vec3 varm = vec3(0.0); if (aAo > 9.5) for (int i = 0; i < ${MAXZ}; i++) { if (float(i) >= uZant) break; float e = length(aPos - uZc[i]) / uZr[i]; float g = exp(-e * e * 1.15);
     if (dot(uZn[i], uZn[i]) > 0.5) g *= smoothstep(-0.4, 0.4, dot(aNor, uZn[i])); varm += uZf[i].rgb * g * uZf[i].a * (0.6 + 0.4 * uZf[i].a); }
-  vVarm = min(varm, vec3(1.0)); gl_Position = uVP * w; }`;
+  vVarm = min(varm, vec3(1.0)); gl_Position = uVP * w; if (uDoljFjarr > 0.5 && fjarr > 0.55) gl_Position.z = 2.0 * gl_Position.w; }`;
   const TB_FS = `
 #if __VERSION__ >= 300\n#define texture2D texture\n#endif\nuniform vec3 uKamPos, uLjus; uniform float uLjust, uAvsloj, uTid; uniform sampler2D uTex;
 varying vec3 vObj; varying vec3 vVar; varying vec3 vNor; varying float vTyp; varying vec2 vUV; varying vec3 vVarm; varying vec3 vON;
@@ -1080,6 +1141,7 @@ void main(){
   const KROPP_VS = `${FARGER}
 attribute vec3 aPos; attribute vec3 aNor; attribute float aAo; attribute float aReg; attribute float aKurv;
 uniform mat4 uVP, uM; uniform float uAndas, uUt, uSpegel, uFokId;
+${SITT_GLSL}
 uniform vec3 uZc[${MAXZ}]; uniform vec3 uZn[${MAXZ}]; uniform vec4 uZf[${MAXZ}]; uniform float uZr[${MAXZ}]; uniform float uZant;
 varying vec3 vObj; varying vec3 vVar; varying vec3 vNor; varying float vAo; varying vec3 vVarm; varying float vE; varying float vFok; varying float vNiv; varying float vKurv;
 void main(){
@@ -1099,11 +1161,13 @@ void main(){
   float br = smoothstep(1.0, 1.2, aPos.y) * (1.0 - smoothstep(1.4, 1.5, aPos.y)) * (1.0 - smoothstep(0.15, 0.22, abs(aPos.x)));
   // skenets skal följer inte fina detaljer (fingrar, öron, ögonlock): där är kurvaturen hög
   float fin = smoothstep(0.4, 0.9, abs(aKurv));
-  vec4 w = uM * vec4(aPos + aNor * (uAndas * br + uUt * (1.0 - 0.8 * fin)), 1.0);
-  vec3 n = (uM * vec4(aNor, 0.0)).xyz;
+  vec3 sP = aPos, sN = aNor; float fjarr = 0.0; if (uSitt > 0.5) fjarr = posera(sP, sN);
+  vec4 w = uM * vec4(sP + sN * (uAndas * br + uUt * (1.0 - 0.8 * fin)), 1.0);
+  vec3 n = (uM * vec4(sN, 0.0)).xyz;
   if (uSpegel > 0.5) { w.y = -w.y; n.y = -n.y; }
   vObj = aPos; vVar = w.xyz; vNor = n; vAo = aAo; vKurv = aKurv;
   gl_Position = uVP * w;
+  if (uDoljFjarr > 0.5 && fjarr > 0.55) gl_Position.z = 2.0 * gl_Position.w; // bortre benet (bakom hästen) ritas inte
 }`;
   const KROPP_FS = (lager) => `#define LAGER ${lager}
 ${FARGER}
@@ -1335,6 +1399,9 @@ void main(){
     if (el.__upKropp) el.__upKropp.forstor();
     laddaCss();
     const o = { lage: 'elit', kropp: 'man', interaktiv: true, autoVrid: true, etiketter: true, ...opts };
+    // bildläget (sitsanalysen): opts.bild = { W, H, s, cx, cy, yaw, vinklar, doljFjarr } – rak kamera, modellens (z, y) → (cx + s·z, cy − s·y)
+    const BILD = o.bild || null; let sitt = BILD ? sittPose(BILD.vinklar) : null;
+    if (BILD) { o.interaktiv = false; o.autoVrid = false; o.etiketter = false; }
     const medModell = !!MODELL[o.kropp] && !(window.UPKroppFelsok && window.UPKroppFelsok.sdf);
     let K = medModell ? modellKropp(o.kropp) : kropp(o.kropp);
     const lugn = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1358,7 +1425,7 @@ void main(){
     const vy = { f: 900, cx: 0, cy: 0, f0: 900, cy0: 0 };
     const projicera = (pv) => { const d = sub(pv, KAM.pos); const z = dot(d, KF); return [vy.cx + (vy.f * dot(d, KR)) / z, vy.cy - (vy.f * dot(d, KU)) / z, z]; };
     const normProj = (pv) => { const d = sub(pv, KAM.pos); const z = dot(d, KF); return [dot(d, KR) / z, dot(d, KU) / z]; };
-    const pose = { yaw: 0 };
+    const pose = { yaw: BILD ? BILD.yaw : 0 };
     const rotY = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [c * p[0] + s * p[2], p[1], -s * p[0] + c * p[2]]; };
     const modell = (p) => rotY(p, pose.yaw);
     const modellMatris = () => { const c = Math.cos(pose.yaw), s = Math.sin(pose.yaw); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]); };
@@ -1799,7 +1866,10 @@ void main(){
       gl.useProgram(pr.p);
       for (const [k, v] of Object.entries(varden)) {
         const u = pr.u[k]; if (!u) continue;
+        if (v == null) continue;
         if (typeof v === 'number') gl.uniform1f(u, v);
+        else if (k === 'uBq') gl.uniform4fv(u, v);
+        else if (k === 'uBt') gl.uniform3fv(u, v);
         else if (k === 'uZr') gl.uniform1fv(u, v);
         else if (k === 'uZc' || k === 'uZn') gl.uniform3fv(u, v);
         else if (k === 'uZf') gl.uniform4fv(u, v);
@@ -1862,14 +1932,16 @@ void main(){
       const andas = lugn ? 0 : Math.sin(t * 1.35) * 0.0028;
       const [avsloj, skanY, skanStyrka, introU] = skanning(nu);
       const intro = lugn ? 1 : mjuk(klamp(t / 1.3, 0, 1));
-      const VP = vpMatris(B, H), M = modellMatris();
+      let VP = vpMatris(B, H); const M = modellMatris();
+      if (BILD) { const { W, H: Hb, s: sk, cx, cy } = BILD; VP = new Float32Array([2 * sk / W, 0, 0, 0, 0, 2 * sk / Hb, 0, 0, 0, 0, -0.5, 0, 2 * cx / W - 1, 1 - 2 * cy / Hb, 0, 1]); }
       const tid = lugn ? 2.2 : t;
       const ljus = norm(add(add(mul(KR, -0.55), mul(KU, 0.8)), mul(KF, -0.55)));
       const linjeAvst = klamp(6.2 / (vy.f / 4.7), 0.011, 0.04);
       const L = ljust.v;
       const gem = { uVP: VP, uM: M, uKamPos: KAM.pos, uLjus: ljus, uTid: tid, uSkan: skanStyrka > 0 ? skanY : -5, uAvsloj: avsloj, uLinje: linjeAvst,
         uFokS: fokus.s, uFokR: fokus.R, uFokP: fokus.p, uFokFarg: fokus.farg, uFokId: fokus.sid, uLjust: L,
-        uZc: ZC, uZn: ZN, uZf: ZF, uZr: ZR, uZant: zonUniform(), uAndas: andas, uUt: 0, uSpegel: 0, uStyrka: 1 };
+        uZc: ZC, uZn: ZN, uZf: ZF, uZr: ZR, uZant: zonUniform(), uAndas: BILD ? 0 : andas, uUt: 0, uSpegel: 0, uStyrka: 1,
+        uSitt: sitt ? 1 : 0, uDoljFjarr: BILD && BILD.doljFjarr ? 1 : 0, uBq: sitt ? sitt.q : null, uBt: sitt ? sitt.t : null };
 
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.depthMask(true); gl.colorMask(true, true, true, true); gl.stencilMask(0xff);
@@ -1879,7 +1951,7 @@ void main(){
       const harNat = natAntal > 0 && avsloj > -0.02;
 
       // 1) spegling i golvet (bara elit)
-      if (harNat && L < 0.995) {
+      if (harNat && L < 0.995 && !BILD) {
         kroppAttr(); satt(P.spegel, { ...gem, uSpegel: 1, uStyrka: 0.3 });
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CW);
         gl.drawElements(gl.TRIANGLES, natAntal, natTyp, 0);
@@ -1888,15 +1960,15 @@ void main(){
       // 2) golvet
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
       const BV = K.BEN.V.A, BH = K.BEN.H.A, f1 = modell([BV[0], 0, BV[2] + 0.05]), f2 = modell([BH[0], 0, BH[2] + 0.05]);
-      satt(P.golv, { uVP: VP, uTid: tid, uIntro: intro, uLjust: L, uFot: [f1[0], f1[2], f2[0], f2[2]] });
+      if (!BILD) { satt(P.golv, { uVP: VP, uTid: tid, uIntro: intro, uLjust: L, uFot: [f1[0], f1[2], f2[0], f2[2]] });
       gl.bindBuffer(gl.ARRAY_BUFFER, golvBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
 
       if (harNat) {
         kroppAttr();
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.enable(gl.CULL_FACE);
         // 3) baksidorna dovt genom glaset (elit)
-        if (L < 0.995) { gl.cullFace(gl.FRONT); satt(P.bak, gem); gl.drawElements(gl.TRIANGLES, natAntal, natTyp, 0); gl.clear(gl.DEPTH_BUFFER_BIT); }
+        if (L < 0.995 && !BILD) { gl.cullFace(gl.FRONT); satt(P.bak, gem); gl.drawElements(gl.TRIANGLES, natAntal, natTyp, 0); gl.clear(gl.DEPTH_BUFFER_BIT); }
         // 4) djup, 5) framsidorna
         gl.cullFace(gl.BACK);
         gl.colorMask(false, false, false, false); satt(P.djup, gem); gl.drawElements(gl.TRIANGLES, natAntal, natTyp, 0);
@@ -1912,20 +1984,20 @@ void main(){
           gl.drawElements(gl.TRIANGLES, tbAntal, tbStor ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
           gl.depthMask(false); gl.enable(gl.CULL_FACE); kroppAttr(); }
         // 6) skenet runt kroppen
-        gl.cullFace(gl.FRONT); satt(P.sken, { ...gem, uUt: B < 520 ? 0.028 : 0.022 });
-        gl.drawElements(gl.TRIANGLES, natAntal, natTyp, 0);
+        if (!BILD) { gl.cullFace(gl.FRONT); satt(P.sken, { ...gem, uUt: B < 520 ? 0.028 : 0.022 });
+        gl.drawElements(gl.TRIANGLES, natAntal, natTyp, 0); }
         avAttr();
       }
       // 7) ljuspartiklar
       gl.disable(gl.CULL_FACE); if (!harNat) gl.disable(gl.DEPTH_TEST);
-      if (!lugn) {
+      if (!lugn && !BILD) {
         const dprx = canvas.width / B;
         satt(P.punkt, { uVP: VP, uTid: t, uPkt: 2.6 * dprx, uIntro: intro, uYaw: pose.yaw, uLjust: L });
         gl.bindBuffer(gl.ARRAY_BUFFER, pBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
         gl.drawArrays(gl.POINTS, 0, P_ANTAL);
       }
       // 8) skanningens tvärsnitt (stencil: udda antal ytor framför planet = inne i kroppen)
-      if (harNat && skanStyrka > 0.001) {
+      if (harNat && skanStyrka > 0.001 && !BILD) {
         gl.clear(gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
         gl.bindBuffer(gl.ARRAY_BUFFER, golvBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
         satt(P.skiva, { uVP: VP, uY: skanY, uR: 0.62, uLock: 0, uStyrka: 0, uLjust: L });
@@ -2167,5 +2239,5 @@ void main(){
     return api;
   }
 
-  window.UPKropp = { montera, REGIONER: REGIONER.map((r) => ({ ...r })) };
+  window.UPKropp = { montera, sittPose, REGIONER: REGIONER.map((r) => ({ ...r })) };
 })();

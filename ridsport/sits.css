@@ -79,3 +79,14 @@
 @keyframes sb-bar3 { to { transform: translateY(.4%); } }
 .sb-scen[data-tre]:not([data-utan3d]) .sb-hast-svg { display: none; }
 .sb-scen[data-utan3d] .sb-hast3d { display: none; }
+
+/* 3D-ryttaren (kropp.js, läget bild) mellan sadeln och mätlagret; den ritade ryttaren bara om 3D inte går */
+.sb-ryttare3d { position: absolute; inset: 0; animation: sb-tona .9s var(--mjuk) both; pointer-events: none; }
+.sb-ryttare3d[data-spegel] { transform: scaleX(-1); }
+.sb-ryttare3d > canvas { animation: sb-folj3 .8s ease-in-out .12s infinite alternate; }
+.sb-ryttare3d > :not(canvas) { display: none !important; }
+@keyframes sb-folj3 { to { transform: translateY(.6%); } }
+.sb-tygel, .sb-bygel { animation: sb-folj .8s ease-in-out .12s infinite alternate; }
+.sb-scen[data-ryt3d]:not([data-utan-ryt]) .sb-ryttare-svg { display: none; }
+.sb-scen[data-utan-ryt] .sb-ryttare3d { display: none; }
+@media (prefers-reduced-motion: reduce) { .sb-ryttare3d > canvas, .sb-tygel, .sb-bygel { animation: none !important; } }

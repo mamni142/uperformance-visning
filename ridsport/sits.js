@@ -11,6 +11,10 @@
   const W = 320, H = 300;
   // modellens (z, y) → bildens (cx + s·z, cy − s·y): sätet (z −0,1, y 1,34) under höften, mulen (z 0,97, y 1,57) vid bettet
   const TRE_D = { sida: { W, H, s: 125, cx: 158.5, cy: 331, yaw: Math.PI / 2 }, bak: { W, H, s: 200, cx: 160, cy: 430, yaw: Math.PI } };
+  // ryttaren i 3D (kropp.js, läget bild): modellens (z, y) → (cx + s·z, cy − s·y), höftleden (z 0, y 0,93) på [146, 152]
+  const RYT = { W, H, s: 112, cx: 146, cy: 152 + 112 * 0.93, yaw: Math.PI / 2 };
+  const rytProj = (p) => [RYT.cx + RYT.s * p[2], RYT.cy - RYT.s * p[1]];
+  const kanRyttare3d = () => kan3d() && !!(window.UPKropp && window.UPKropp.sittPose);
   let webgl = null;
   const kan3d = () => { if (webgl === null) { try { const c = document.createElement('canvas').getContext('webgl'); webgl = !!c; c && c.getExtension('WEBGL_lose_context')?.loseContext(); } catch (x) { webgl = false; } } return webgl && !!window.UPHast; };
   const rad = (d) => d * Math.PI / 180;
@@ -60,6 +64,11 @@
 
   // ---------- profilen (Vänster; Höger = speglad) ----------
   function poseSida(v) {
+    if (kanRyttare3d()) { // lederna ur samma pose som 3D-ryttaren (höger sida syns från vänster)
+      const L = window.UPKropp.sittPose(vinklar(v)).led(-1), q = {};
+      for (const k of ['hoft', 'kna', 'hal', 'axel', 'armb', 'hand', 'nacke', 'huvud']) q[k] = rytProj(L[k]);
+      return q;
+    }
     const hoft = [146, 152];
     const axel = upp(hoft, v.bal, 68), nacke = upp(axel, v.bal, 8), huvud = upp(nacke, v.huvud, 15);
     const armb = ned(axel, v.overarm, 33), hand = ned(armb, v.underarm, 30);
@@ -157,6 +166,15 @@
       ${tygel}${handske}
     </g>`;
   }
+  const vinklar = (v) => ({ bal: v.bal, huvud: v.huvud, overarm: v.overarm, underarm: v.underarm, skankel: v.skankel, lar: 34 });
+  // stigbygeln och läderremmen till 3D-ryttarens fot
+  function bygel3d(P) {
+    const [hx, hy] = P.hal, tx = hx + 9, ty = hy + 11.5;
+    return `<g class="sb-bygel"><path d="M162 166L${pt([tx, ty - 13])}" stroke="#5a3820" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M${pt([tx - 7, ty])}H${f(tx + 7)}" stroke="#d3d8dc" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M${pt([tx - 6, ty - .5])}L${pt([tx - 2.5, ty - 14])}H${f(tx + 2.5)}L${pt([tx + 6, ty - .5])}" stroke="#b9c0c6" stroke-width="1.3" fill="none" stroke-linejoin="round"/></g>`;
+  }
+  const tygel3d = (P) => `<g class="sb-tygel"><path d="M${pt(P.hand)}Q${pt([(P.hand[0] + BETT[0]) / 2, Math.max(P.hand[1], BETT[1]) + 9])} ${pt(BETT)}" stroke="#5a3820" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;
   // mätlinje + referens + vinkelbåge vid en led
   function bage(J, ref, a, r, farg) {
     const r0 = [J[0] + ref[0] * r, J[1] + ref[1] * r], s = Math.sin(rad(a)), k = Math.cos(rad(a));
@@ -309,16 +327,20 @@
     const etiketter = lappar.map((l, n) => { const x = spegel ? W - l.x : l.x;
       return `<button type="button" class="sb-etikett" data-sitsled="${l.item.id}" data-ton="${ton(l.item)}" style="left:${f(x / W * 100)}%;top:${f(l.y / H * 100)}%;--n:${n}" aria-label="${l.item.namn}: du ${varde(l.item)}, mål ${malText(l.item.mal, enh(l.item))}"><i></i>${varde(l.item)}</button>`; }).join('');
     const kort = lista.map((x, n) => `<button type="button" class="sb-kort" data-sitsled="${x.id}" data-ton="${ton(x)}" style="--n:${n}"><b>${x.namn}</b><span>Du <em>${varde(x)}</em></span><span>Mål ${malText(x.mal, enh(x))}</span></button>`).join('');
-    const tre = kan3d(); BETT = tre ? BETT_3D : BETT_SVG;
+    const tre = kan3d(), ryt = !bak && kanRyttare3d(); BETT = tre ? BETT_3D : BETT_SVG;
     const konst = bak ? hastBakBak(id) + benBak(id, P) + hastBakFram(id) + overkroppBak(id, P)
-      : hastSida(id) + (tre ? transSida() : '') + sadelSida(id) + ryttareSida(id, P, v);
-    return `<div class="sb-scen" data-vy="${vy}"${tre ? ' data-tre' : ''}>
+      : hastSida(id) + (tre ? transSida() : '') + sadelSida(id) + (ryt ? bygel3d(P) + `<g class="sb-ryttare-svg">${ryttareSida(id, P, v)}</g>` : ryttareSida(id, P, v));
+    return `<div class="sb-scen" data-vy="${vy}"${tre ? ' data-tre' : ''}${ryt ? ' data-ryt3d' : ''}>
       <svg class="sb-svg sb-botten" viewBox="0 0 ${W} ${H}" aria-hidden="true">${defs(id)}
         <rect width="${W}" height="${H}" fill="${u(id, 'bg')}"/><ellipse cx="160" cy="120" rx="170" ry="120" fill="${u(id, 'sken')}"/>
         <ellipse cx="160" cy="${bak ? 286 : 290}" rx="${bak ? 96 : 130}" ry="8" fill="#6b5a44" opacity="${tre ? .16 : 0}"/></svg>
       ${tre ? `<div class="sb-hast3d" data-bild='${JSON.stringify(TRE_D[bak ? 'bak' : 'sida'])}'${spegel ? ' data-spegel' : ''} aria-hidden="true"></div>` : ''}
       <svg class="sb-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"${spegel ? ' data-spegel' : ''}>
         <g class="sb-gang">${konst}</g>
+      </svg>
+      ${ryt ? `<div class="sb-ryttare3d" data-bild='${JSON.stringify({ ...RYT, vinklar: vinklar(v), doljFjarr: true })}'${spegel ? ' data-spegel' : ''} aria-hidden="true"></div>` : ''}
+      <svg class="sb-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"${spegel ? ' data-spegel' : ''}>
+        ${ryt ? tygel3d(P) : ''}
         <rect y="236" width="${W}" height="64" fill="${u(id, 'fade')}"/>
         <ellipse cx="160" cy="292" rx="130" ry="7" fill="#6b5a44" opacity=".1"/>
         <g class="sb-matlager"><g class="sb-folj">${lod}${tradar}${neutral}${delar}<g class="sb-leder">${leder}</g></g></g>
@@ -332,7 +354,13 @@
 
   const monterade = new Set();
   function montera() {
-    for (const el of monterade) if (!el.isConnected) { el.__upHast?.forstor(); monterade.delete(el); }
+    for (const el of monterade) if (!el.isConnected) { el.__upHast?.forstor(); el.__upKropp?.forstor(); monterade.delete(el); }
+    for (const el of document.querySelectorAll('.sb-ryttare3d:not([data-m])')) {
+      el.setAttribute('data-m', ''); monterade.add(el);
+      try { window.UPKropp.montera(el, { lage: 'motionar', kropp: 'man', tillbehor: 'ryttare', bild: JSON.parse(el.dataset.bild) }); } catch (x) { el.setAttribute('data-kr-utan-3d', ''); }
+      const kolla = () => { if (el.hasAttribute('data-kr-utan-3d')) el.closest('.sb-scen')?.setAttribute('data-utan-ryt', ''); };
+      kolla(); new MutationObserver(kolla).observe(el, { attributes: true, attributeFilter: ['data-kr-utan-3d'] });
+    }
     for (const el of document.querySelectorAll('.sb-hast3d:not([data-m])')) {
       el.setAttribute('data-m', ''); monterade.add(el);
       const h = window.UPHast.montera(el, { bild: JSON.parse(el.dataset.bild), farg: 'brun' });
@@ -340,7 +368,7 @@
       h && new MutationObserver(() => { if (el.hasAttribute('data-utan3d')) el.closest('.sb-scen')?.setAttribute('data-utan3d', ''); }).observe(el, { attributes: true, attributeFilter: ['data-utan3d'] });
     }
   }
-  if (typeof MutationObserver !== 'undefined') new MutationObserver(() => { if (monterade.size || document.querySelector('.sb-hast3d:not([data-m])')) montera(); })
+  if (typeof MutationObserver !== 'undefined') new MutationObserver(() => { if (monterade.size || document.querySelector('.sb-hast3d:not([data-m]), .sb-ryttare3d:not([data-m])')) montera(); })
     .observe(document.documentElement, { childList: true, subtree: true });
 
   window.UPSits = { scen, _pose: { poseSida, poseBak } };
