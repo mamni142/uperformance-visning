@@ -112,7 +112,7 @@
   function sadelSida(id) {
     return `<g class="sb-sadel">
       <path d="M116 160C140 162 174 159 194 152C197 168 199 184 198 194C198 199 195 201 190 201C168 204 142 204 126 201C120 200 118 196 118 190Z" fill="${u(id, 'schabrak')}"/>
-      <path d="M118 190C118 196 120 200 126 201C142 204 168 204 190 201C195 201 198 199 198 194C199 184 197 168 194 152" stroke="#fff" stroke-width="1.5" fill="none" opacity=".9"/>
+      <path d="M116.4 162L118 190C118 196 120 200 126 201C142 204 168 204 190 201C195 201 198 199 198 194C199 184 197 168 194 152" stroke="#fff" stroke-width="1.5" fill="none" opacity=".9"/>
       <path d="M140 163C156 165 172 162 182 156C187 174 187 192 183 203C168 207 150 207 141 203C138 189 138 176 140 163Z" fill="#6e4628"/>
       <path d="M176 160C182 172 183 188 180 200" stroke="#8d6040" stroke-width="5" stroke-linecap="round" fill="none"/>
       <path d="M118 152C122 140 134 138 140 150C150 157 166 156 178 147C183 143 188 145 186 151C180 162 160 167 140 166C127 165 118 160 118 152Z" fill="${u(id, 'sadel')}"/>
@@ -188,15 +188,15 @@
   // byxornas säte bakom 3D-ryttaren: syns bara i glipan mellan låren, så att sätet ser helt ut ned till bakvalvet
   function sateBak(id, P) {
     const y = P.hm[1], x = 160;
-    return `<g class="sb-sate"><path d="M${pt([x - 22, y + 4])}C${pt([x - 22, y + 22])} ${pt([x - 12, y + 31])} ${pt([x, y + 31])}C${pt([x + 12, y + 31])} ${pt([x + 22, y + 22])} ${pt([x + 22, y + 4])}Z" fill="${u(id, 'byxa')}"/>
+    return `<g class="sb-sate"><path d="M${pt([x - 22, y + 4])}C${pt([x - 22, y + 20])} ${pt([x - 12, y + 27])} ${pt([x, y + 27])}C${pt([x + 12, y + 27])} ${pt([x + 22, y + 20])} ${pt([x + 22, y + 4])}Z" fill="${u(id, 'byxa')}"/>
       <path d="M${pt([x, y + 8])}C${pt([x + .6, y + 16])} ${pt([x, y + 24])} ${pt([x, y + 30])}" stroke="#b8b0a2" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7"/>
       <ellipse cx="${f(x - 9)}" cy="${f(y + 22)}" rx="9" ry="7" fill="#000" opacity=".05"/><ellipse cx="${f(x + 9)}" cy="${f(y + 22)}" rx="9" ry="7" fill="#000" opacity=".05"/></g>`;
   }
   // bakvalvet (sadelns bakre kant) ligger närmare kameran än sätet: ritas ovanpå 3D-ryttaren och bär upp "rumpan"
-  function bakvalv(id, P) { // en tunn läderkant under sätet
-    const y = P.hm[1] + 24, x = 160;
-    return `<g class="sb-bakvalv"><path d="M${pt([x - 21, y])}C${pt([x - 12, y + 4.5])} ${pt([x + 12, y + 4.5])} ${pt([x + 21, y])}" stroke="#5a3820" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-      <path d="M${pt([x - 19, y - .9])}C${pt([x - 11, y + 3])} ${pt([x + 11, y + 3])} ${pt([x + 19, y - .9])}" stroke="#a87650" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".8"/></g>`;
+  function bakvalv(id, P) { // en hel läderyta från sätet ned till schabraket – ingen ljus glipa under kanten
+    const y = P.hm[1] + 23, x = 160;
+    return `<g class="sb-bakvalv"><path d="M${pt([x - 22, y - .5])}C${pt([x - 12, y + 4.5])} ${pt([x + 12, y + 4.5])} ${pt([x + 22, y - .5])}L${pt([x + 24, y + 6])}C${pt([x + 13, y + 11])} ${pt([x - 13, y + 11])} ${pt([x - 24, y + 6])}Z" fill="${u(id, 'sadel')}"/>
+      <path d="M${pt([x - 20, y - .4])}C${pt([x - 11, y + 3.6])} ${pt([x + 11, y + 3.6])} ${pt([x + 20, y - .4])}" stroke="#b8865c" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".85"/></g>`;
   }
   // stigbyglarna bakifrån under 3D-ryttarens fötter
   function byglarBak(P) {
@@ -207,14 +207,19 @@
   // tygeln och den knutna handen – 3D-handen döljs från sidan (fingrarna blev taggiga när de böjdes); handsken följer underarmen
   const tygel3d = (id, P) => {
     const dx = P.hand[0] - P.armb[0], dy = P.hand[1] - P.armb[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
-    const fram = [P.hand[0] + ux * 5.5, P.hand[1] + uy * 5.5], vinkel = Math.round((Math.atan2(uy, ux) * 1800) / Math.PI) / 10;
-    return `<g class="sb-tygel"><path d="M${pt(fram)}Q${pt([(fram[0] + BETT[0]) / 2, Math.max(fram[1], BETT[1]) + 9])} ${pt(BETT)}" stroke="#5a3820" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      <path d="M${pt(fram)}q-1 6 -3.5 10" stroke="#5a3820" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
+    // lokala axlar: u längs underarmen, n åt handens ovansida (tummen); tygeln in mellan tumme och pekfinger, ut under lillfingret
+    const vinkel = Math.round((Math.atan2(uy, ux) * 1800) / Math.PI) / 10, nx = uy, ny = -ux;
+    const at = (a, b) => [P.hand[0] + ux * a + nx * b, P.hand[1] + uy * a + ny * b];
+    const in_ = at(9.5, 2.6), ut = at(4, -4.6);
+    return `<g class="sb-tygel"><path d="M${pt(in_)}Q${pt([(in_[0] + BETT[0]) / 2, Math.max(in_[1], BETT[1]) + 9])} ${pt(BETT)}" stroke="#5a3820" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M${pt(ut)}q-1.2 5 -3.6 9" stroke="#5a3820" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
       <g class="sb-hand" transform="translate(${pt(P.hand)}) rotate(${vinkel})">
-        <rect x="-1.5" y="-4.4" width="12.5" height="8.8" rx="4.2" fill="${u(id, 'handske')}"/>
-        <path d="M3.5 -3.9c2.4 -1.5 5.2 -1.3 6.6 .4" stroke="#6a5d56" stroke-width=".7" fill="none" stroke-linecap="round"/>
-        <path d="M6.5 -1.3h3.4M6.5 1.4h3.4" stroke="#000" stroke-width=".5" stroke-opacity=".4" stroke-linecap="round"/>
-        <rect x="-2.4" y="-4.7" width="2.8" height="9.4" rx="1.3" fill="#2c2624"/></g>`;
+        <path d="M-3 -3.6C-3 -4.6 -2 -5 -1 -5H3.2C5.6 -5 7.6 -4.2 9.4 -3.2C11.6 -2 12.4 .4 11.6 2.4C10.9 4.2 9.4 5 7.4 5H-1C-2 5 -3 4.6 -3 3.6Z" fill="${u(id, 'handske')}"/>
+        <path d="M5.4 -4.6C5.6 -2.2 7.4 -.6 9.4 -.7" stroke="#5a504b" stroke-width=".6" fill="none" stroke-linecap="round"/>
+        <path d="M7.4 1.1C8.6 1.4 9.9 1.2 10.9 .4M6.8 3.3C8.2 3.7 9.5 3.4 10.4 2.6" stroke="#000" stroke-width=".55" stroke-opacity=".45" fill="none" stroke-linecap="round"/>
+        <path d="M3.4 -5.2C6.4 -6.6 10 -5.8 11.4 -3.4C11.6 -2.6 10.8 -2.2 9.8 -2.6C8.2 -3.6 6 -3.8 4.2 -3.4Z" fill="#3c3431"/>
+        <path d="M4.6 -5.4C6.8 -6.2 9.4 -5.8 10.6 -4.4" stroke="#7a6c64" stroke-width=".5" fill="none" stroke-linecap="round"/>
+        <rect x="-3.6" y="-5.4" width="3.4" height="10.8" rx="1.4" fill="#231e1c"/></g>`;
   };
   // mätlinje + referens + vinkelbåge vid en led
   function bage(J, ref, a, r, farg) {
