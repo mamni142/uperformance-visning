@@ -13,24 +13,48 @@
   body { background: radial-gradient(60% 70% at 50% 45%, #ffffff, #f2f1f1 60%, #e6e1da); font-family: system-ui, sans-serif; }
   body::before { content: ""; position: fixed; inset: 0; pointer-events: none;
     background: radial-gradient(40% 50% at 18% 20%, rgba(109, 145, 155, .22), transparent 70%), radial-gradient(40% 50% at 85% 85%, rgba(219, 181, 144, .26), transparent 70%); }
-  .scen { position: fixed; inset: 0; }
-  /* alltid mitt i fönstret: absolut i mitten och skalad runt sin mittpunkt (i ett rutnät sköts den nedåt/åt sidan när den var större än fönstret) */
-  .ram { position: absolute; left: 50%; top: 50%; width: 426px; height: 898px; margin: -449px 0 0 -213px; transform: scale(var(--s, 1)); transform-origin: center; }
-  .tel { position: relative; width: 426px; height: 898px; padding: 12px; box-sizing: border-box; border-radius: 68px;
-    background: linear-gradient(145deg, #f3f2ef, #c9c7c2 22%, #ebe9e5 50%, #bdbab4 78%, #eceae6);
-    box-shadow: 0 0 0 1.5px #a9a69f, inset 0 0 0 1.5px rgba(255, 255, 255, .7), 0 80px 140px -50px rgba(19, 44, 51, .55), 0 30px 60px -30px rgba(47, 98, 112, .35); }
-  .tel::before, .tel::after { content: ""; position: absolute; width: 4px; border-radius: 3px; background: linear-gradient(90deg, #b5b1aa, #e6e3dd); }
-  .tel::before { left: -3px; top: 190px; height: 64px; box-shadow: 0 84px 0 #cfccc5; }
-  .tel::after { right: -3px; top: 240px; height: 100px; }
-  .skarm { position: relative; width: 402px; height: 874px; border-radius: 56px; overflow: hidden; background: #000; isolation: isolate; }
+  /* telefonen mitt i fönstret. zoom i stället för transform: scale – då ritas appen i full upplösning (skarp i 4K) i stället för att förstoras */
+  .scen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .ram { position: relative; width: 426px; height: 898px; zoom: var(--s, 1); flex: none; }
+  /* skugga mot underlaget */
+  .ram::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -22px; height: 40px; border-radius: 50%; background: rgba(19, 44, 51, .32); filter: blur(22px); z-index: -1; }
+
+  /* ramen i naturligt titan: borstad metall med ljus på kanterna, en mörk fog och svart skärmkant innanför */
+  .tel { position: relative; width: 426px; height: 898px; padding: 4px; box-sizing: border-box; border-radius: 70px;
+    background: linear-gradient(90deg, #7d7f83 0%, #d9dadd 2.2%, #a9abaf 4.5%, #c9cace 14%, #bfc1c5 50%, #c9cace 86%, #a9abaf 95.5%, #d9dadd 97.8%, #7d7f83 100%);
+    box-shadow: 0 0 0 .75px #5d5f63, inset 0 1.5px 1px rgba(255, 255, 255, .85), inset 0 -1.5px 1px rgba(0, 0, 0, .25),
+      0 90px 160px -60px rgba(19, 44, 51, .6), 0 36px 70px -34px rgba(19, 44, 51, .45); }
+  .tel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .55), transparent 4%, transparent 96%, rgba(0, 0, 0, .18)); mix-blend-mode: soft-light; }
+  .kant { position: relative; height: 100%; padding: 8px; box-sizing: border-box; border-radius: 66px; background: #050607;
+    box-shadow: inset 0 0 0 1px #1d1f22, 0 0 0 1px rgba(0, 0, 0, .55); }
+  /* knapparna: Action, volym upp/ned (vänster), sidoknappen och kamerakontrollen (höger) */
+  .knapp { position: absolute; width: 5px; border-radius: 2px; background: linear-gradient(90deg, #8e9094, #dfe0e3 45%, #a6a8ac);
+    box-shadow: 0 0 0 .5px #6a6c70, inset 0 1px 0 rgba(255, 255, 255, .7); }
+  .k-action { left: -4px; top: 168px; height: 34px; }
+  .k-upp { left: -4px; top: 226px; height: 62px; }
+  .k-ned { left: -4px; top: 302px; height: 62px; }
+  .k-sida { right: -4px; top: 252px; height: 98px; }
+  .k-kamera { right: -3px; top: 520px; height: 66px; width: 4px; background: linear-gradient(90deg, #3b3d41, #6d7074 60%, #45474b); }
+  .skarm { position: relative; width: 402px; height: 874px; border-radius: 58px; overflow: hidden; background: #000; isolation: isolate; transform: translateZ(0); }
   .skarm iframe { width: 100%; height: 100%; border: 0; display: block; background: #f5f7f2; }
-  .on { position: absolute; z-index: 5; left: 50%; top: 11px; width: 126px; height: 37px; margin-left: -63px; border-radius: 20px; background: #000; pointer-events: none; }
-  .statusrad { position: absolute; z-index: 4; left: 0; right: 0; top: 0; height: 54px; display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 34px 0 46px; font: 600 16px/1 -apple-system, 'SF Pro Text', 'Inter', sans-serif; color: #183653; pointer-events: none; }
-  .statusrad svg { height: 12px; width: auto; fill: currentColor; margin-left: 6px; }
-  .hem-strek { position: absolute; z-index: 4; left: 50%; bottom: 8px; width: 140px; height: 5px; margin-left: -70px; border-radius: 3px; background: #183653; opacity: .85; pointer-events: none; }
+  /* glaset: en svag diagonal reflex och en hårfin ljuskant */
+  .glas { position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(118deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .03) 28%, transparent 42%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+  /* Dynamic Island med kameralinsen */
+  .on { position: absolute; z-index: 7; left: 50%; top: 11px; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; pointer-events: none;
+    box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .04); }
+  .on::after { content: ""; position: absolute; right: 11px; top: 9px; width: 18px; height: 18px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(120, 150, 220, .55) 0 12%, transparent 26%), radial-gradient(circle, #0f1626 0 38%, #070a10 40% 62%, #121418 64% 100%); }
+  .statusrad { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 54px; display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 34px 0 48px; font: 600 16.5px/1 -apple-system, 'SF Pro Text', 'Inter', sans-serif; letter-spacing: -.01em; color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .35); pointer-events: none; }
+  .statusrad svg { height: 12px; width: auto; fill: currentColor; margin-left: 6px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .3)); }
+  .hem-strek { position: absolute; z-index: 5; left: 50%; bottom: 8px; width: 138px; height: 5px; margin-left: -69px; border-radius: 3px; background: #fff; opacity: .9; pointer-events: none;
+    box-shadow: 0 0 0 .5px rgba(0, 0, 0, .25); }
   .ram { animation: in 1s cubic-bezier(.32, .72, 0, 1) both; }
-  @keyframes in { from { opacity: 0; transform: translateY(30px) scale(calc(var(--s, 1) * .96)); } }
+  @keyframes in { from { opacity: 0; translate: 0 24px; } }
   @media (prefers-reduced-motion: reduce) { .ram { animation: none; } }
 </style>
 </head>
@@ -38,11 +62,15 @@
 <main class="scen">
   <div class="ram">
     <div class="tel">
+      <i class="knapp k-action"></i><i class="knapp k-upp"></i><i class="knapp k-ned"></i><i class="knapp k-sida"></i><i class="knapp k-kamera"></i>
+      <div class="kant">
       <div class="skarm">
         <div class="statusrad"><span data-klocka>9:41</span><span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.3-1.4A10.5 10.5 0 0 0 8 .5C5.2.5 2.6 1.6.7 3.5L2 4.9a8.5 8.5 0 0 1 6-2.4zm0 4c1.2 0 2.3.5 3.2 1.2l1.3-1.4A6.6 6.6 0 0 0 8 4.5c-1.7 0-3.3.7-4.5 1.8l1.3 1.4C5.7 7 6.8 6.5 8 6.5zm0 2.4L6.3 10.6 8 12l1.7-1.4z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2"/><rect x="24.5" y="4" width="1.8" height="4" rx=".9" opacity=".5"/></svg></span></div>
         <div class="on" aria-hidden="true"></div>
         <iframe title="Uperformance × Ridsport – appen" allow="autoplay; fullscreen"></iframe>
         <div class="hem-strek" aria-hidden="true"></div>
+        <div class="glas" aria-hidden="true"></div>
+      </div>
       </div>
     </div>
   </div>
@@ -51,7 +79,7 @@
 (() => {
   // telefonen så stor som möjligt: 3 % luft upptill och nertill
   const ram = document.querySelector('.ram');
-  const skala = () => ram.style.setProperty('--s', Math.min(innerHeight * .94 / 898, innerWidth * .94 / 426));
+  const skala = () => ram.style.setProperty('--s', Math.min(innerHeight * .94 / 898, innerWidth * .94 / 436));
   skala(); addEventListener('resize', skala);
   const q = new URLSearchParams(location.search); q.set('ram', '1');
   document.querySelector('iframe').src = 'app.html?' + q;
