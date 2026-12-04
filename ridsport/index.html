@@ -8,7 +8,7 @@
 <title>UPerformance × Ridsport · koncept</title>
 <script>
   // På en riktig telefon (pekskärm) öppnas appen direkt i helskärm.
-  if (matchMedia('(pointer: coarse) and (max-width: 900px)').matches && !matchMedia('(pointer: fine)').matches) location.replace('app.html');
+  /* telefon (även liggande) eller mycket smalt fönster: appen direkt i hela skärmen */ if (matchMedia('(pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px), (max-width: 560px)').matches) location.replace('app.html');
 </script>
 <link rel="stylesheet" href="../assets/typsnitt/typsnitt.css?v=1">
 <link rel="stylesheet" href="presentation/pres.css?v=26">
