@@ -325,7 +325,7 @@
     let mobil = false, telStor = false;
     function skala() {
       // telefonläge (stående telefon eller smalt fönster): en kolumn som rullar, telefonen mindre längst ner
-      mobil = innerWidth < 560 || (innerWidth < 900 && innerHeight > innerWidth * 1.15);
+      mobil = innerWidth < 560 || innerHeight > innerWidth * 1.15; // telefon, iPad stående och andra höga fönster
       rot.toggleAttribute('data-mobil', mobil);
       if (mobil) return skalaMobil();
       telStor = false; rot.removeAttribute('data-tel-stor');
@@ -346,7 +346,7 @@
       placeraTel(true);
     }
     function skalaMobil() {
-      const s = innerWidth / 440; W = 440; H = innerHeight / s;
+      const LW = innerWidth < 600 ? 440 : 640, s = innerWidth / LW; W = LW; // telefon 440, surfplatta 640 logiska px H = innerHeight / s;
       yta.style.zoom = s; yta.style.width = W + 'px'; yta.style.height = H + 'px';
       const kontroll = rot.hasAttribute('data-pres') ? 112 : 22; // startsidan har ingen kontrollrad
       // telefonen: 38 % av höjden – eller nästan hela skärmen när den är förstorad

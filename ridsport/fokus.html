@@ -200,7 +200,7 @@
   setInterval(lasTopp, 400);
   const app = document.querySelector('iframe');
   const flikar = [...document.querySelectorAll('.sc-flikar button')], droppe = document.querySelector('.sc-droppe');
-  let vald = null;
+  let vald = null, introSlut = 0;
   const placera = (glid) => {
     if (!vald) return;
     if (!glid) droppe.style.transition = 'none';
@@ -226,7 +226,8 @@
   document.querySelector('.sc-val').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     skicka(b.dataset.val);
-    if (b.dataset.val === 'om') { vald = null; droppe.removeAttribute('data-syns'); flikar.forEach((k) => k.setAttribute('aria-pressed', 'false')); }
+    clearTimeout(introSlut);
+    if (b.dataset.val === 'om') { introSlut = setTimeout(() => { const st = flikar[0]; skicka(st.dataset.val); valj(st); }, 9700); /* introt (9,2 s) står annars kvar – tillbaka till Stallet */ vald = null; droppe.removeAttribute('data-syns'); flikar.forEach((k) => k.setAttribute('aria-pressed', 'false')); }
     else valj(b);
   });
   // piltangenterna flyttar mellan flikarna
