@@ -247,3 +247,14 @@ body:not([data-film]) .kropp-hjalte .kr-tips .ik { color: var(--massing, #dbb590
 
 /* Larmknappen (Efter ett fall): glaset tog bort den röda bakgrunden, så "Akut: 112" blev vit text på ljust glas */
 .larm-knappar .knapp-sek.larm-112 { background: var(--rod); color: #fff; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 8px 18px -10px rgba(180, 60, 50, .6); }
+
+/* Pulszonernas ring (Verktyg → Pulszoner): tunna bågar i zonernas färger med glipor, ritas fram en i taget */
+.pz-ring { width: 196px; height: 196px; gap: 0; text-align: center; }
+.pz-ring .pz-spar { fill: none; stroke: var(--fyll); stroke-width: 7; opacity: .6; }
+.pz-ring .pz-bage { fill: none; stroke-width: 7; stroke-linecap: round; animation: pz-rita .7s var(--mjuk, cubic-bezier(.32, .72, 0, 1)) both; animation-delay: calc(.12s + var(--n) * .09s); }
+.pz-ring .pz-inre { fill: none; stroke: var(--kant); stroke-width: .6; stroke-dasharray: .8 2.4; }
+.pz-ring b { font: 700 50px/1 var(--rund); letter-spacing: -.03em; color: var(--ink); margin: 2px 0 3px; }
+.pz-ring small { font-size: 12.5px; font-weight: 500; color: var(--text-3); }
+.pz-ring .pz-ogon { font-size: 11px; font-weight: 600; letter-spacing: .02em; color: #d4675c; }
+@keyframes pz-rita { from { stroke-dasharray: 0 1; } }
+@media (prefers-reduced-motion: reduce) { .pz-ring .pz-bage { animation: none; } }

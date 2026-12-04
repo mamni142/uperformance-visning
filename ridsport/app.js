@@ -1013,7 +1013,12 @@
     const mx = maxPuls(), vila = st.vilopuls || 60;
     return ZONER.map(([k, n, a, b, c], i) => `<li style="--c:${c};--n:${i}"><span class="pz-k">${k}</span><div><b>${n}</b><i style="--a:${a};--b:${b}"></i></div><em>${Math.round(vila + a * (mx - vila))}–${Math.round(vila + b * (mx - vila))}</em></li>`).join('');
   }
-  const pulsInne = () => `<div class="vt-stor" style="--c:#d4675c">${ring(1, 'vt-ring', 52, `<b>${maxPuls()}</b><small>maxpuls</small>`)}<p class="pz-om">Uppskattat ur din ålder (${new Date().getFullYear() - (p().fodd || 1992)} år)</p></div>
+  // maxpulsen som en ring av de fem zonerna (I1–I5) med små glipor – samma färger som listan under
+  const pulsRing = () => {
+    const G = 0.018, bagar = ZONER.map(([k, , , , c], i) => `<circle class="pz-bage" cx="60" cy="60" r="51" pathLength="1" stroke="${c}" style="--n:${i}" stroke-dasharray="${(0.2 - G).toFixed(3)} 1" stroke-dashoffset="${(-(i * 0.2 + G / 2)).toFixed(3)}"><title>${k}</title></circle>`).join('');
+    return `<span class="vt-ring pz-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="pz-spar" cx="60" cy="60" r="51"/>${bagar}<circle class="pz-inre" cx="60" cy="60" r="42"/></svg><small class="pz-ogon">Maxpuls</small><b>${maxPuls()}</b><small>slag/min</small></span>`;
+  };
+  const pulsInne = () => `<div class="vt-stor" style="--c:#d4675c">${pulsRing()}<p class="pz-om">Uppskattat ur din ålder (${new Date().getFullYear() - (p().fodd || 1992)} år)</p></div>
     <div class="ck-rad" style="--c:#d4675c"><label>Vilopuls <b data-vp>${st.vilopuls || 60} slag/min</b></label><input type="range" min="38" max="90" value="${st.vilopuls || 60}" data-vilopuls></div>
     <ul class="pz-lista" data-puls>${pulsZoner()}</ul><p class="not">Tanakas formel och Karvonens metod ger ungefärliga värden. Din riktiga maxpuls mäts säkrast i ett test – till exempel hos Uperformance.</p>`;
 
