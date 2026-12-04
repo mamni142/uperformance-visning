@@ -4,6 +4,8 @@
    Pälsen är en färg per häst (HASTFARG: fux, brun, svart, skimmel, black) med mörka/ljusa partier efter läget på kroppen
    – ingen textur. Zonerna är klot i modellens koordinater (y upp, huvudet mot +z, hovarna på y = 0, höjden 2,0).
    API: const h = UPHast.montera(el, { zoner: { id: [[x,y,z,r], …] }, farg: 'fux', onVal(id) })
+        Läget bild (sitsanalysen): opts.bild = { W, H, s, cx, cy, yaw } – fast vinkel och rak (ortografisk) kamera där modellens
+        punkt (z, y) hamnar på bildens (cx + s·z, cy − s·y) i en ruta W × H, så att en SVG ovanpå kan ritas i samma koordinater.
         h.satZoner([{ id, ton: 'rod'|'gul'|'ok'|'is', text, niva }]), h.markera(id), h.satFarg(farg), h.visa() (scannar fram), h.pausa(), h.fortsatt(), h.forstor()
    Reducerad rörelse: ingen autovridning eller framscanning. Utan WebGL: en stillbild i SVG (stall.js hastSvg) om den finns. */
 (function () {
@@ -131,12 +133,13 @@
   function montera(el, opts = {}) {
     if (el.__upHast) el.__upHast.forstor();
     const lugn = matchMedia('(prefers-reduced-motion: reduce)').matches, grov = matchMedia('(pointer: coarse)').matches;
+    const BILD = opts.bild || null;
     const cv = document.createElement('canvas'); cv.className = 'hast3d'; el.appendChild(cv);
-    const etik = document.createElement('div'); etik.className = 'h3-etiketter'; el.appendChild(etik);
+    const etik = document.createElement('div'); etik.className = 'h3-etiketter'; if (!BILD) el.appendChild(etik); else cv.style.pointerEvents = 'none';
     const gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
     const ZON = opts.zoner || {};
     let lista = [], fokus = null, forstord = false, pausad = false, synlig = true, ram = 0, uIn = lugn ? 1 : 0, inStart = 0;
-    const BAS = -Math.PI / 2 + 0.38; let yaw = BAS, svaj = 0, fart = 0, drar = false, senX = 0, rorde = 0, tween = null, vilaTill = 0;
+    const BAS = -Math.PI / 2 + 0.38; let yaw = BILD ? BILD.yaw : BAS, svaj = 0, fart = 0, drar = false, senX = 0, rorde = 0, tween = null, vilaTill = 0;
     let farg = { ...(HASTFARG[opts.farg] || HASTFARG.brun) }, malFarg = farg;
     const lyss = new Set(); if (opts.onVal) lyss.add(opts.onVal);
     const api = { satZoner, markera, satFarg, visa, onVal: (fn) => { lyss.add(fn); return () => lyss.delete(fn); }, pausa: () => { pausad = true; }, fortsatt: () => { pausad = false; kor(); }, forstor };
@@ -168,6 +171,8 @@
     // kamera: lite ovanför, hela hästen i bild; mitten på 1,0 m höjd
     let VP = null, M = null, kam = [0, 0, 0];
     function matriser() {
+      if (BILD) { const { W, H, s, cx, cy } = BILD; M = rotY(yaw); kam = [0, 1.2, 12];
+        VP = new Float32Array([2 * s / W, 0, 0, 0, 0, 2 * s / H, 0, 0, 0, 0, -0.5, 0, 2 * cx / W - 1, 1 - 2 * cy / H, 0, 1]); return; }
       const asp = B / H, fov = 0.62, t = Math.tan(fov / 2), avst = Math.max(1.12 / t, 1.22 / (t * asp)) * 1.18;
       kam = [0, 1.25, avst]; VP = mul(persp(fov, asp, 0.1, 40), titta(kam, [0, 1.0, 0])); M = rotY(yaw);
     }
@@ -176,7 +181,7 @@
 
     function rita(nu) {
       if (!nat) return;
-      if (tween) { const t = Math.min(1, (nu - tween.t0) / 900), e = 1 - Math.pow(1 - t, 3); yaw = tween.fran + (tween.till - tween.fran) * e; if (t >= 1) tween = null; }
+      if (BILD) { /* stilla */ } else if (tween) { const t = Math.min(1, (nu - tween.t0) / 900), e = 1 - Math.pow(1 - t, 3); yaw = tween.fran + (tween.till - tween.fran) * e; if (t >= 1) tween = null; }
       else if (!drar) { yaw += fart; fart *= 0.94; if (!lugn && nu > vilaTill && Math.abs(fart) < 0.0005) { svaj += 0.006; yaw += (BAS + Math.sin(svaj) * 0.5 - yaw) * 0.02; } }
       if (!lugn && inStart) uIn = Math.min(1, (nu - inStart) / 1700);
       // pälsfärgen glider till den nya hästen
@@ -197,7 +202,7 @@
         const syns = pp.z > -0.12 || Math.abs(p0[0]) < 0.05; n.style.transform = `translate(${pp.x.toFixed(1)}px, ${pp.y.toFixed(1)}px) translate(-13px, -50%)`; n.toggleAttribute('data-bak', !syns || uIn < 0.9); }
     }
     function behovRitas() { return !forstord && synlig && !pausad && !document.hidden && nat; }
-    function loop(nu) { ram = 0; if (!behovRitas()) return; rita(nu); const stilla = lugn && !drar && !tween; if (!stilla || uIn < 1) ram = requestAnimationFrame(loop); }
+    function loop(nu) { ram = 0; if (!behovRitas()) return; rita(nu); const stilla = (lugn || BILD) && !drar && !tween; if (!stilla || uIn < 1) ram = requestAnimationFrame(loop); }
     function kor() { if (!ram && behovRitas()) ram = requestAnimationFrame(loop); }
     document.addEventListener('visibilitychange', kor);
 

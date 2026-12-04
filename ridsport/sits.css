@@ -12,7 +12,7 @@
 @keyframes sb-tona { from { opacity: 0; } }
 
 /* skritt: hästen bär, ryttaren följer 120 ms efter – ingen hoppande bild */
-.sb-hast { animation: sb-bar .8s ease-in-out infinite alternate; }
+.sb-hast, .sb-sadel, .sb-trans { animation: sb-bar .8s ease-in-out infinite alternate; }
 .sb-hals { transform-box: view-box; transform-origin: 206px 156px; animation: sb-nick 1.6s ease-in-out infinite alternate; }
 .sb-ryttare, .sb-folj, .sb-folj-html { animation: sb-folj .8s ease-in-out .12s infinite alternate; }
 .sb-svans { transform-box: view-box; transform-origin: 160px 178px; animation: sb-svans 2.4s ease-in-out infinite alternate; }
@@ -68,6 +68,14 @@
 .sb-kort[data-vald] { box-shadow: 0 0 0 2px var(--bar), 0 10px 22px -8px rgba(29, 65, 75, .4); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sb-gang, .sb-matlager, .sb-bage, .sb-hast, .sb-hals, .sb-ryttare, .sb-folj, .sb-folj-html, .sb-svans, .sb-etikett, .sb-kort, .sb-skanna { animation: none !important; }
+  .sb-hast3d canvas, .sb-sadel, .sb-trans, .sb-gang, .sb-matlager, .sb-bage, .sb-hast, .sb-hals, .sb-ryttare, .sb-folj, .sb-folj-html, .sb-svans, .sb-etikett, .sb-kort, .sb-skanna { animation: none !important; }
   .sb-skanna { opacity: 0; }
 }
+
+/* 3D-hästen (hast3d.js, läget bild) mellan bakgrunden och ryttaren; den ritade hästen visas bara om 3D inte går */
+.sb-hast3d { position: absolute; inset: 0; animation: sb-tona .9s var(--mjuk) both; }
+.sb-hast3d[data-spegel] { transform: scaleX(-1); }
+.sb-hast3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; animation: sb-bar3 .8s ease-in-out infinite alternate; }
+@keyframes sb-bar3 { to { transform: translateY(.4%); } }
+.sb-scen[data-tre]:not([data-utan3d]) .sb-hast-svg { display: none; }
+.sb-scen[data-utan3d] .sb-hast3d { display: none; }

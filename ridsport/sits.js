@@ -2,10 +2,17 @@
 // Ryttaren och hästen ritas i SVG ur samma värden som korten: överkroppens lutning, huvudet, över- och underarmen och
 // underskänkeln ger posen, så att figuren, mätlinjerna och vinkelbågarna alltid stämmer med Du-värdet. EXEMPELVÄRDEN.
 // Vänster = profil åt höger, Höger = samma bild spegelvänd (CSS på konstlagret – etiketterna speglas i koordinaterna, aldrig texten),
-// Bakifrån = ryttaren bakifrån på hästens kors. Etiketterna (värdet vid leden) är HTML och flyttas isär så att de aldrig krockar.
+// Bakifrån = ryttaren bakifrån på hästens kors.
+// Hästen (2026-12-04, användaren: "bygg in hästavataren"): den riktiga 3D-hästen (hast3d.js, läget bild) i en duk mellan bakgrunden och
+// ryttaren – rakt från sidan eller bakifrån med samma skala som SVG:n (TRE_D), så att sadeln, tyglarna och benen sitter rätt.
+// Utan WebGL eller om modellen inte laddas: den ritade SVG-hästen som förut. Etiketterna (värdet vid leden) är HTML och flyttas isär så att de aldrig krockar.
 (function () {
   'use strict';
   const W = 320, H = 300;
+  // modellens (z, y) → bildens (cx + s·z, cy − s·y): sätet (z −0,1, y 1,34) under höften, mulen (z 0,97, y 1,57) vid bettet
+  const TRE_D = { sida: { W, H, s: 125, cx: 158.5, cy: 331, yaw: Math.PI / 2 }, bak: { W, H, s: 200, cx: 160, cy: 430, yaw: Math.PI } };
+  let webgl = null;
+  const kan3d = () => { if (webgl === null) { try { const c = document.createElement('canvas').getContext('webgl'); webgl = !!c; c && c.getExtension('WEBGL_lose_context')?.loseContext(); } catch (x) { webgl = false; } } return webgl && !!window.UPHast; };
   const rad = (d) => d * Math.PI / 180;
   const f = (n) => Math.round(n * 10) / 10;
   const pt = (p) => `${f(p[0])} ${f(p[1])}`;
@@ -59,9 +66,10 @@
     const kna = ned(hoft, 34, 50), hal = ned(kna, -v.skankel, 47);
     return { hoft, axel, nacke, huvud, armb, hand, kna, hal };
   }
-  const BETT = [291, 136];
+  const BETT_SVG = [291, 136], BETT_3D = [TRE_D.sida.cx + TRE_D.sida.s * 0.97, TRE_D.sida.cy - TRE_D.sida.s * 1.57];
+  let BETT = BETT_SVG;
   function hastSida(id) {
-    return `<g class="sb-hast">
+    return `<g class="sb-hast sb-hast-svg">
       <g class="sb-hals">
         <path d="M200 152C214 140 232 116 248 100C256 92 262 86 270 85C282 86 292 108 298 126C301 134 300 142 294 144C286 146 279 141 273 134C266 127 260 124 254 124C244 136 236 156 230 176L214 178Z" fill="${u(id, 'hals')}"/>
         <path d="M265 89L261 70L272 84Z" fill="#6b4a33"/><path d="M270 87L273 68L280 85Z" fill="#7d573c"/><path d="M264 74L266 82" stroke="#3a281b" stroke-width="1.2" opacity=".5"/>
@@ -80,6 +88,19 @@
       <path d="M-30 186C-6 168 26 160 58 162C88 164 110 166 132 164C162 162 186 158 204 148L232 170C226 190 224 212 222 232L220 300H186L190 248C166 256 112 258 80 252C66 248 54 262 52 300H-30Z" fill="${u(id, 'hast')}"/>
       <ellipse cx="30" cy="206" rx="34" ry="30" fill="${u(id, 'glans')}"/><ellipse cx="212" cy="196" rx="20" ry="30" fill="${u(id, 'glans')}"/>
       <path d="M196 214C202 228 208 238 216 244M62 222C70 238 72 252 70 270M90 250C120 256 160 256 188 248" stroke="#000" stroke-opacity=".13" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </g>`;
+  }
+  // tränset på 3D-hästens huvud, i modellens (z, y) – nackstycke, pannband, kindstycke, nosgrimma, sidostycke och bettet
+  function transSida() {
+    const { s: k, cx, cy } = TRE_D.sida, q = (z, y) => pt([cx + k * z, cy - k * y]);
+    return `<g class="sb-trans" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M${q(0.655, 1.95)}L${q(0.92, 1.585)}M${q(0.66, 1.93)}Q${q(0.6, 1.78)} ${q(0.64, 1.66)}M${q(0.69, 1.97)}L${q(0.745, 1.9)}M${q(0.88, 1.79)}L${q(0.86, 1.56)}" stroke="#2a1a10" stroke-width="2.2"/>
+      <path d="M${q(0.655, 1.95)}L${q(0.92, 1.585)}M${q(0.88, 1.79)}L${q(0.86, 1.56)}" stroke="#6a4630" stroke-width=".8"/>
+      <path d="M${q(0.69, 1.97)}L${q(0.745, 1.9)}" stroke="#e7e3da" stroke-width="1"/>
+      <circle cx="${f(BETT_3D[0])}" cy="${f(BETT_3D[1])}" r="2.6" stroke="#c9ced3" stroke-width="1.4"/></g>`;
+  }
+  function sadelSida(id) {
+    return `<g class="sb-sadel">
       <path d="M116 160C140 162 174 159 194 152C197 168 199 184 198 194C198 199 195 201 190 201C168 204 142 204 126 201C120 200 118 196 118 190Z" fill="${u(id, 'schabrak')}"/>
       <path d="M118 190C118 196 120 200 126 201C142 204 168 204 190 201C195 201 198 199 198 194C199 184 197 168 194 152" stroke="#fff" stroke-width="1.5" fill="none" opacity=".9"/>
       <path d="M140 163C156 165 172 162 182 156C187 174 187 192 183 203C168 207 150 207 141 203C138 189 138 176 140 163Z" fill="#6e4628"/>
@@ -163,16 +184,16 @@
   // ---------- bakifrån ----------
   // hästen bakifrån: bålen och sadeln längst bak, ryttarens ben, sedan korset och svansen framför benen, sist ryttarens överkropp
   function poseBak(v) {
-    const s = v.sida * 2.4, hm = [160 + s, 154];
+    const s = v.sida * 2.4, hm = [160 + s, 154], KB = kan3d() ? 64 : 60;
     const vhoft = rot(hm, -21, 0, v.hoftb), hhoft = rot(hm, 21, 0, v.hoftb);
     const sm = [hm[0] + s * .25, hm[1] - 68], vax = rot(sm, -29, 0, v.axel), hax = rot(sm, 29, 0, v.axel);
     const nm = [sm[0], sm[1] - 7], huvud = [sm[0], sm[1] - 24];
-    return { hm, vhoft, hhoft, sm, vax, hax, nm, huvud, vkna: [hm[0] - 60, 204], hkna: [hm[0] + 60, 204], vfot: [hm[0] - 64, 254], hfot: [hm[0] + 64, 254],
+    return { hm, vhoft, hhoft, sm, vax, hax, nm, huvud, vkna: [hm[0] - KB, 204], hkna: [hm[0] + KB, 204], vfot: [hm[0] - KB - 3, 254], hfot: [hm[0] + KB + 3, 254],
       velb: [vax[0] + 3, vax[1] + 36], helb: [hax[0] - 3, hax[1] + 36] };
   }
   function hastBakBak(id) {
     return `<g class="sb-hast">
-      <path d="M86 214C86 186 118 168 160 168C202 168 234 186 234 214C234 240 206 262 160 262C114 262 86 240 86 214Z" fill="#7b5539"/><ellipse cx="160" cy="196" rx="66" ry="24" fill="${u(id, 'glans')}"/>
+      <g class="sb-hast-svg"><path d="M86 214C86 186 118 168 160 168C202 168 234 186 234 214C234 240 206 262 160 262C114 262 86 240 86 214Z" fill="#7b5539"/><ellipse cx="160" cy="196" rx="66" ry="24" fill="${u(id, 'glans')}"/></g>
       <path d="M114 158C134 150 186 150 206 158L214 198C186 204 134 204 106 198Z" fill="${u(id, 'schabrak')}"/>
       <path d="M106 198C134 204 186 204 214 198" stroke="#fff" stroke-width="1.5" fill="none" opacity=".9"/>
       <path d="M126 160C130 168 134 184 132 198M194 160C190 168 186 184 188 198" stroke="#6e4628" stroke-width="9" fill="none" stroke-linecap="round"/>
@@ -180,7 +201,7 @@
     </g>`;
   }
   function hastBakFram(id) {
-    return `<g class="sb-hast">
+    return `<g class="sb-hast sb-hast-svg">
       <path d="M118 300C110 274 102 242 106 214C110 188 132 172 160 172C188 172 210 188 214 214C218 242 210 274 202 300Z" fill="${u(id, 'hast')}"/>
       <ellipse cx="136" cy="214" rx="22" ry="32" fill="${u(id, 'glans')}"/><ellipse cx="184" cy="214" rx="22" ry="32" fill="${u(id, 'glans')}"/>
       <path d="M160 196C159 232 159 266 160 300" stroke="#000" stroke-opacity=".2" stroke-width="2.4" fill="none"/>
@@ -288,10 +309,15 @@
     const etiketter = lappar.map((l, n) => { const x = spegel ? W - l.x : l.x;
       return `<button type="button" class="sb-etikett" data-sitsled="${l.item.id}" data-ton="${ton(l.item)}" style="left:${f(x / W * 100)}%;top:${f(l.y / H * 100)}%;--n:${n}" aria-label="${l.item.namn}: du ${varde(l.item)}, mål ${malText(l.item.mal, enh(l.item))}"><i></i>${varde(l.item)}</button>`; }).join('');
     const kort = lista.map((x, n) => `<button type="button" class="sb-kort" data-sitsled="${x.id}" data-ton="${ton(x)}" style="--n:${n}"><b>${x.namn}</b><span>Du <em>${varde(x)}</em></span><span>Mål ${malText(x.mal, enh(x))}</span></button>`).join('');
-    const konst = bak ? hastBakBak(id) + benBak(id, P) + hastBakFram(id) + overkroppBak(id, P) : hastSida(id) + ryttareSida(id, P, v);
-    return `<div class="sb-scen" data-vy="${vy}">
-      <svg class="sb-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"${spegel ? ' data-spegel' : ''}>${defs(id)}
+    const tre = kan3d(); BETT = tre ? BETT_3D : BETT_SVG;
+    const konst = bak ? hastBakBak(id) + benBak(id, P) + hastBakFram(id) + overkroppBak(id, P)
+      : hastSida(id) + (tre ? transSida() : '') + sadelSida(id) + ryttareSida(id, P, v);
+    return `<div class="sb-scen" data-vy="${vy}"${tre ? ' data-tre' : ''}>
+      <svg class="sb-svg sb-botten" viewBox="0 0 ${W} ${H}" aria-hidden="true">${defs(id)}
         <rect width="${W}" height="${H}" fill="${u(id, 'bg')}"/><ellipse cx="160" cy="120" rx="170" ry="120" fill="${u(id, 'sken')}"/>
+        <ellipse cx="160" cy="${bak ? 286 : 290}" rx="${bak ? 96 : 130}" ry="8" fill="#6b5a44" opacity="${tre ? .16 : 0}"/></svg>
+      ${tre ? `<div class="sb-hast3d" data-bild='${JSON.stringify(TRE_D[bak ? 'bak' : 'sida'])}'${spegel ? ' data-spegel' : ''} aria-hidden="true"></div>` : ''}
+      <svg class="sb-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"${spegel ? ' data-spegel' : ''}>
         <g class="sb-gang">${konst}</g>
         <rect y="236" width="${W}" height="64" fill="${u(id, 'fade')}"/>
         <ellipse cx="160" cy="292" rx="130" ry="7" fill="#6b5a44" opacity=".1"/>
@@ -303,6 +329,19 @@
     </div>
     <div class="sb-kortrad" data-antal="${lista.length}">${kort}</div>`;
   }
+
+  const monterade = new Set();
+  function montera() {
+    for (const el of monterade) if (!el.isConnected) { el.__upHast?.forstor(); monterade.delete(el); }
+    for (const el of document.querySelectorAll('.sb-hast3d:not([data-m])')) {
+      el.setAttribute('data-m', ''); monterade.add(el);
+      const h = window.UPHast.montera(el, { bild: JSON.parse(el.dataset.bild), farg: 'brun' });
+      if (el.hasAttribute('data-utan3d')) el.closest('.sb-scen')?.setAttribute('data-utan3d', '');
+      h && new MutationObserver(() => { if (el.hasAttribute('data-utan3d')) el.closest('.sb-scen')?.setAttribute('data-utan3d', ''); }).observe(el, { attributes: true, attributeFilter: ['data-utan3d'] });
+    }
+  }
+  if (typeof MutationObserver !== 'undefined') new MutationObserver(() => { if (monterade.size || document.querySelector('.sb-hast3d:not([data-m])')) montera(); })
+    .observe(document.documentElement, { childList: true, subtree: true });
 
   window.UPSits = { scen, _pose: { poseSida, poseBak } };
 })();
