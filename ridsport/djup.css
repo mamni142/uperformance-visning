@@ -1,0 +1,68 @@
+/* Uperformance × Ridsport – djuplagret (2026-12-05)
+   Användaren: "höj kvaliteten på hela appen och fixa så det inte ser så platt ut – iOS iPhone är duktiga på det".
+   Laddas SIST. Ändrar bara skuggor, ljuskanter och glans – aldrig texter, palett eller layout.
+   Receptet som i iOS: kontaktskugga (1–2 px) + mjuk omgivningsskugga + ljus överkant + svag mörk underkant.
+   Inga animerade skuggor (bara transform/opacity rör sig), inga filter på SVG-former. Tas länken bort ritas appen som förut. */
+
+/* 01 tokens – skuggorna i lager */
+:root {
+  --dj-kontakt: 0 1px 1px rgba(16, 40, 50, .05), 0 2px 5px -1px rgba(16, 40, 50, .07);
+  --dj-luft: 0 18px 36px -18px rgba(16, 40, 50, .32), 0 6px 14px -8px rgba(16, 40, 50, .12);
+  --dj-ljus: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 .5px rgba(255, 255, 255, .6);
+  --dj-botten: inset 0 -1px 0 rgba(16, 40, 50, .05);
+  --dj-linje: 0 0 0 .5px rgba(16, 40, 50, .08);
+  --skugga: var(--dj-ljus), var(--dj-botten), var(--dj-kontakt), var(--dj-luft), var(--dj-linje);
+  --lg-kant: inset 0 1px 0 rgba(255, 255, 255, .98), inset 0 0 0 .5px rgba(255, 255, 255, .72), inset 0 -1px 1px rgba(255, 255, 255, .3), var(--dj-botten);
+  --lg-skugga: var(--dj-kontakt), var(--dj-luft), var(--dj-linje);
+  --frost-kant: inset 0 1px 0 rgba(255, 255, 255, .92), inset 0 0 0 .5px rgba(255, 255, 255, .6), var(--dj-botten),
+    0 1px 1px rgba(4, 10, 16, .08), 0 3px 8px -2px rgba(4, 10, 16, .12), 0 22px 40px -20px rgba(4, 10, 16, .55);
+}
+
+/* 02 ikonrutorna – fyllda som iOS-appikoner: glans uppifrån, ljus kant, färgad skugga */
+body .app :is(.vt-ik, .pz-k) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .06) 48%, rgba(0, 0, 0, .1));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 .5px rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(0, 0, 0, .14),
+    0 1px 2px rgba(16, 40, 50, .12), 0 6px 14px -6px color-mix(in srgb, var(--c, #2f6270) 75%, transparent);
+}
+body .app :is(.vt-ik, .pz-k) .ik { filter: none; }
+
+/* 03 knapparna – primär som en upphöjd kapsel, sekundär som glas med djup */
+body .app .knapp-prim {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 -1px 0 rgba(0, 0, 0, .18), inset 0 0 0 .5px rgba(255, 255, 255, .12),
+    0 1px 2px rgba(16, 40, 50, .18), 0 6px 12px -6px rgba(29, 65, 75, .45), 0 16px 30px -16px rgba(29, 65, 75, .7);
+}
+body .app :is(.knapp-sek, .ik-knapp) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 .5px rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(16, 40, 50, .05),
+    0 1px 2px rgba(16, 40, 50, .08), 0 8px 18px -10px rgba(16, 40, 50, .32), 0 0 0 .5px rgba(16, 40, 50, .08);
+}
+body .app :is(.knapp-prim, .knapp-sek, .ik-knapp):active { box-shadow: inset 0 1px 2px rgba(16, 40, 50, .18), 0 1px 2px rgba(16, 40, 50, .1); }
+
+/* 04 flikraden – svävar tydligare över innehållet, droppen är en upphöjd lins */
+.app .flikrad {
+  box-shadow: var(--lg-kant), 0 1px 2px rgba(16, 40, 50, .08), 0 10px 24px -10px rgba(16, 40, 50, .3), 0 30px 56px -24px rgba(16, 40, 50, .5), 0 0 0 .5px rgba(16, 40, 50, .1);
+}
+.app .flik-droppe {
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(16, 40, 50, .06),
+    0 1px 2px rgba(16, 40, 50, .1), 0 6px 16px -6px rgba(16, 40, 50, .35), 0 0 0 .5px rgba(16, 40, 50, .07);
+}
+
+/* 05 arken – flytande blad med tydlig överkant */
+.app .ark { box-shadow: var(--dj-ljus), 0 2px 6px -2px rgba(16, 40, 50, .14), 0 24px 60px -18px rgba(16, 40, 50, .45), 0 0 0 .5px rgba(16, 40, 50, .1); }
+
+/* 06 reglage och ringar – tummen är en upphöjd pärla */
+body .app input[type="range"]::-webkit-slider-thumb {
+  box-shadow: inset 0 -1px 0 rgba(16, 40, 50, .06), 0 0 0 .5px rgba(16, 40, 50, .12), 0 1px 2px rgba(16, 40, 50, .18), 0 4px 10px -2px rgba(16, 40, 50, .28);
+}
+body .app input[type="range"]::-moz-range-thumb {
+  box-shadow: 0 0 0 .5px rgba(16, 40, 50, .12), 0 1px 2px rgba(16, 40, 50, .18), 0 4px 10px -2px rgba(16, 40, 50, .28);
+}
+body .app input[type="range"]::-webkit-slider-runnable-track { box-shadow: inset 0 1px 2px rgba(16, 40, 50, .14); }
+body .app input[type="range"]::-moz-range-track { box-shadow: inset 0 1px 2px rgba(16, 40, 50, .14); }
+
+/* 07 text – skarpare kanter, rubriker med en aning djup över filmen */
+.app { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+:is(.hopp-hjalte, .sc-hjalte, .jag-hjalte, .gd-hjalte) :is(h1, h2) { text-shadow: 0 1px 1px rgba(4, 10, 16, .25), 0 6px 20px rgba(4, 10, 16, .35); }
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --dj-luft: 0 10px 24px -14px rgba(16, 40, 50, .3); }
+}
