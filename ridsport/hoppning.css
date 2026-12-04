@@ -1,0 +1,46 @@
+/* Uperformance × Ridsport – VM i hoppning (hoppning.js) i 32-bitarsstil (2026-12-04).
+   Duken ritas i låg upplösning och skalas upp skarpt; knapparna är pixelknappar med etiketter i spelets eget pixeltypsnitt
+   (små canvas-bilder). Inga rundade iOS-kapslar här – kanterna är trappsteg som i ett 16/32-bitarsspel. */
+.hp { position: relative; overflow: hidden; background: #0d2131; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hp-duk { position: absolute; display: block; image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; }
+.hp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hp-etikett { display: block; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
+
+/* knapparna (omgång 3, 2026-12-04, användaren: "mer rundare … snyggare … hoppknappen"): mjuka arkadknappar med glans och tryckdjup –
+   knappen sjunker ned när man trycker (translate + kortare skugga), etiketterna är kvar i spelets pixeltypsnitt */
+.hp-knapp { --yta: #23946d; --ljus: #5fe0b4; --mork: #0c4c38; --djup: 5px; position: relative; display: inline-grid; place-items: center; gap: 5px; min-height: 46px; padding: 9px 16px 10px;
+  border: 0; border-radius: 16px; cursor: pointer; touch-action: manipulation; font: inherit; color: #fff;
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--ljus) 55%, transparent), transparent 60%), linear-gradient(180deg, color-mix(in srgb, var(--yta) 82%, #fff), var(--yta) 55%, color-mix(in srgb, var(--yta) 80%, #000));
+  box-shadow: 0 var(--djup) 0 var(--mork), 0 calc(var(--djup) + 8px) 18px -6px rgba(4, 10, 16, .55), inset 0 1.5px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 0 0 1.5px rgba(10, 18, 26, .7);
+  transition: transform .09s ease-out, box-shadow .09s ease-out; }
+.hp-knapp::before { content: ""; position: absolute; left: 10%; right: 10%; top: 3px; height: 42%; border-radius: 12px 12px 40% 40%; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0)); }
+.hp-knapp:active, .hp-knapp[data-tryckt] { transform: translateY(calc(var(--djup) - 1px)); box-shadow: 0 1px 0 var(--mork), 0 4px 10px -4px rgba(4, 10, 16, .55), inset 0 2px 4px rgba(0, 0, 0, .25), 0 0 0 1.5px rgba(10, 18, 26, .7); }
+.hp-knapp:focus-visible { outline: 3px solid #f6d98e; outline-offset: 3px; }
+.hp-knapp[hidden] { display: none; }
+.hp-knapp-sek { --yta: #3a6ea3; --ljus: #9cc4f0; --mork: #183653; }
+
+/* Hoppa: stor rund arkadknapp med tryckdjup, mätaren som en rad lampor, en ring som pulserar och guldglöd i perfekt läge */
+.hp-hoppa { --djup: 7px; position: absolute; right: 12px; bottom: 14px; width: 98px; height: 98px; min-height: 0; padding: 0; border-radius: 50%; align-content: center; gap: 6px;
+  background: radial-gradient(70% 55% at 50% 22%, rgba(255, 255, 255, .5), transparent 70%), radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--yta) 85%, #fff), var(--yta) 52%, color-mix(in srgb, var(--yta) 70%, #000) 100%); }
+.hp-hoppa::before { inset: 6px 14px auto; height: 38%; border-radius: 50% 50% 45% 45%; }
+.hp-hoppa::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; pointer-events: none; border: 2px solid rgba(126, 224, 195, .55); animation: hp-ring 1.8s ease-out infinite; }
+@keyframes hp-ring { 0% { transform: scale(.94); opacity: .9; } 100% { transform: scale(1.22); opacity: 0; } }
+.hp-matare { display: flex; gap: 2px; padding: 3px 4px; border-radius: 6px; background: rgba(4, 16, 12, .45); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .4); }
+.hp-matare i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .16); transition: background .08s; }
+.hp-matare i[data-pa] { background: #f6d98e; box-shadow: 0 0 4px #f6d98e; }
+.hp-hoppa[data-nu] { --yta: #e0a83a; --ljus: #fff3c4; --mork: #8a5f15; box-shadow: 0 var(--djup) 0 var(--mork), 0 0 26px 6px rgba(246, 217, 142, .65), inset 0 1.5px 0 rgba(255, 255, 255, .6), 0 0 0 1.5px rgba(10, 18, 26, .7); }
+.hp-hoppa[data-nu]:active, .hp-hoppa[data-nu][data-tryckt] { box-shadow: 0 1px 0 var(--mork), 0 0 30px 8px rgba(246, 217, 142, .75), inset 0 2px 4px rgba(0, 0, 0, .25); }
+.hp-hoppa[data-nu]::after { border-color: #f6d98e; border-width: 3px; animation-duration: .55s; }
+.hp-hoppa[data-nu] .hp-matare i { background: #fffbe8; box-shadow: 0 0 5px #fff3c4; }
+
+.hp-ljud { position: absolute; left: 12px; bottom: 16px; min-height: 40px; padding: 7px 12px 8px; border-radius: 14px; --yta: #24496f; --ljus: #6f9fd2; --mork: #0d2131; --djup: 4px; }
+.hp-ljud[aria-pressed="true"] { --yta: #1c7a5b; --ljus: #5fe0b4; --mork: #0f3d2e; }
+
+.hp-knappar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 10px; animation: hp-upp .45s cubic-bezier(.3, 1.4, .5, 1) both; }
+.hp-knappar[hidden] { display: none; }
+@keyframes hp-upp { from { transform: translate(-50%, 28px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-hoppa::after { animation: none; opacity: 0; } .hp-hoppa[data-nu]::after { opacity: 1; transform: scale(1.08); }
+  .hp-knappar { animation: none; }
+}

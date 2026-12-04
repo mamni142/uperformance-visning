@@ -1,0 +1,147 @@
+/* Uperformance × Ridsport – Hoppa-fliken i 32-bitars arkadstil (2026-12-04, användaren: "fixa hela hoppa sidan till 32-bit arcad känsla").
+   Laddas SIST i app.html och gäller bara klasserna ha-* (vyHopp i app.js). Texterna i pixeltypsnittet är små bilder ur spelet
+   (UPHopp.pixel) som skalas skarpt. Kanterna är trappsteg, ytorna mörka med scanlines och lite CRT-glöd. Flikraden och andra flikar rörs inte. */
+
+.ha-px { display: block; image-rendering: pixelated; image-rendering: crisp-edges; flex: none; max-width: 100%; height: auto; }
+
+/* trappstegskanten som i spelets knappar */
+.ha-skylt, .ha-tal, .sida .ha-kort, .ha-skarm {
+  --trapp: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%,
+    8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+}
+
+/* ---------- 01 Hjälten: en arkadskylt ---------- */
+.ha-hjalte { padding: 60px 14px 6px !important; }
+.ha-skylt { position: relative; display: grid; justify-items: center; gap: 8px; padding: 18px 14px 16px; text-align: center; clip-path: var(--trapp);
+  background: radial-gradient(120% 90% at 50% 0%, #1d4a6b 0%, #0f2638 55%, #0a1a27 100%);
+  box-shadow: inset 0 0 0 4px #1a1420, inset 0 4px 0 4px #2f5d8a, inset 0 -6px 0 4px #08121b; }
+.ha-skylt::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px); }
+.ha-skylt h1 { display: grid; justify-items: center; gap: 6px; margin: 2px 0 0 !important; filter: drop-shadow(0 0 10px rgba(246, 217, 142, .35)); }
+.ha-skylt p { margin: 0; max-width: 30ch; font-size: 13px; line-height: 1.45; color: rgba(246, 244, 239, .82) !important; }
+.ha-skylt p b { color: #f6d98e; }
+/* glödlampor runt skylten som i en arkadhall */
+.ha-lampor { position: absolute; inset: 7px; pointer-events: none;
+  background: radial-gradient(circle, #f6d98e 0 1.5px, transparent 2px) 0 0 / 14px 14px repeat-x, radial-gradient(circle, #f6d98e 0 1.5px, transparent 2px) 7px 100% / 14px 14px repeat-x;
+  opacity: .8; animation: ha-lampor 1.2s steps(2) infinite; }
+@keyframes ha-lampor { 50% { opacity: .35; } }
+
+.ha-stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.ha-tal { display: grid; justify-items: center; gap: 5px; padding: 10px 4px 11px; clip-path: var(--trapp); background: #0d2131;
+  box-shadow: inset 0 0 0 3px #1a1420, inset 0 3px 0 3px #183653, inset 0 -4px 0 3px #08121b; }
+
+/* ---------- 02 Spelet i en skärmram ---------- */
+.hopp-spel.ha-skarm { margin: 10px 14px 12px; border-radius: 0; clip-path: var(--trapp); box-shadow: none; }
+.ha-skarm::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .09) 0 1px, transparent 1px 3px), radial-gradient(130% 110% at 50% 50%, transparent 62%, rgba(4, 10, 16, .38) 100%);
+  box-shadow: inset 0 0 0 4px #1a1420, inset 0 0 0 6px #2f5d8a; }
+.ha-skarm .hp-knapp { z-index: 3; }
+
+/* ---------- 03 Korten under spelet ---------- */
+.ha-lista { gap: 12px !important; }
+/* specificiteten slår gard-dash.css frostglas på alla kort (0,5,0 + !important) */
+.sida .kort-lista > .kort.ha-kort.ha-kort.ha-kort, .sida .ha-kort { position: relative; margin: 0 14px !important; padding: 16px 16px 14px; color: #f6f4ef; border-radius: 0 !important; clip-path: var(--trapp);
+  background: linear-gradient(180deg, #12293b, #0b1a27) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: inset 0 0 0 4px #1a1420, inset 0 4px 0 4px #24486a, inset 0 -5px 0 4px #08121b !important; outline: none !important; }
+.sida .ha-kort::before { display: none !important; }
+.ha-kort > * { position: relative; }
+.ha-kort::after { display: block !important; content: "" !important; position: absolute !important; inset: 0; z-index: 0; pointer-events: none; opacity: 1 !important;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px) !important; }
+.ha-rubrik { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.ha-rubrik small { font: 700 11px var(--rund, system-ui); letter-spacing: .02em; color: #a7d2ff; text-align: right; }
+.ha-kort p { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: rgba(246, 244, 239, .8); }
+.ha-not { font-size: 11.5px !important; color: rgba(167, 210, 255, .75) !important; }
+
+/* mätaren mot sista belöningen – segment som i en energistapel */
+.ha-mat { position: relative; height: 14px; margin: 0 0 12px; background: #08121b; box-shadow: inset 0 0 0 2px #1a1420, inset 0 2px 0 2px #183653; }
+.ha-mat i { position: absolute; left: 3px; top: 3px; bottom: 3px; width: calc((100% - 6px) * var(--p)); background: repeating-linear-gradient(90deg, #e0b45a 0 6px, #f6d98e 6px 7px, transparent 7px 9px); }
+.ha-mat b { position: absolute; top: -3px; bottom: -3px; left: calc(var(--x) * 100% - 2px); width: 3px; background: #5b6672; }
+.ha-mat b[data-klar] { background: #7ee0c3; box-shadow: 0 0 6px #7ee0c3; }
+
+/* belöningarna som upplåsbara pixelkort, 2 × 2 */
+.ha-pris { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ha-pris li { position: relative; display: grid; align-content: start; gap: 4px; min-width: 0; padding: 10px 10px 11px; background: #0a1621;
+  box-shadow: inset 0 0 0 2px #1a1420, inset 0 2px 0 2px #1f3a55; filter: saturate(.25) brightness(.8); }
+.ha-pris li[data-klar] { filter: none; background: linear-gradient(180deg, color-mix(in srgb, var(--f) 22%, #0a1621), #0a1621);
+  box-shadow: inset 0 0 0 2px #1a1420, inset 0 2px 0 2px var(--f), 0 0 14px -4px var(--f); }
+.ha-pris li[data-klar]::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .14) 50%, transparent 60%) -120% 0 / 220% 100% no-repeat; animation: ha-glans 3.2s steps(16) infinite; }
+@keyframes ha-glans { 60%, 100% { background-position: 120% 0; } }
+.ha-marke { display: grid; place-items: center; width: 30px; height: 30px; background: var(--f); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(0, 0, 0, .3), 0 0 0 2px #1a1420; }
+.ha-pris b { font: 800 13px/1.2 var(--rubrik, system-ui); color: #fff; overflow-wrap: anywhere; margin-top: 4px; }
+.ha-pris small { font-size: 11.5px; line-height: 1.35; color: rgba(246, 244, 239, .72); }
+.ha-las { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: #a7aba2; }
+.ha-las .ik { width: 14px; height: 14px; }
+.ha-kod { justify-self: start; display: grid; place-items: center; min-height: 34px; max-width: 100%; margin-top: 4px; padding: 6px 8px 8px; border: 0; cursor: pointer;
+  background: #f6d98e; box-shadow: inset 0 2px 0 #fffbe8, inset 0 -3px 0 #c9952e, 0 0 0 2px #1a1420; }
+.ha-kod:active { transform: translateY(2px); box-shadow: inset 0 3px 0 #c9952e, 0 0 0 2px #1a1420; }
+.ha-kod:focus-visible { outline: 2px solid #7ee0c3; outline-offset: 2px; }
+
+/* topplistan som high score */
+.ha-topp { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.ha-topp li { display: grid; grid-template-columns: 30px auto 1fr auto; align-items: center; gap: 10px; padding: 7px 8px; }
+.ha-topp li i { height: 2px; background: repeating-linear-gradient(90deg, #2f5d8a 0 2px, transparent 2px 6px); }
+.ha-topp li[data-pall] { background: rgba(246, 217, 142, .05); }
+.ha-topp li[data-du] { background: rgba(126, 224, 195, .1); box-shadow: inset 3px 0 0 #7ee0c3; animation: ha-du 1s steps(2) infinite; }
+@keyframes ha-du { 50% { box-shadow: inset 3px 0 0 transparent; } }
+
+.ha-reklam p:first-of-type { margin-top: 0; }
+
+@media (max-width: 360px) { .ha-pris { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .ha-lampor, .ha-pris li[data-klar]::after, .ha-topp li[data-du] { animation: none; } }
+
+/* belöningskort med partnerns logga – alltid märkta som exempel (2026-12-04) */
+.ha-exempel { justify-self: start; padding: 2px 6px 3px; font: 800 10px/1.25 var(--rund, system-ui); letter-spacing: .01em; color: #1a1420; background: #f6d98e;
+  box-shadow: inset 0 1px 0 #fffbe8, inset 0 -2px 0 #c9952e; }
+.ha-logga { display: grid; place-items: center; height: 34px; padding: 4px 6px; background: #fff; box-shadow: 0 0 0 2px #1a1420, inset 0 -2px 0 #d9dcd3; }
+.ha-logga img { display: block; max-width: 100%; max-height: 26px; object-fit: contain; image-rendering: pixelated; }
+
+/* ---------- 04 Rundare och mjukare (omgång 3, 2026-12-04, användaren: "mer rundare och gör snyggare") ----------
+   Samma arkadkänsla men premium: radier som appens kort (22–28 px), glans uppifrån, mjuka skuggor, inga trappstegskanter.
+   Gäller över avsnitten ovan (samma väljare, senare i filen). */
+.ha-skylt, .ha-tal, .sida .kort-lista > .kort.ha-kort.ha-kort.ha-kort, .sida .ha-kort, .hopp-spel.ha-skarm { clip-path: none; }
+.ha-skylt { border-radius: 28px; overflow: hidden; padding: 20px 16px 18px;
+  background: radial-gradient(90% 70% at 50% -10%, rgba(126, 224, 195, .22), transparent 60%), radial-gradient(120% 90% at 50% 0%, #1f5174 0%, #10293c 55%, #0a1824 100%);
+  box-shadow: 0 18px 40px -18px rgba(4, 10, 16, .75), 0 0 0 1px rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -10px 24px -12px rgba(0, 0, 0, .6); }
+.ha-skylt::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 45%; pointer-events: none; border-radius: 28px 28px 50% 50% / 28px 28px 22px 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .09), transparent); }
+.ha-skylt::after { border-radius: 28px; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px); }
+/* glödlamporna följer den rundade kanten */
+.ha-lampor { inset: 8px; border-radius: 22px; background: none; border: 2px dotted rgba(246, 217, 142, .85); filter: drop-shadow(0 0 3px rgba(246, 217, 142, .8)); animation: ha-lampor 1.4s ease-in-out infinite; }
+@keyframes ha-lampor { 50% { opacity: .45; } }
+
+.ha-stat { gap: 8px; margin-top: 10px; }
+.ha-tal { position: relative; border-radius: 22px; padding: 12px 4px 13px; overflow: hidden;
+  background: linear-gradient(180deg, #17344b, #0c1e2c); box-shadow: 0 12px 24px -14px rgba(4, 10, 16, .7), 0 0 0 1px rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .18); }
+.ha-tal::before { content: ""; position: absolute; left: 8px; right: 8px; top: 3px; height: 40%; border-radius: 18px 18px 40% 40%; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .1), transparent); }
+
+.hopp-spel.ha-skarm { border-radius: 26px; overflow: hidden; isolation: isolate; box-shadow: 0 22px 44px -20px rgba(4, 10, 16, .8), 0 0 0 1px rgba(255, 255, 255, .1); }
+.ha-skarm::after { border-radius: 26px; box-shadow: inset 0 0 0 3px rgba(10, 18, 26, .85), inset 0 0 0 4.5px rgba(126, 224, 195, .28), inset 0 1px 0 4.5px rgba(255, 255, 255, .18);
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .06) 0 1px, transparent 1px 3px), radial-gradient(130% 110% at 50% 50%, transparent 66%, rgba(4, 10, 16, .32) 100%); }
+
+.sida .kort-lista > .kort.ha-kort.ha-kort.ha-kort, .sida .ha-kort { border-radius: 26px !important; overflow: hidden;
+  background: radial-gradient(100% 60% at 50% 0%, rgba(47, 93, 138, .35), transparent 70%), linear-gradient(180deg, #132c40, #0b1a27) !important;
+  box-shadow: 0 18px 38px -20px rgba(4, 10, 16, .8), 0 0 0 1px rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .16) !important; }
+.ha-kort::after { border-radius: 26px; }
+
+.ha-mat { height: 14px; border-radius: 999px; overflow: hidden; background: #08121b; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .07); }
+.ha-mat i { left: 2px; top: 2px; bottom: 2px; width: calc((100% - 4px) * var(--p)); border-radius: 999px; background: linear-gradient(180deg, #f8e2a6, #e0b45a 60%, #c9952e); box-shadow: 0 0 10px rgba(246, 217, 142, .55); }
+.ha-mat b { top: 3px; bottom: 3px; width: 2px; border-radius: 2px; background: rgba(255, 255, 255, .25); }
+
+.ha-pris { gap: 10px; }
+.ha-pris li { border-radius: 20px; padding: 12px 12px 13px; overflow: hidden; background: linear-gradient(180deg, #102536, #0a1621);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .07), inset 0 1px 0 rgba(255, 255, 255, .1); }
+.ha-pris li[data-klar] { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--f) 80%, #fff), 0 10px 22px -10px var(--f), inset 0 1px 0 rgba(255, 255, 255, .2); }
+.ha-pris li[data-klar]::after { animation-timing-function: ease-in-out; }
+.ha-marke { border-radius: 10px; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4), inset 0 -2px 0 rgba(0, 0, 0, .25), 0 4px 10px -4px rgba(0, 0, 0, .6); }
+.ha-exempel { border-radius: 999px; padding: 3px 8px 3px; box-shadow: inset 0 1px 0 #fffbe8, 0 2px 6px -2px rgba(0, 0, 0, .5); }
+.ha-logga { border-radius: 12px; box-shadow: inset 0 -2px 0 #e3e6dd, 0 4px 10px -4px rgba(0, 0, 0, .55); }
+.ha-kod { border-radius: 12px; padding: 7px 10px 8px; background: linear-gradient(180deg, #fbe7b2, #e9bf63); box-shadow: 0 3px 0 #b07f22, 0 6px 12px -6px rgba(0, 0, 0, .6), inset 0 1px 0 #fffbe8; transition: transform .08s, box-shadow .08s; }
+.ha-kod:active { transform: translateY(3px); box-shadow: 0 0 0 #b07f22, inset 0 2px 3px rgba(0, 0, 0, .2); }
+
+.ha-topp { gap: 4px; }
+.ha-topp li { border-radius: 14px; padding: 8px 10px; }
+.ha-topp li[data-pall] { background: linear-gradient(90deg, rgba(246, 217, 142, .1), rgba(246, 217, 142, .02)); }
+.ha-topp li[data-du] { background: linear-gradient(90deg, rgba(126, 224, 195, .18), rgba(126, 224, 195, .04)); box-shadow: inset 0 0 0 1px rgba(126, 224, 195, .45); animation: ha-du 1.8s ease-in-out infinite; }
+@keyframes ha-du { 50% { box-shadow: inset 0 0 0 1px rgba(126, 224, 195, .1); } }
+.ha-skarm .hp-knapp { z-index: 3; }
+@media (prefers-reduced-motion: reduce) { .ha-topp li[data-du] { animation: none; } }

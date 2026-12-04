@@ -1,0 +1,217 @@
+/* Uperformance × Ridsport – Liquid Glass (2026-12-04, användaren: "fixa iOS liquid glass-design på hela appen och höj designen, animeringar, smart och detaljer").
+   Laddas SIST (efter app.css) och ändrar material, form och rörelse – aldrig texter eller färgpaletten. Tas länken bort ritas appen som förut.
+   Glaset: halvgenomskinlig yta + oskärpa/mättnad bakom + tre ljuskanter (överkant, ring, svag underkant) + ett spekulärt ljus som följer fingret
+   (--mx/--my sätts i liquid.js). Botten har mjuka färgfält så att glaset har något att bryta. Rörelser bara transform/opacity/filter. */
+:root {
+  --lg-yta: rgba(255, 255, 255, .58); --lg-yta-tat: rgba(255, 255, 255, .78);
+  --lg-blur: blur(26px) saturate(1.9); --lg-blur-stark: blur(40px) saturate(2);
+  --lg-kant: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 .5px rgba(255, 255, 255, .7), inset 0 -1px 1px rgba(255, 255, 255, .35);
+  --lg-skugga: 0 1px 1px rgba(29, 65, 75, .04), 0 12px 32px -16px rgba(29, 65, 75, .28), 0 0 0 .5px rgba(29, 65, 75, .06);
+  --lg-fjader: cubic-bezier(.3, 1.35, .45, 1); --lg-mjuk: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* 01 botten: mjuka färgfält bakom allt (står still – inget ritas om) */
+.app { background: var(--bg); isolation: isolate; }
+.app::before { content: ""; position: absolute; inset: -10%; z-index: -1; pointer-events: none;
+  background: radial-gradient(40% 30% at 12% 8%, rgba(219, 181, 144, .38), transparent 70%), radial-gradient(45% 32% at 92% 22%, rgba(167, 210, 255, .42), transparent 70%),
+    radial-gradient(50% 30% at 18% 62%, rgba(185, 211, 240, .34), transparent 70%), radial-gradient(40% 28% at 88% 84%, rgba(224, 180, 90, .2), transparent 70%), var(--bg); }
+.sida { background: transparent; }
+
+/* 02 glaset – kort, verktyg, rader */
+/* ytorna läser --yta/--skugga: här blir de glas, kort med egen bakgrund (spelkortet m.fl.) behåller sin */
+.sida, .ark { --yta: var(--lg-yta); --skugga: var(--lg-kant), var(--lg-skugga); }
+.kort, .vt, .ck-rad, .risk { -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); }
+.kort, .vt { overflow: hidden; }
+/* spekulärt ljus: följer fingret/pekaren, tonar in vid beröring */
+.kort::after, .vt::after, .knapp-prim::after, .knapp-sek::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .5s var(--lg-mjuk);
+  background: radial-gradient(160px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .55), transparent 60%); mix-blend-mode: soft-light; }
+.kort[data-lg-ljus]::after, .vt[data-lg-ljus]::after, .knapp-prim[data-lg-ljus]::after, .knapp-sek[data-lg-ljus]::after { opacity: 1; transition-duration: .15s; }
+/* en glansrand i överkanten som på riktigt glas */
+.kort::before, .vt::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 46%; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0)); opacity: .7; }
+.kort > *, .vt > * { position: relative; z-index: 1; }
+/* tryck: hela ytan sjunker mjukt och studsar tillbaka */
+.kort[data-g], .vt, .risk, button.kort, .spel-kort { transition: transform .45s var(--lg-fjader), box-shadow .3s; }
+.kort[data-g]:active, .vt:active, .risk:active, .spel-kort:active { transform: scale(.965); transition-duration: .12s; }
+/* entré: glider upp ur lätt oskärpa, en i taget */
+@keyframes kort-in { from { opacity: 0; transform: translateY(18px) scale(.97); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes sida-in { from { opacity: 0; transform: translateY(8px) scale(.995); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* 03 knappar – glas som lyser upp */
+.knapp-prim { position: relative; overflow: hidden; background: linear-gradient(180deg, #34a07c, #2f6270 70%); transition: transform .45s var(--lg-fjader), box-shadow .3s;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 6px rgba(9, 60, 44, .35), 0 14px 28px -14px rgba(47, 98, 112, .9), 0 0 0 .5px rgba(13, 80, 58, .4); }
+.knapp-prim::before { content: ""; position: absolute; left: 6%; right: 6%; top: 1px; height: 48%; border-radius: 99px; background: linear-gradient(180deg, rgba(255, 255, 255, .38), transparent); pointer-events: none; }
+.knapp-sek, .ik-knapp { position: relative; background: var(--lg-yta); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-kant), 0 6px 16px -10px rgba(29, 65, 75, .35), 0 0 0 .5px rgba(29, 65, 75, .07);
+  transition: transform .45s var(--lg-fjader); }
+.knapp-sek { overflow: hidden; }
+.knapp-prim:active, .knapp-sek:active, .ik-knapp:active { transform: scale(.93); transition-duration: .1s; }
+
+/* 04 flikraden – flytande glaskapsel med en droppe som töjs när den byter flik */
+.flikrad { left: 16px; right: 16px; bottom: 20px; height: 64px; border: 0; background: rgba(255, 255, 255, .5); -webkit-backdrop-filter: var(--lg-blur-stark); backdrop-filter: var(--lg-blur-stark);
+  box-shadow: var(--lg-kant), 0 22px 44px -20px rgba(19, 44, 51, .45), 0 0 0 .5px rgba(29, 65, 75, .08); }
+.flikrad::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 55%); }
+.flik-droppe { top: 6px; height: 52px; border-radius: 26px; background: rgba(255, 255, 255, .78); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(255, 255, 255, .9), 0 4px 14px -6px rgba(29, 65, 75, .3), 0 0 0 .5px rgba(29, 65, 75, .06);
+  transition: transform .62s var(--lg-fjader), scale .62s var(--lg-fjader); }
+.flik-droppe[data-flyttar] { scale: 1.28 .84; transition-duration: .62s, .2s; }
+.flikrad button { transition: color .3s, transform .4s var(--lg-fjader); }
+.flikrad button:active { transform: scale(.88); }
+.flikrad button[aria-current="page"] .ik { transform: scale(1.12) translateY(-1px); }
+/* plusknappen i mitten: en mint glasdroppe */
+.flik-mitt .ik { background: radial-gradient(120% 90% at 30% 15%, rgba(255, 255, 255, .55), transparent 45%), linear-gradient(160deg, #5fd0ac, #2f6270 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -3px 8px rgba(8, 60, 44, .4), 0 12px 26px -8px rgba(47, 98, 112, .85), 0 0 0 4px rgba(255, 255, 255, .55); }
+
+/* 05 segment – glasspår med en vit tumme som glider (liquid.js lägger .lg-tumme) */
+.seg { position: relative; background: rgba(118, 118, 128, .12); box-shadow: inset 0 1px 2px rgba(29, 65, 75, .06); border-radius: 99px; padding: 3px; }
+.seg button { border-radius: 99px; transition: color .3s; }
+.seg[data-lg] button[aria-pressed="true"] { background: none; box-shadow: none; }
+.lg-tumme { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 0; border-radius: 99px; pointer-events: none; background: rgba(255, 255, 255, .92);
+  box-shadow: inset 0 1px 0 #fff, 0 3px 10px -3px rgba(29, 65, 75, .28), 0 0 0 .5px rgba(29, 65, 75, .06);
+  transition: transform .55s var(--lg-fjader), width .55s var(--lg-fjader), scale .3s var(--lg-mjuk); }
+.lg-tumme[data-flyttar] { scale: 1.06 .9; }
+
+/* 06 ark – flytande glasblad med luft runt om (iOS 26) */
+.ark { left: 8px; right: 8px; bottom: 8px; border-radius: 38px; background: rgba(245, 247, 242, .74); -webkit-backdrop-filter: var(--lg-blur-stark); backdrop-filter: var(--lg-blur-stark);
+  box-shadow: var(--lg-kant), 0 30px 60px -20px rgba(19, 44, 51, .55), 0 0 0 .5px rgba(29, 65, 75, .1); animation: lg-ark-upp .6s var(--lg-fjader) both; }
+.ark[data-stanger] { animation: lg-ark-ned .38s var(--lg-mjuk) forwards; }
+@keyframes lg-ark-upp { from { transform: translateY(105%) scale(.96); } to { transform: none; } }
+@keyframes lg-ark-ned { to { transform: translateY(105%) scale(.96); } }
+.ark-sloja { background: rgba(19, 44, 51, .22); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.ark-inne .ck-rad, .ark-inne .kort { background: rgba(255, 255, 255, .72); }
+
+/* 07 toasten – mörk glaskapsel som studsar fram */
+.toast { background: rgba(20, 34, 46, .72); -webkit-backdrop-filter: var(--lg-blur-stark); backdrop-filter: var(--lg-blur-stark);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 .5px rgba(255, 255, 255, .18), 0 20px 40px -16px rgba(19, 44, 51, .7); animation: lg-toast .6s var(--lg-fjader) both; }
+@keyframes lg-toast { from { opacity: 0; transform: translate(-50%, 20px) scale(.8); filter: blur(6px); } to { opacity: 1; transform: translate(-50%, 0); filter: none; } }
+
+/* 08 kanten överst: när sidan rullas tonas ett glasband in under statusraden (scroll edge) */
+.lg-kant { position: absolute; left: 0; right: 0; top: 0; height: 96px; z-index: 15; pointer-events: none; opacity: 0; transition: opacity .35s var(--lg-mjuk);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); background: linear-gradient(180deg, rgba(245, 247, 242, .7), rgba(245, 247, 242, 0));
+  -webkit-mask: linear-gradient(180deg, #000 45%, transparent); mask: linear-gradient(180deg, #000 45%, transparent); }
+.app[data-lg-rullad] .lg-kant { opacity: 1; }
+body[data-sida="stall"] .lg-kant { background: linear-gradient(180deg, rgba(8, 18, 26, .35), rgba(8, 18, 26, 0)); }
+
+/* 09 detaljer – siffror, chips och val */
+.hl-zoner button, .hl-typer button, .kr-hastar button { transition: background .3s, color .3s, transform .4s var(--lg-fjader), box-shadow .3s; }
+.hl-zoner button:active, .hl-typer button:active, .kr-hastar button:active { transform: scale(.92); }
+.hl-zoner button[aria-pressed="true"], .hl-typer button[aria-pressed="true"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 14px -8px rgba(47, 98, 112, .9); }
+.kr-avatar { background: rgba(255, 255, 255, .5); box-shadow: var(--lg-kant), 0 10px 26px -16px rgba(19, 44, 51, .45), 0 0 0 .5px rgba(29, 65, 75, .07); }
+.kr-av-markor { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 6px rgba(8, 60, 44, .35), 0 6px 16px -6px rgba(47, 98, 112, .7); transition: transform .62s var(--lg-fjader); }
+.vt-ik { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 4px 10px -4px color-mix(in srgb, var(--c) 70%, transparent); }
+.rubrik { letter-spacing: -.035em; }
+input[type="range"] { accent-color: var(--bar); }
+
+@media (prefers-reduced-motion: reduce) {
+  .flik-droppe, .lg-tumme, .kort, .vt, .ark { transition: none !important; animation-duration: .01s !important; }
+  @keyframes kort-in { from { opacity: 0; } } @keyframes sida-in { from { opacity: 0; } }
+}
+/* utan backdrop-filter: täckta ytor så att texten alltid går att läsa */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .kort, .vt, .ck-rad, .flikrad, .ark, .knapp-sek, .ik-knapp { background: #fff; }
+}
+
+/* 10 Gården: stallfilmen står kvar bakom hela sidan (sticky) – man är inne i stallet medan glaskorten rullar förbi */
+.sida[data-sida="stall"] { --lg-yta: rgba(255, 255, 255, .74); }
+.sida[data-sida="stall"] .stall-med-film { position: sticky; top: 0; z-index: 0; }
+.sida[data-sida="stall"] .stall-med-film + .kort-lista { position: relative; z-index: 5; }
+.sida[data-sida="stall"] .sf-tona { background: linear-gradient(180deg, rgba(8, 18, 26, .62), rgba(8, 18, 26, .3) 26%, rgba(8, 18, 26, .05) 42%, rgba(8, 18, 26, .12) 62%, rgba(8, 18, 26, .5)); }
+.sida[data-sida="stall"] .kort-lista > :is(.rubrik, .vt-grupp, .not) { color: #fff; text-shadow: 0 1px 14px rgba(4, 10, 16, .6); }
+.sida[data-sida="stall"] .kort-lista > .rubrik small { color: #dbb590; }
+/* introts film ligger utanför #app – färgfälten får inte täcka den */
+body[data-film] .app::before { display: none; }
+/* spelkortet: färgat glas (Gårdens glasregel ovan gjorde det grått) */
+.sida[data-sida="stall"] .stall-med-film + .kort-lista > .spel-kort { background: linear-gradient(150deg, rgba(74, 111, 165, .78), rgba(47, 98, 112, .82) 72%, rgba(224, 180, 90, .8) 135%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 0 0 .5px rgba(255, 255, 255, .3), 0 20px 40px -18px rgba(4, 12, 18, .7); }
+/* droppen lite innanför knappen – luft mot kapselns kant */
+.flik-droppe { border: 4px solid transparent; background-clip: padding-box; border-radius: 30px; }
+
+/* 12 rullningsentré: kort som kommer in i bild glider upp ur oskärpa och landar mjukt (liquid.js sätter data-lg-syns) */
+.sida[data-lg-avsloja] .kort-lista > :not([data-lg-syns]) { opacity: 0; transform: translateY(28px) scale(.96); filter: blur(8px); }
+.sida[data-lg-avsloja] .kort-lista > * { transition: opacity .8s var(--lg-mjuk), transform .9s var(--lg-fjader), filter .8s var(--lg-mjuk); }
+.sida[data-lg-avsloja] .kort-lista > * { animation: none; }
+.sida[data-lg-avsloja] .verktyg > *, .sida[data-lg-avsloja] .risk-rad > * { transition-delay: calc(var(--n, 0) * 45ms); }
+@media (prefers-reduced-motion: reduce) { .sida[data-lg-avsloja] .kort-lista > :not([data-lg-syns]) { opacity: 1; transform: none; filter: none; } }
+/* filmen ska räcka ända ner: luften under korten ligger i listan, inte i sidans padding (sticky stannar vid innehållets kant) */
+.sida[data-sida="stall"] { padding-bottom: 0; }
+.sida[data-sida="stall"] .stall-med-film + .kort-lista { padding-bottom: 124px; }
+
+/* 14 Hästsportens detaljer (2026-12-04, "hästsport-feeling i ikonerna och designen så det inte känns som en hälsoapp bara"):
+   sadelsöm i mässing innanför glaskortens kant, ett litet hovjärn framför rubrikerna, rosetter för utmärkelser, mässingsnitar på verktygen. */
+body:not([data-film]) .sida :is(.kort, .ck-rad) { outline: 1px dashed rgba(168, 126, 60, .26); outline-offset: -7px; }
+body:not([data-film]) .sida .spel-kort { outline-color: rgba(255, 255, 255, .3); }
+body:not([data-film]) .sida .kort-lista > .rubrik { position: relative; padding-left: 26px; }
+body:not([data-film]) .sida .kort-lista > .rubrik::before { content: ""; position: absolute; left: 0; top: 50%; width: 19px; height: 19px; margin-top: -11px;
+  background: linear-gradient(160deg, var(--massing-2), var(--massing) 60%, #a87e3c);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 20C3.5 15 4 7.5 8 5.3c2.5-1.4 5.5-1.4 8 0 4 2.2 4.5 9.7 1.5 14.7' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 20C3.5 15 4 7.5 8 5.3c2.5-1.4 5.5-1.4 8 0 4 2.2 4.5 9.7 1.5 14.7' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* ikonrutorna på verktygen: emaljerad bricka med mässingskant */
+body:not([data-film]) .vt-ik { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(255, 255, 255, .25), 0 0 0 1.5px rgba(193, 149, 73, .4), 0 4px 10px -4px color-mix(in srgb, var(--c) 70%, transparent); }
+/* flikradens valda ikon i mässing med ett mjukt sken; plusknappen (Hoppa) får en mässingsring som en rosett */
+body:not([data-film]) .flikrad button[aria-current="page"] .ik { filter: drop-shadow(0 1px 4px rgba(193, 149, 73, .4)); }
+body:not([data-film]) .flik-mitt .ik { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -3px 8px rgba(8, 60, 44, .4), 0 12px 26px -8px rgba(47, 98, 112, .85), 0 0 0 3px rgba(193, 149, 73, .8), 0 0 0 5px rgba(255, 255, 255, .7); }
+/* utmärkelser och märken: rosettens mässing när de är tagna */
+body:not([data-film]) .sida [data-klar] > .ik, body:not([data-film]) .sida .utm[data-klar] .ik { color: var(--massing); filter: drop-shadow(0 1px 4px rgba(193, 149, 73, .45)); }
+
+/* 16 Gården bakom Kropp (2026-12-04, användaren: "lägg in gårdsanimeringen i bakgrunden på ryttare och häst, långt bort, hela vägen upp, smälter in").
+   gard.js som kuliss över hela hjälten (från skärmens överkant): lätt oskärpa och nedtonad så att den ligger långt bak, mörk upptill för rubriken
+   och nertill tonad ut i stallets mörka botten. Inga klick – kroppen och hästen tar dem. */
+.kropp-hjalte { isolation: isolate; }
+.kr-gard { position: absolute; inset: 0 0 -40px; z-index: 0; pointer-events: none; overflow: hidden;
+  -webkit-mask: linear-gradient(180deg, #000 0, #000 62%, rgba(0, 0, 0, .55) 80%, transparent 100%); mask: linear-gradient(180deg, #000 0, #000 62%, rgba(0, 0, 0, .55) 80%, transparent 100%);
+  animation: kr-gard-in 1.6s cubic-bezier(.22, 1, .36, 1) .15s both; }
+.kr-gard .gd { background: transparent; }
+.kr-gard .gd-duk { cursor: default; transform: scale(1.06); transform-origin: 50% 60%; filter: blur(1.6px) saturate(.92) brightness(.6) contrast(1.04); }
+/* dis och ljus: mörkt överst (rubriken), ett svagt varmt dis vid horisonten, mörkt golv under kroppen */
+.kr-gard::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(14, 14, 16, .78) 0, rgba(14, 14, 16, .4) 20%, rgba(14, 14, 16, .08) 38%, rgba(241, 217, 164, .07) 50%, rgba(14, 14, 16, .12) 60%, rgba(14, 14, 16, .55) 82%, rgba(21, 22, 26, .9) 100%),
+    radial-gradient(60% 34% at 50% 62%, rgba(255, 255, 255, .06), transparent 70%); }
+@keyframes kr-gard-in { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.kropp-hjalte > :not(.kr-gard) { position: relative; z-index: 1; }
+.kropp-hjalte .kr-topp { z-index: 3; }
+/* ryttaren och hästen står fram ur gården: en mjuk mörk gloria bakom figuren */
+.kr-scen::before { content: ""; position: absolute; left: 50%; top: 46%; width: 300px; height: 380px; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; z-index: 0;
+  background: radial-gradient(closest-side, rgba(14, 14, 16, .42), rgba(14, 14, 16, 0)); }
+@media (prefers-reduced-motion: reduce) { .kr-gard { animation: none; } }
+/* 16b (användaren: "man ska se den lika bra som på Gården-sidan, nu är den suddig och inzoomad"): ingen oskärpa, ingen inzoomning, ingen nedtoning –
+   bara en lätt skugga högst upp bakom rubriken och utoningen nertill */
+.kr-gard { inset: 0; animation-name: kr-gard-in2; }
+@keyframes kr-gard-in2 { from { opacity: 0; } to { opacity: 1; } }
+.kr-gard .gd-duk { transform: none; filter: none; }
+.kr-gard::after { background: linear-gradient(180deg, rgba(14, 14, 16, .55) 0, rgba(14, 14, 16, .18) 18%, rgba(14, 14, 16, 0) 30%, rgba(14, 14, 16, 0) 78%, rgba(21, 22, 26, .7) 100%); }
+.kr-scen::before { display: none; }
+/* texten över den ljusa himlen: mjuk skugga och mörkare glas i väljarna */
+body:not([data-film]) .kr-topp :is(h1, .ogon) { text-shadow: 0 1px 14px rgba(255, 250, 240, .7); }
+body:not([data-film]) .kr-topp .seg, body:not([data-film]) .kr-topp .kr-avatar { background: rgba(255, 255, 255, .55); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+body:not([data-film]) .kr-topp .kr-hastar button:not([aria-pressed="true"]) { background: rgba(255, 255, 255, .55); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+/* 16c (användaren: "höj upp farmen och allt och placera hästen lite högre upp så det blir mer symmetriskt"):
+   gården flyttas upp 100 px (horisonten och hagen bakom figurens mitt), hästen och tipset 28 px upp */
+.kr-gard { top: -46px; bottom: 46px; }
+.kr-lag[data-lag="hast"] :is(.hast3d, .h3-etiketter) { translate: 0 -28px; }
+.kropp-hjalte .kr-tips { translate: -50% -28px; }
+/* toppen högre upp (användaren: "höj upp detta med så det blir mer symmetriskt"): kontrollerna börjar direkt under statusraden */
+.kropp-hjalte .kr-topp { padding-top: 50px; }
+/* tipset under hästen: en rad i ljust glas, ikonen i mässing */
+body:not([data-film]) .kropp-hjalte .kr-tips { white-space: nowrap; width: max-content; padding: 8px 14px; font-size: 13px; font-weight: 600; color: var(--ink);
+  background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(29, 65, 75, .1), 0 8px 20px -12px rgba(29, 65, 75, .4); }
+body:not([data-film]) .kropp-hjalte .kr-tips .ik { color: var(--massing, #dbb590); }
+
+/* 17 Ljust tema (2026-12-04, användaren: "fixa ljusare tema, gillar inte det mörka"): de mörka avsnitten (11, 13, 15) är borttagna –
+   appen är ljust glas (01–10) med hästsportens detaljer i mässing (14). Mässingen är ett steg mörkare så att den syns på ljust. */
+.app { --massing: #94703f; --massing-2: #d8b26b; }
+.kropp-hjalte, .kropp-hjalte[data-avatar="hast"] { background: transparent; }
+/* gården bakom Kropp: ljust dis överst bakom rubriken, utoningen nertill i appens ljusa botten */
+.kr-gard::after { background: linear-gradient(180deg, rgba(250, 248, 243, .28) 0, rgba(250, 248, 243, .08) 16%, rgba(250, 248, 243, 0) 26%); }
+.sida .kort-lista > .rubrik small, .sida .vt-grupp { color: var(--massing); }
+
+/* 18 Kropp-flikens ikon (2026-12-04, användaren: "så man fattar att det är kroppen och hästen, snyggt animerat"):
+   ryttaren och hästhuvudet avlöser varandra – den ena sjunker undan och tonar ut medan den andra reser sig och tonar fram (6 s varv). */
+.ik-kh { overflow: visible; }
+.ik-kh .kh { transform-box: fill-box; transform-origin: 50% 100%; animation: kh-ryt 6s cubic-bezier(.65, 0, .35, 1) infinite; }
+.ik-kh .kh-hast { animation-name: kh-hast; }
+@keyframes kh-ryt { 0%, 40% { opacity: 1; transform: none; } 50%, 90% { opacity: 0; transform: translateY(3px) scale(.6) rotate(-8deg); } 100% { opacity: 1; transform: none; } }
+@keyframes kh-hast { 0%, 40% { opacity: 0; transform: translateY(3px) scale(.6) rotate(8deg); } 50%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(3px) scale(.6) rotate(8deg); } }
+/* vald flik: hästen nickar lite när den syns */
+.flikrad button[aria-current="page"] .ik-kh .kh-hast use { transform-box: fill-box; transform-origin: 80% 90%; animation: kh-nick 6s ease-in-out infinite; }
+@keyframes kh-nick { 0%, 58% { transform: none; } 64% { transform: rotate(-7deg); } 70% { transform: rotate(2deg); } 76%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ik-kh .kh, .ik-kh .kh-hast use { animation: none; } .ik-kh .kh-hast { opacity: 0; } }
