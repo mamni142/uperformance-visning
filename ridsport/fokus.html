@@ -56,9 +56,50 @@
   .ram { animation: in 1s cubic-bezier(.32, .72, 0, 1) both; }
   @keyframes in { from { opacity: 0; translate: 0 24px; } }
   @media (prefers-reduced-motion: reduce) { .ram { animation: none; } }
+
+  /* ---- showcasen: topprad, ljus bakom telefonen, väljaren nertill ---- */
+  .sc-topp { position: fixed; z-index: 3; left: 0; right: 0; top: 0; height: 64px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between;
+    font-family: 'Poppins', system-ui, sans-serif; color: #2f6270; }
+  .sc-marken { display: inline-flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .sc-marken svg { height: 24px; width: auto; }
+  .sc-marken i { font-style: normal; color: #dbb590; font-weight: 300; font-size: 18px; }
+  .sc-marken img { height: 24px; width: auto; }
+  .sc-koncept { font-size: 12px; font-weight: 500; color: rgba(47, 98, 112, .7); padding: 7px 14px; border-radius: 99px;
+    background: rgba(255, 255, 255, .6); box-shadow: inset 0 0 0 .5px rgba(47, 98, 112, .14); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  .scen { top: 56px; bottom: 92px; }
+  /* ljuset bakom telefonen: en mjuk vit gloria och en hårfin ring – telefonen står i ett eget ljus */
+  .sc-ljus { position: fixed; z-index: 0; left: 50%; top: calc(50% - 18px); width: 92vmin; height: 92vmin; margin: -46vmin 0 0 -46vmin; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 255, 255, .95) 0, rgba(255, 255, 255, .55) 34%, rgba(255, 255, 255, 0) 62%); }
+  .sc-ljus::after { content: ""; position: absolute; inset: 16%; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(219, 181, 144, .35); }
+  .scen { z-index: 1; }
+  /* väljaren: en glaskapsel med appens delar – tryck så byter telefonen vy */
+  .sc-val { position: fixed; z-index: 3; left: 50%; bottom: 24px; translate: -50% 0; display: flex; gap: 2px; padding: 5px; border-radius: 99px;
+    background: rgba(255, 255, 255, .62); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 .5px rgba(255, 255, 255, .7), 0 1px 2px rgba(20, 50, 60, .06), 0 24px 50px -24px rgba(20, 50, 60, .4);
+    font-family: 'Poppins', system-ui, sans-serif; }
+  .sc-val button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 99px;
+    background: none; color: #2f6270; font: inherit; font-size: 14px; font-weight: 500; letter-spacing: -.01em; cursor: pointer; white-space: nowrap;
+    transition: color .3s, background .35s cubic-bezier(.32, .72, 0, 1), box-shadow .35s; }
+  .sc-val button:hover { background: rgba(255, 255, 255, .55); }
+  .sc-val button[aria-pressed="true"] { background: #fff; color: #1d414b; font-weight: 600; box-shadow: 0 3px 10px rgba(0, 0, 0, .1), inset 0 0 0 1px rgba(219, 181, 144, .6); }
+  .sc-val button:focus-visible { outline: 2px solid #dbb590; outline-offset: 2px; }
+  .sc-val svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sc-val .sc-delare { width: 1px; margin: 12px 4px; background: rgba(47, 98, 112, .15); }
+  @media (max-width: 900px) { .sc-val button span { display: none; } .sc-val button { padding: 0 13px; } }
+  @media (max-height: 640px) { .sc-topp { height: 48px; } .scen { top: 44px; bottom: 76px; } .sc-val { bottom: 14px; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 1274.2 395">
+    <path fill="none" stroke="currentColor" stroke-width="20" d="M198,10c103.9,0,188,84,188,187.5s-84.1,187.5-188,187.5S10,301,10,197.5,94.1,10,198,10Z"/>
+    <path fill="currentColor" d="M177.5,127.8v88.6c0,7.3,1.6,13,4.7,17.3,3.3,4.1,8.4,6.2,15.5,6.2s12.4-2.1,15.8-6.2c3.4-4.3,5.1-10.1,5.1-17.3v-88.6h49.1v88.6c0,14.9-3.1,27.8-9.3,38.4-6.2,10.5-14.7,18.4-25.5,23.8-10.8,5.3-22.9,8-36.2,8s-25.2-2.7-35.5-8c-10.2-5.3-18.2-13.2-24-23.8-5.8-10.5-8.7-23.3-8.7-38.4v-88.6h49.1-.1Z"/>
+    <path fill="currentColor" d="M518.7,181.6c0,7.7-2.5,13.9-7.6,18.7-5.1,4.7-12.7,7.1-22.8,7.1h-18.2v38.4h-9v-90h27.2c10,0,17.6,2.4,22.7,7.1,5.1,4.7,7.7,11,7.7,18.8h0ZM488.3,199.6c14.1,0,21.1-6,21.1-18s-1.7-10.6-5-13.6c-3.3-3.1-8.7-4.6-16.1-4.6h-18.2v36.3h18.2ZM597.4,207c0,3.1,0,5.4-.3,7.1h-58.3c.3,5.3,1.5,9.9,3.9,13.6,2.3,3.8,5.4,6.7,9.1,8.6,3.8,1.9,7.9,2.8,12.4,2.8s10.7-1.4,14.7-4.2,6.7-6.7,8-11.5h9.5c-1.7,6.9-5.4,12.5-11.1,16.9-5.6,4.3-12.6,6.4-21.1,6.4s-12.5-1.5-17.8-4.4c-5.2-3-9.4-7.2-12.4-12.6-2.9-5.5-4.4-11.9-4.4-19.2s1.5-13.7,4.4-19.2,7-9.7,12.2-12.6c5.2-2.9,11.2-4.4,17.9-4.4s12.5,1.5,17.5,4.4c5.1,2.9,8.9,6.9,11.6,11.8,2.7,4.9,4.1,10.3,4.1,16.3v.2ZM588.3,206.7c0-5.2-1-9.7-3.2-13.4-2.1-3.7-5.1-6.5-8.9-8.4-3.8-1.9-7.9-2.8-12.4-2.8-6.7,0-12.4,2.1-17.1,6.4-4.7,4.3-7.3,10.3-7.9,18.2h49.5ZM622.9,187.9c2-4.4,5-7.8,9-10.2,4.1-2.4,9.1-3.6,15.1-3.6v9.4h-2.4c-6.5,0-11.8,1.8-15.7,5.3s-5.9,9.4-5.9,17.6v39.3h-9v-70.3h9v12.5h0ZM688.2,183h-16.3v62.7h-9v-62.7h-9.8v-7.6h9.8v-4.9c0-7.6,1.9-13.3,5.8-16.9,3.9-3.6,10.3-5.4,19.1-5.4v7.7c-5.8,0-10,1.1-12.4,3.3-2.3,2.2-3.5,6-3.5,11.2v4.9h16.3v7.6h0ZM733.2,246.7c-6.6,0-12.6-1.5-17.9-4.4-5.2-3-9.4-7.2-12.5-12.6-3-5.5-4.5-11.9-4.5-19.2s1.5-13.6,4.6-19.1,7.3-9.7,12.6-12.6c5.3-3,11.3-4.5,17.9-4.5s12.6,1.5,17.9,4.5c5.4,2.9,9.6,7.1,12.6,12.6,3.1,5.4,4.6,11.8,4.6,19.1s-1.5,13.6-4.6,19.1-7.3,9.7-12.7,12.7c-5.4,2.9-11.4,4.4-18,4.4h0ZM733.2,238.9c4.6,0,8.9-1,12.9-3.1,3.9-2.1,7.1-5.3,9.5-9.5,2.5-4.3,3.7-9.5,3.7-15.7s-1.2-11.4-3.6-15.6c-2.4-4.3-5.6-7.5-9.5-9.5-3.9-2.1-8.2-3.2-12.9-3.2s-8.9,1.1-12.9,3.2c-3.9,2.1-7.1,5.2-9.5,9.5-2.3,4.2-3.5,9.4-3.5,15.6s1.2,11.4,3.5,15.7c2.4,4.2,5.5,7.4,9.4,9.5s8.2,3.1,12.9,3.1h0ZM794,187.9c2-4.4,5-7.8,9-10.2,4.1-2.4,9.1-3.6,15.1-3.6v9.4h-2.4c-6.5,0-11.8,1.8-15.7,5.3s-5.9,9.4-5.9,17.6v39.3h-9v-70.3h9v12.5h0ZM915.3,174.1c8.2,0,14.9,2.6,20.1,7.9,5.2,5.1,7.9,12.7,7.9,22.5v41.2h-8.9v-40.2c0-7.6-1.8-13.5-5.5-17.5s-8.7-6.1-15.1-6.1-11.9,2.2-15.8,6.6c-3.9,4.4-5.9,10.7-5.9,19.1v38.1h-8.9v-40.2c0-7.6-1.8-13.5-5.5-17.5s-8.8-6.1-15.2-6.1-11.9,2.2-15.8,6.6c-3.9,4.4-5.9,10.7-5.9,19.1v38.1h-9v-70.3h9v12.1c2.2-4.4,5.4-7.7,9.5-9.9,4.1-2.3,8.7-3.5,13.8-3.5s11.4,1.5,16,4.4,8,7.2,10,12.9c1.9-5.6,5.1-9.8,9.7-12.7,4.6-3,9.9-4.5,15.7-4.5h-.2ZM959.2,210.4c0-7.2,1.4-13.5,4.2-18.9,2.9-5.5,6.9-9.7,12-12.6,5.1-3,10.9-4.5,17.4-4.5s12.4,1.5,17.3,4.6c4.9,3.1,8.4,7,10.6,11.8v-15.4h9v70.3h-9v-15.6c-2.2,4.8-5.8,8.8-10.7,12-4.8,3.1-10.6,4.6-17.3,4.6s-12.1-1.5-17.3-4.5c-5.1-3-9.1-7.3-12-12.7-2.8-5.5-4.2-11.8-4.2-19.1h0ZM1020.6,210.6c0-5.7-1.2-10.6-3.5-14.9-2.3-4.3-5.5-7.6-9.5-9.9-3.9-2.3-8.3-3.5-13.1-3.5s-9.4,1.1-13.4,3.3c-3.9,2.2-7.1,5.5-9.4,9.8-2.2,4.2-3.3,9.2-3.3,15.1s1.1,10.8,3.3,15.2c2.3,4.3,5.4,7.6,9.4,9.9,3.9,2.2,8.4,3.3,13.4,3.3s9.2-1.2,13.1-3.5c4-2.3,7.2-5.6,9.5-9.9,2.3-4.3,3.5-9.3,3.5-14.9h0ZM1083.1,174.1c8.4,0,15.3,2.6,20.6,7.9,5.3,5.1,8,12.7,8,22.5v41.2h-8.9v-40.2c0-7.6-1.9-13.5-5.8-17.5-3.8-4-9-6.1-15.6-6.1s-12.2,2.1-16.2,6.4c-4,4.3-6.1,10.6-6.1,18.9v38.4h-9v-70.3h9v12c2.2-4.3,5.4-7.6,9.7-9.8,4.2-2.3,9-3.5,14.3-3.5h0ZM1127.5,210.6c0-7.3,1.5-13.6,4.4-19.1s7-9.7,12.1-12.6c5.1-3,11-4.5,17.6-4.5s15.8,2.1,21.4,6.4c5.7,4.3,9.3,10.1,10.9,17.5h-9.7c-1.2-5.1-3.8-9-7.9-11.8-3.9-2.9-8.9-4.4-14.8-4.4s-9,1.1-12.7,3.2c-3.8,2.1-6.8,5.4-9,9.7-2.1,4.2-3.2,9.4-3.2,15.6s1.1,11.4,3.2,15.7c2.2,4.3,5.2,7.5,9,9.7,3.8,2.1,8,3.2,12.7,3.2s10.9-1.4,14.8-4.2c4-2.9,6.7-7,7.9-12.1h9.7c-1.6,7.2-5.3,13-10.9,17.4-5.7,4.4-12.8,6.6-21.4,6.6s-12.5-1.5-17.6-4.4c-5.1-3-9.2-7.2-12.1-12.6-2.9-5.5-4.4-11.9-4.4-19.2h0ZM1274.2,207c0,3.1,0,5.4-.3,7.1h-58.3c.3,5.3,1.5,9.9,3.9,13.6,2.3,3.8,5.4,6.7,9.1,8.6,3.8,1.9,7.9,2.8,12.4,2.8s10.7-1.4,14.7-4.2,6.7-6.7,8-11.5h9.5c-1.7,6.9-5.4,12.5-11.1,16.9-5.6,4.3-12.6,6.4-21.1,6.4s-12.5-1.5-17.8-4.4c-5.2-3-9.4-7.2-12.4-12.6-2.9-5.5-4.4-11.9-4.4-19.2s1.5-13.7,4.4-19.2,7-9.7,12.2-12.6c5.2-2.9,11.2-4.4,17.9-4.4s12.5,1.5,17.5,4.4c5.1,2.9,8.9,6.9,11.6,11.8,2.7,4.9,4.1,10.3,4.1,16.3v.2ZM1265,206.7c0-5.2-1-9.7-3.2-13.4-2.1-3.7-5.1-6.5-8.9-8.4s-7.9-2.8-12.4-2.8c-6.7,0-12.4,2.1-17.1,6.4-4.7,4.3-7.3,10.3-7.9,18.2h49.5Z"/>
+  </symbol></svg>
+<header class="sc-topp">
+  <span class="sc-marken"><svg viewBox="0 0 1274.2 395" role="img" aria-label="UPerformance"><use href="#logo"/></svg><i>×</i><img src="partner/svrf/svrf-marke.svg" alt="">Ridsport</span>
+  <span class="sc-koncept">Koncept av UPerformance</span>
+</header>
+<div class="sc-ljus" aria-hidden="true"></div>
 <main class="scen">
   <div class="ram">
     <div class="tel">
@@ -75,17 +116,27 @@
     </div>
   </div>
 </main>
+<nav class="sc-val" aria-label="Visa i appen"><button type="button" data-val="om" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Introt</span></button><i class="sc-delare" aria-hidden="true"></i><button type="button" data-val="stall" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5V20h-17z"/><path d="M9 20v-6h6v6M9 14l6 6M15 14l-6 6"/></svg><span>Stallet</span></button><button type="button" data-val="kropp" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15a7 7 0 0 1 14 0v1.5H5z"/><path d="M19 16.5h2.5M12 8v3"/></svg><span>Ryttaren</span></button><button type="button" data-val="kropp:hast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5l1 2c2.8.9 4.5 3.6 4.5 6.6V20h-4l-1.6-4.2c-1 .5-2.1.6-3.1.3l-2.3-.7a1.9 1.9 0 0 1-.7-3.2l3.6-3.8.3-3.4z"/><circle cx="14.5" cy="9" r=".6" fill="currentColor"/></svg><span>Hästen</span></button><button type="button" data-val="hopp" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.5M17 6h2.5a2.5 2.5 0 0 1-2.6 3.5M12 13.5V17M8.5 20h7M9.5 17h5"/></svg><span>VM-spelet</span></button><button type="button" data-val="screening" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-4.5 3.5 9 2.2-4.5H21"/></svg><span>Screening</span></button><button type="button" data-val="jag" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h4M14 13.5h3"/></svg><span>Ryttarpass</span></button></nav>
 <script>
 (() => {
   // telefonen så stor som möjligt: 3 % luft upptill och nertill
-  const ram = document.querySelector('.ram');
-  const skala = () => ram.style.setProperty('--s', Math.min(innerHeight * .94 / 898, innerWidth * .94 / 436));
+  const ram = document.querySelector('.ram'), scen = document.querySelector('.scen');
+  const skala = () => ram.style.setProperty('--s', Math.min(scen.clientHeight * .96 / 898, innerWidth * .9 / 436));
   skala(); addEventListener('resize', skala);
   const q = new URLSearchParams(location.search); q.set('ram', '1');
   document.querySelector('iframe').src = 'app.html?' + q;
   const klocka = document.querySelector('[data-klocka]');
   const tick = () => { const d = new Date(); klocka.textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
   tick(); setInterval(tick, 10000);
+  const app = document.querySelector('iframe');
+  const knapparna = [...document.querySelectorAll('.sc-val button')];
+  document.querySelector('.sc-val').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const [v, avatar] = b.dataset.val.split(':');
+    const m = v === 'om' ? { up: 'om' } : { up: 'flik', v, ...(avatar ? { avatar } : {}) };
+    try { app.contentWindow.postMessage(m, location.origin); } catch (fel) { /* appen laddar fortfarande */ }
+    knapparna.forEach((k) => k.setAttribute('aria-pressed', String(k === b && v !== 'om')));
+  });
 })();
 </script>
 </body>
