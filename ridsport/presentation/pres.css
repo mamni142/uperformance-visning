@@ -735,3 +735,7 @@ blockquote { margin: 6px 0 0; font-size: 28px; font-weight: 500; color: var(--te
 .upp-sc-verktyg :is(a, button):focus-visible { outline: 2px solid var(--guld); outline-offset: 2px; }
 @media (max-width: 620px) { .upp-sc-verktyg { top: calc(5px + env(safe-area-inset-top)); right: 8px; padding: 3px; } .upp-sc-verktyg :is(a, button) { height: 32px; padding: 0 12px; } .upp-sc-ny { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .upp-sc, .upp-sc-knapp { transition: none; } }
+
+/* Översikten är alltid ljus – även när presentationen står på en mörk bild (då ärvdes vit text: "Stäng" syntes inte) */
+.upp-oversikt { --text: var(--teal); --text-2: rgba(47, 98, 112, .82); --text-3: rgba(47, 98, 112, .62); --tag: var(--guld-djup); }
+.upp .upp-oversikt .uk-knapp { color: var(--teal); background: rgba(255, 255, 255, .88); font-weight: 600; box-shadow: inset 0 0 0 .5px rgba(47, 98, 112, .18), 0 8px 20px -12px rgba(20, 50, 60, .45); }
