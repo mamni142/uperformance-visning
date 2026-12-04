@@ -56,7 +56,8 @@
       ${lg('byxa', [[0, '#ffffff'], [1, '#e4ded2']], 0, 1)}
       ${lg('stovel', [[0, '#3a4148'], [.45, '#1b2026'], [1, '#0b0e11']])}
       ${lg('hjalm', [[0, '#3a4652'], [.6, '#1d2630'], [1, '#10161c']], 1, 1)}
-      ${lg('handske', [[0, '#4a403b'], [.5, '#26201d'], [1, '#110e0d']], 0, 1)}
+      ${lg('skinka', [[0, '#000', 0], [.6, '#000', .06], [1, '#000', .16]], 0, 1)}
+      ${lg('handske',[[0, '#4a403b'], [.5, '#26201d'], [1, '#110e0d']], 0, 1)}
       ${lg('hud',[[0, '#f0d0b0'], [1, '#d9ad88']], 1, 1)}
       ${lg('sadel', [[0, '#8a5a34'], [1, '#5a3820']], 0, 1)}
       ${lg('schabrak', [[0, '#258a68'], [1, '#17604a']], 0, 1)}
@@ -193,10 +194,17 @@
       <ellipse cx="${f(x - 9)}" cy="${f(y + 22)}" rx="9" ry="7" fill="#000" opacity=".05"/><ellipse cx="${f(x + 9)}" cy="${f(y + 22)}" rx="9" ry="7" fill="#000" opacity=".05"/></g>`;
   }
   // bakvalvet (sadelns bakre kant) ligger närmare kameran än sätet: ritas ovanpå 3D-ryttaren och bär upp "rumpan"
-  function bakvalv(id, P) { // en hel läderyta från sätet ned till schabraket – ingen ljus glipa under kanten
+  // rumpan i sadeln: två rundade skinkor (skugga mot sadeln) och sätets söm, sedan bakvalvet som en böjd läderkant med söm
+  // och valvet över ryggraden – ingen platt planka
+  function bakvalv(id, P) {
     const y = P.hm[1] + 23, x = 160;
-    return `<g class="sb-bakvalv"><path d="M${pt([x - 22, y - .5])}C${pt([x - 12, y + 4.5])} ${pt([x + 12, y + 4.5])} ${pt([x + 22, y - .5])}L${pt([x + 24, y + 6])}C${pt([x + 13, y + 11])} ${pt([x - 13, y + 11])} ${pt([x - 24, y + 6])}Z" fill="${u(id, 'sadel')}"/>
-      <path d="M${pt([x - 20, y - .4])}C${pt([x - 11, y + 3.6])} ${pt([x + 11, y + 3.6])} ${pt([x + 20, y - .4])}" stroke="#b8865c" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".85"/></g>`;
+    const skinka = [-1, 1].map((s) => `<path d="M${pt([x + s * .8, y - 12])}C${pt([x + s * 2, y - 2])} ${pt([x + s * 15, y + 1])} ${pt([x + s * 22, y - 8])}L${pt([x + s * 23, y])}L${pt([x + s * .8, y])}Z" fill="${u(id, 'skinka')}"/>`).join('');
+    const kant = (d) => `M${pt([x - 25, y - 3 + d])}C${pt([x - 14, y + 3.5 + d])} ${pt([x + 14, y + 3.5 + d])} ${pt([x + 25, y - 3 + d])}`;
+    return `<g class="sb-bakvalv">${skinka}
+      <path d="M${pt([x, y - 18])}C${pt([x + .5, y - 11])} ${pt([x - .2, y - 6])} ${pt([x, y])}" stroke="#a9a092" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="${kant(0)}L${pt([x + 25, y + 7])}C${pt([x + 18, y + 10])} ${pt([x + 10, y + 10])} ${pt([x + 6.5, y + 9.6])}C${pt([x + 5, y + 4.6])} ${pt([x - 5, y + 4.6])} ${pt([x - 6.5, y + 9.6])}C${pt([x - 10, y + 10])} ${pt([x - 18, y + 10])} ${pt([x - 25, y + 7])}Z" fill="${u(id, 'sadel')}"/>
+      <path d="${kant(0)}" stroke="#c39168" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <path d="${kant(2.2)}" stroke="#e6c8a4" stroke-width=".45" stroke-dasharray="1.2 1.1" fill="none" opacity=".75"/></g>`;
   }
   // stigbyglarna bakifrån under 3D-ryttarens fötter
   function byglarBak(P) {
@@ -209,11 +217,12 @@
     const dx = P.hand[0] - P.armb[0], dy = P.hand[1] - P.armb[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
     // lokala axlar: u längs underarmen, n åt handens ovansida (tummen); tygeln in mellan tumme och pekfinger, ut under lillfingret
     const vinkel = Math.round((Math.atan2(uy, ux) * 1800) / Math.PI) / 10, nx = uy, ny = -ux;
-    const at = (a, b) => [P.hand[0] + ux * a + nx * b, P.hand[1] + uy * a + ny * b];
+    const FRAM = 4.5; // handsken börjar framför handleden, så att mätpunkten (r 2,7) ligger på manschetten och inte täcker handen
+    const at = (a, b) => [P.hand[0] + ux * (a + FRAM) + nx * b, P.hand[1] + uy * (a + FRAM) + ny * b];
     const in_ = at(9.5, 2.6), ut = at(4, -4.6);
     return `<g class="sb-tygel"><path d="M${pt(in_)}Q${pt([(in_[0] + BETT[0]) / 2, Math.max(in_[1], BETT[1]) + 9])} ${pt(BETT)}" stroke="#5a3820" stroke-width="1.8" fill="none" stroke-linecap="round"/>
       <path d="M${pt(ut)}q-1.2 5 -3.6 9" stroke="#5a3820" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
-      <g class="sb-hand" transform="translate(${pt(P.hand)}) rotate(${vinkel})">
+      <g class="sb-hand" transform="translate(${pt(at(0, 0))}) rotate(${vinkel})">
         <path d="M-3 -3.6C-3 -4.6 -2 -5 -1 -5H3.2C5.6 -5 7.6 -4.2 9.4 -3.2C11.6 -2 12.4 .4 11.6 2.4C10.9 4.2 9.4 5 7.4 5H-1C-2 5 -3 4.6 -3 3.6Z" fill="${u(id, 'handske')}"/>
         <path d="M5.4 -4.6C5.6 -2.2 7.4 -.6 9.4 -.7" stroke="#5a504b" stroke-width=".6" fill="none" stroke-linecap="round"/>
         <path d="M7.4 1.1C8.6 1.4 9.9 1.2 10.9 .4M6.8 3.3C8.2 3.7 9.5 3.4 10.4 2.6" stroke="#000" stroke-width=".55" stroke-opacity=".45" fill="none" stroke-linecap="round"/>
