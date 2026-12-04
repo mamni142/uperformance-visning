@@ -322,6 +322,9 @@
     // ---- skala: logisk yta minst 1600 × 900 som fyller fönstret ----
     let W = 1600, H = 900, tw = 426, th = 898;
     const lagen = {};
+    // iPhone/iPad (WebKit): zoom ger iframen fel bredd (appen blir för stor) – där skalas med transform i stället
+    let TRANS = /[?&]skala=transform/.test(location.search) || /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || !CSS.supports('zoom', '2');
+    const zooma = (el, s) => { if (TRANS) { el.style.zoom = ''; el.style.transformOrigin = '0 0'; el.style.transform = 'scale(' + s + ')'; } else { el.style.transform = ''; el.style.zoom = s; } };
     let mobil = false, telStor = false;
     function skala() {
       // telefonläge (stående telefon eller smalt fönster): en kolumn som rullar, telefonen mindre längst ner
@@ -331,9 +334,9 @@
       telStor = false; rot.removeAttribute('data-tel-stor');
       const s = Math.min(innerWidth / 1600, innerHeight / 900);
       W = innerWidth / s; H = innerHeight / s;
-      yta.style.zoom = s; yta.style.width = W + 'px'; yta.style.height = H + 'px';
+      zooma(yta, s); yta.style.width = W + 'px'; yta.style.height = H + 'px';
       const ts = Math.min(1, (H - 210) / 898);
-      ram.style.zoom = ts; tw = 426 * ts; th = 898 * ts;
+      zooma(ram, ts); tw = 426 * ts; th = 898 * ts;
       const pad = Math.max(96, W * 0.065);
       const cxH = Math.min(W * 0.73, W - pad - tw / 2 + 20), cxV = W - cxH, cxM = W / 2, y = 0;
       yLage.pres = Math.max(78, (H - th) / 2 - 18); yLage.hem = (H - th) / 2;
@@ -347,11 +350,11 @@
     }
     function skalaMobil() {
       const LW = innerWidth < 600 ? 440 : 640, s = innerWidth / LW; W = LW; // telefon 440, surfplatta 640 logiska px H = innerHeight / s;
-      yta.style.zoom = s; yta.style.width = W + 'px'; yta.style.height = H + 'px';
+      zooma(yta, s); yta.style.width = W + 'px'; yta.style.height = H + 'px';
       const kontroll = rot.hasAttribute('data-pres') ? 112 : 22; // startsidan har ingen kontrollrad
       // telefonen: 38 % av höjden – eller nästan hela skärmen när den är förstorad
       const ts = telStor ? Math.min((H - 150) / 898, (W - 40) / 426) : Math.min(.46, (H * (rot.hasAttribute('data-pres') ? .38 : .3)) / 898);
-      ram.style.zoom = ts; tw = 426 * ts; th = 898 * ts;
+      zooma(ram, ts); tw = 426 * ts; th = 898 * ts;
       const x = (W - tw) / 2, y = telStor ? 74 : H - kontroll - th - 4;
       yLage.pres = 0; yLage.hem = 0;
       Object.assign(lagen, { hoger: [x, y], vanster: [x, y], mitt: [x, y], dold: [x, H + 40] });
@@ -391,6 +394,7 @@
     }
     f.addEventListener('load', () => {
       if (f.src.endsWith('about:blank')) return;
+      try { if (!TRANS && Math.abs(f.contentWindow.innerWidth - 402) > 2) { TRANS = true; skala(); } } catch (e) { /* */ }
       appKlar = true; appTid = performance.now();
       try { // aktivitet i appen pausar autospelet; klickerns PageUp/PageDown fungerar även när appen har fokus
         const d = f.contentDocument;

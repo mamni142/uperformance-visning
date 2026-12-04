@@ -16,6 +16,8 @@
   /* telefonen mitt i fönstret. zoom i stället för transform: scale – då ritas appen i full upplösning (skarp i 4K) i stället för att förstoras */
   .scen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
   .ram { position: relative; width: 426px; height: 898px; zoom: var(--s, 1); flex: none; }
+  /* Safari (iPhone/iPad) ger iframen fel bredd under zoom – där skalas telefonen med transform i stället */
+  html[data-skala="transform"] .ram { zoom: 1; transform: scale(var(--s, 1)); }
   /* ---- telefonen som en iPhone 17 Pro (2026-12-04, användaren: "snyggare och mer riktig") ----
      skugga i två lager: en tät kontaktskugga och ett brett mjukt mörker längre ut */
   .ram::before { content: ""; position: absolute; z-index: -1; left: 6%; right: 6%; bottom: -54px; height: 90px; border-radius: 50%;
@@ -172,7 +174,11 @@
   // telefonen så stor som möjligt: 3 % luft upptill och nertill
   const ram = document.querySelector('.ram'), scen = document.querySelector('.scen');
   const skala = () => ram.style.setProperty('--s', Math.min(scen.clientHeight * .96 / 898, innerWidth * .9 / 436));
+  // iOS: "zoom" ritar om iOS-lägets iframe i fel bredd (appen blir för stor). Kontrollera hos appen själv
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (iOS || /[?&]skala=transform/.test(location.search) || !CSS.supports('zoom', '2')) document.documentElement.dataset.skala = 'transform';
   skala(); addEventListener('resize', skala);
+  document.querySelector('iframe').addEventListener('load', (e) => { try { if (Math.abs(e.target.contentWindow.innerWidth - 402) > 2) document.documentElement.dataset.skala = 'transform'; } catch (fel) { /* */ } });
   const q = new URLSearchParams(location.search); q.set('ram', '1');
   document.querySelector('iframe').src = 'app.html?' + q;
   const klocka = document.querySelector('[data-klocka]');
