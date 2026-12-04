@@ -214,7 +214,7 @@
       <div class="valk-text">${loggor('loggor-liten')}
         <h1>Säker i sadeln.<br><em>Stark i stallet.</em></h1>
         <p>Ridsportens skador sker både på hästryggen och från marken. Appen samlar din kropp, din screening och vardagen på gården.</p>
-        <div class="valk-chips">${[['Kroppen i 3D', '#2f6270'], ['Screening', '#4f7f8c'], ['VM-spelet', '#6d919b'], ['Verktyg', '#e0b45a']].map(([t, c], n) => `<span style="--n:${n}"><i style="--c:${c}"></i>${t}</span>`).join('')}</div>
+        <div class="valk-chips">${[['kropp', 'Kroppen i 3D', 'Ryttare och häst', '#2f6270'], ['screen', 'Screening', 'Ditt läge', '#4f7f8c'], ['hopp', 'VM-spelet', 'Hoppa för poäng', '#6d919b'], ['hink', 'Verktyg', 'Femton i stallet', '#c99a4b']].map(([i, t, u, c], n) => `<span style="--n:${n};--c:${c}"><i>${ik(i)}</i><b>${t}</b><small>${u}</small></span>`).join('')}</div>
         <button class="knapp-prim" type="button" data-g="starta">Skapa din profil ${ik('pil')}</button>
         <small>5 frågor · ungefär en minut · koncept med exempeldata</small></div></section>`, 'app-valk');
     bakfilm('valk');

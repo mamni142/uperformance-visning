@@ -600,3 +600,7 @@ blockquote { margin: 6px 0 0; font-size: 28px; font-weight: 500; color: var(--te
 .b-hem .hem-knappar .knapp:active { transform: scale(.97); transition-duration: .1s; }
 /* tipsraden på de mörka bilderna: ljus text på mörkt glas (förut teal på mörkt – gick inte att läsa) */
 .upp[data-ton="mork"] .upp-tips { color: #f4f1ec; background: rgba(19, 44, 51, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 .5px rgba(255, 255, 255, .14), 0 20px 40px -24px rgba(0, 0, 0, .6); }
+/* knapparna krymper aldrig (texten i Spela presentationen klipptes i smala fönster) – ryms de inte bryts raden i stället */
+.b-hem .hem-knappar { flex-wrap: wrap; }
+.b-hem .hem-knappar .knapp { flex: none; overflow: visible; }
+.b-hem .hem-knappar .knapp-prim { overflow: hidden; }
