@@ -189,12 +189,10 @@
       <path d="M${pt([160, y - 9])}V${f(y + 28)}" stroke="#4a2d18" stroke-width="1" opacity=".5"/></g>`;
   }
   // bakvalvet (sadelns bakre kant) ligger närmare kameran än sätet: ritas ovanpå 3D-ryttaren och bär upp "rumpan"
-  function bakvalv(id, P) {
-    const y = P.hm[1] + 12, x = 160;
-    return `<g class="sb-bakvalv">
-      <path d="M${pt([x - 25, y + 8])}C${pt([x - 17, y + 1])} ${pt([x + 17, y + 1])} ${pt([x + 25, y + 8])}L${pt([x + 23, y + 15])}C${pt([x + 12, y + 21])} ${pt([x - 12, y + 21])} ${pt([x - 23, y + 15])}Z" fill="${u(id, 'sadel')}"/>
-      <path d="M${pt([x - 23, y + 7.5])}C${pt([x - 15, y + 2])} ${pt([x + 15, y + 2])} ${pt([x + 23, y + 7.5])}" stroke="#b5845b" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-      <path d="M${pt([x - 20, y + 13.5])}C${pt([x - 10, y + 17.5])} ${pt([x + 10, y + 17.5])} ${pt([x + 20, y + 13.5])}" stroke="#3e2615" stroke-width=".9" fill="none" opacity=".5" stroke-dasharray="2 2"/></g>`;
+  function bakvalv(id, P) { // en tunn läderkant under sätet
+    const y = P.hm[1] + 24, x = 160;
+    return `<g class="sb-bakvalv"><path d="M${pt([x - 21, y])}C${pt([x - 12, y + 4.5])} ${pt([x + 12, y + 4.5])} ${pt([x + 21, y])}" stroke="#5a3820" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <path d="M${pt([x - 19, y - .9])}C${pt([x - 11, y + 3])} ${pt([x + 11, y + 3])} ${pt([x + 19, y - .9])}" stroke="#a87650" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".8"/></g>`;
   }
   // stigbyglarna bakifrån under 3D-ryttarens fötter
   function byglarBak(P) {
@@ -352,7 +350,8 @@
       return `<g class="sb-bage" data-led="${x.id}" style="--n:${n}">${s}</g>`;
     }).join('');
     const neutral = mat.neutral.map(([a, b]) => linje(a, b, '#ffffff', 'sb-neutral')).join('');
-    const lod = bak ? `<path class="sb-lod" d="M${pt(mat.lod[0])}L${pt(mat.lod[1])}"/>` : `<path class="sb-lod" d="M${pt([P.hoft[0], 36])}L${pt([P.hoft[0], 262])}"/>`;
+    const lodD = bak ? `M${pt(mat.lod[0])}L${pt(mat.lod[1])}` : `M${pt([P.hoft[0], 36])}L${pt([P.hoft[0], 262])}`;
+    const lod = `<path class="sb-lod-halo" d="${lodD}"/><path class="sb-lod" d="${lodD}"/>`; // ljus kant: syns som en mätlinje även mot den mörka kavajen
     const leder = mat.leder.map(led).join('');
     // etiketterna
     const lappar = placera(lista.map((x) => { const [px, py] = ONSKAD[x.id](P); return { x: px, y: py, x0: px, y0: py, item: x }; }));
