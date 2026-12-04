@@ -140,6 +140,8 @@
     .sc-ljus { width: 120vw; height: 120vw; margin: -60vw 0 0 -60vw; }
   }
   @media (max-width: 360px) { .sc-koncept { display: none; } }
+  /* inbakad i visningssidan: där ligger Stäng uppe till höger på smala skärmar */
+  @media (max-width: 620px) { html[data-inbakad] .sc-koncept { display: none; } }
 </style>
 </head>
 <body>
@@ -181,6 +183,7 @@
   skala(); addEventListener('resize', skala);
   document.querySelector('iframe').addEventListener('load', (e) => { try { if (Math.abs(e.target.contentWindow.innerWidth - 402) > 2) document.documentElement.dataset.skala = 'transform'; } catch (fel) { /* */ } });
   const q = new URLSearchParams(location.search); q.set('ram', '1');
+  if (q.has('inbakad')) document.documentElement.dataset.inbakad = '';
   document.querySelector('iframe').src = 'app.html?' + q;
   const klocka = document.querySelector('[data-klocka]');
   const tick = () => { const d = new Date(); klocka.textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };

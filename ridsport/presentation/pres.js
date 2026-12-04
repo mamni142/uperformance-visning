@@ -243,6 +243,7 @@
         <div class="hem-knappar" data-in>
           <button type="button" class="knapp knapp-prim" data-k="spela-pres"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Spela presentationen</button>
           <button type="button" class="knapp knapp-sek" data-k="om">Introt</button>
+          <button type="button" class="knapp knapp-sek knapp-sc-mobil" data-k="showcase"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 5h3"/><path d="M3.5 8v8M20.5 8v8"/></svg>Showcase</button>
           <button type="button" class="knapp knapp-sek knapp-visning" data-k="visning" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.2L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.8z"/></svg>Visningsläge</button>
         </div>
         <span class="tag tag-liten" data-in>Hoppa direkt till</span>
@@ -284,6 +285,7 @@
         <header class="upp-topp"><span class="ut-v">${logo('ut-logo')}<i></i><span>× Ridsport</span></span><span class="ut-h"><span>Sweden International Horse Show</span><i></i><span>3–6 dec 2026</span><em>Koncept</em></span></header>
         <div class="upp-bilder" data-bilder>${(hem ? [hem] : []).concat(lista).map((b) => `<section class="bild" data-id="${b.id}" data-tel="${b.tel}" aria-label="${b.namn}">${b.html}</section>`).join('')}</div>
         <div class="upp-tel" data-tel-lage="dold">${TELEFON}</div>
+        ${fri ? '' : `<button type="button" class="upp-sc-knapp" data-k="showcase"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 5h3"/><path d="M3.5 8v8M20.5 8v8"/></svg><span>Öppna showcase</span><small>appen i fokus</small></button>`}
         <button type="button" class="upp-telknapp" data-k="telstor"><svg viewBox="0 0 24 24" class="tk-upp"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg><svg viewBox="0 0 24 24" class="tk-ned"><path d="M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7"/></svg><span class="tk-upp">Prova appen stort</span><span class="tk-ned">Tillbaka till bilden</span></button>
         <nav class="upp-kontroll" aria-label="Presentationen">
           <div class="uk-seg">${lista.map((b, i) => `<button type="button" class="uk-s" data-gaa="${i}" aria-label="${i + 1}. ${b.namn}"><i></i></button>`).join('')}</div>
@@ -307,6 +309,11 @@
         <p class="upp-tips" data-tips>→ eller klicker: nästa · A: spela automatiskt · F: helskärm · O: översikt</p>
       </div>
       <div class="upp-svart" data-svart hidden></div>
+      ${fri ? '' : `<div class="upp-sc" data-sc hidden role="dialog" aria-modal="true" aria-label="Showcase – appen i fokus">
+        <iframe title="Showcase – appen i fokus" allow="autoplay; fullscreen"></iframe>
+        <div class="upp-sc-verktyg"><a class="upp-sc-ny" href="${P.app.replace(/app\.html.*/, 'showcase.html')}" target="_blank" rel="noopener">Öppna i ny flik<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+          <button type="button" class="upp-sc-stang" data-k="showcase-stang" aria-label="Stäng showcasen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Stäng</button></div>
+      </div>`}
       <div class="upp-ladd" data-ladd aria-hidden="true">
         <div class="ul-par">${logo('ul-up')}<i>×</i><span class="tl-rid"><img src="${P.partner}svrf/svrf-marke.svg" alt="">Ridsport</span></div>
         <div class="ul-linje"><i data-ladd-fyll></i></div>
@@ -364,6 +371,25 @@
       st.setProperty('--m-bot-dold', kontroll + 'px');
       st.setProperty('--m-tel-y', (telStor ? 26 : y - 44) + 'px');
       placeraTel(true);
+    }
+    // showcasen i ett eget lager: laddas när den öppnas, töms när den stängs (filmen och appen slutar spela)
+    let scFokus = null;
+    function showcase(v) {
+      const sc = $('[data-sc]'); if (!sc) return;
+      const ifr = sc.querySelector('iframe');
+      if (v) {
+        scFokus = document.activeElement;
+        ifr.onload = () => { try { ifr.contentDocument.addEventListener('keydown', (e) => { if (e.key === 'Escape') showcase(false); }); } catch (e) { /* */ } };
+        ifr.src = P.app.replace(/app\.html.*/, 'showcase.html') + '?inbakad=1';
+        sc.hidden = false; requestAnimationFrame(() => sc.setAttribute('data-oppen', ''));
+        rot.setAttribute('data-sc-oppen', '');
+        sc.querySelector('.upp-sc-stang').focus({ preventScroll: true });
+      } else {
+        if (sc.hidden) return;
+        sc.removeAttribute('data-oppen'); rot.removeAttribute('data-sc-oppen');
+        setTimeout(() => { sc.hidden = true; ifr.src = 'about:blank'; }, lugn ? 0 : 420);
+        scFokus?.focus?.({ preventScroll: true });
+      }
     }
     function vaxlaTelStor(v = !telStor) {
       telStor = v && mobil; rot.toggleAttribute('data-tel-stor', telStor);
@@ -455,6 +481,8 @@
       else if (a === 'helskarm') helskarm();
       else if (a === 'stang') stangPres();
       else if (a === 'telstor') vaxlaTelStor();
+      else if (a === 'showcase') showcase(true);
+      else if (a === 'showcase-stang') showcase(false);
       else if (a === 'spela-pres') startaPres(true);
       else if (a === 'om') { skicka({ up: 'om' }); appTid = performance.now(); markeraHemFlik('stall'); }
       else if (a === 'visning') { stadaApp(); const vb = ev.target.closest('[data-k]'), pa = vb.getAttribute('aria-pressed') !== 'true'; vb.setAttribute('aria-pressed', String(pa)); skicka(pa ? { up: 'visning' } : { up: 'flik', v: 'stall' }); markeraHemFlik(pa ? '' : 'stall'); }
@@ -463,6 +491,7 @@
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       const t = ev.key, ov = !$('[data-oversikt]').hidden, svart = $('[data-svart]');
       if (!svart.hidden && t !== 'F5') { svart.hidden = true; ev.preventDefault(); return; }
+      if (rot.hasAttribute('data-sc-oppen')) { if (t === 'Escape') showcase(false); return; } // tangenterna styr inte presentationen bakom
       if (t === 'Escape') { if (telStor) vaxlaTelStor(false); else if (ov) visaOversikt(false); else if (!fri && iPres) stangPres(); return; }
       if (t === 'f' || t === 'F') { helskarm(); return; }
       if (!iPres) { if (t === 'p' || t === 'P') startaPres(true); return; }

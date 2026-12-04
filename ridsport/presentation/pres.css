@@ -699,3 +699,39 @@ blockquote { margin: 6px 0 0; font-size: 28px; font-weight: 500; color: var(--te
 .tel::before { left: -8px; top: 222px; height: 60px; box-shadow: 0 0 0 .5px #5f6266, 0 74px 0 #c3c5c9; }
 .tel::after { right: -8px; top: 248px; height: 96px; }
 .skarm { border-radius: 56px; box-shadow: none; }
+
+/* ===== Showcasen i visningssidan (2026-12-04) =====
+   knappen under telefonen på startsidan (bara inbakad, inte under presentationen) och lagret med showcase.html i helskärm */
+.upp-sc-knapp { position: absolute; z-index: 5; left: 50%; bottom: 26px; translate: -50% 0; display: inline-flex; align-items: center; gap: 10px;
+  height: 52px; padding: 0 22px 0 8px; border: 0; border-radius: 99px; cursor: pointer; font-family: inherit; color: var(--teal);
+  background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(255, 255, 255, .8), 0 0 0 .5px rgba(24, 54, 83, .08), 0 16px 34px -18px rgba(20, 50, 60, .5);
+  transition: transform .35s var(--ios-fjader, cubic-bezier(.32, .72, 0, 1)), opacity .5s; }
+.upp-sc-knapp svg { width: 20px; height: 20px; padding: 9px; box-sizing: content-box; border-radius: 50%; color: #fff; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round;
+  background: linear-gradient(160deg, #3d7a89, #2a5e6c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+.upp-sc-knapp span { font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; }
+.upp-sc-knapp small { font-size: 12.5px; color: var(--text-3); margin-left: -2px; }
+.upp-sc-knapp:hover { transform: translateY(-2px); } .upp-sc-knapp:active { transform: scale(.97); transition-duration: .1s; }
+.upp-sc-knapp:focus-visible { outline: 2px solid var(--guld); outline-offset: 3px; }
+.upp[data-pres] .upp-sc-knapp, .upp[data-mobil] .upp-sc-knapp, .upp:not([data-redo]) .upp-sc-knapp { opacity: 0; pointer-events: none; }
+.knapp-sc-mobil { display: none; }
+.upp[data-mobil] .knapp-sc-mobil { display: inline-flex; }
+.knapp-sc-mobil svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+.upp-sc { position: fixed; inset: 0; z-index: 40; background: #f2f1f1; opacity: 0; transform: scale(.985); transition: opacity .4s ease, transform .5s cubic-bezier(.32, .72, 0, 1); }
+.upp-sc[hidden] { display: none; }
+.upp-sc[data-oppen] { opacity: 1; transform: none; }
+.upp-sc iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+/* verktygen ligger i höjd med showcasens topprad, till höger om "Koncept"-märket – i en egen glaskapsel */
+.upp-sc-verktyg { position: absolute; z-index: 2; right: 16px; top: calc(70px + env(safe-area-inset-top)); display: flex; gap: 6px; padding: 4px; border-radius: 99px;
+  background: rgba(255, 255, 255, .7); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(24, 54, 83, .08), 0 12px 28px -14px rgba(20, 50, 60, .45); }
+.upp-sc-verktyg :is(a, button) { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border: 0; border-radius: 99px; background: none;
+  font: 600 13.5px/1 inherit; font-family: inherit; color: var(--teal); text-decoration: none; cursor: pointer; transition: background .25s; }
+.upp-sc-verktyg :is(a, button):hover { background: rgba(255, 255, 255, .8); }
+.upp-sc-verktyg .upp-sc-stang { background: var(--teal); color: #fff; }
+.upp-sc-verktyg .upp-sc-stang:hover { background: #24525f; }
+.upp-sc-verktyg svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.upp-sc-verktyg :is(a, button):focus-visible { outline: 2px solid var(--guld); outline-offset: 2px; }
+@media (max-width: 620px) { .upp-sc-verktyg { top: calc(5px + env(safe-area-inset-top)); right: 8px; padding: 3px; } .upp-sc-verktyg :is(a, button) { height: 32px; padding: 0 12px; } .upp-sc-ny { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .upp-sc, .upp-sc-knapp { transition: none; } }
