@@ -178,6 +178,16 @@
       <path d="M${pt([tx - 7, ty])}H${f(tx + 7)}" stroke="#d3d8dc" stroke-width="2.6" stroke-linecap="round"/>
       <path d="M${pt([tx - 6, ty - .5])}L${pt([tx - 2.5, ty - 14])}H${f(tx + 2.5)}L${pt([tx + 6, ty - .5])}" stroke="#b9c0c6" stroke-width="1.3" fill="none" stroke-linejoin="round"/></g>`;
   }
+  // sadeln bakifrån under 3D-ryttaren: bakvalvet och sitsen fyller glipan mellan låren (annars syntes hästen genom "rumpan")
+  function sadelBak(id, P) {
+    const y = P.hm[1];
+    return `<g class="sb-sadel">
+      <path d="M${pt([127, y + 8])}C${pt([129, y + 30])} ${pt([191, y + 30])} ${pt([193, y + 8])}L${pt([196, y + 34])}C${pt([178, y + 44])} ${pt([142, y + 44])} ${pt([124, y + 34])}Z" fill="${u(id, 'schabrak')}"/>
+      <path d="M${pt([124, y + 34])}C${pt([142, y + 44])} ${pt([178, y + 44])} ${pt([196, y + 34])}" stroke="#fff" stroke-width="1.4" fill="none" opacity=".9"/>
+      <path d="M${pt([136, y - 4])}C${pt([138, y - 13])} ${pt([182, y - 13])} ${pt([184, y - 4])}L${pt([188, y + 22])}C${pt([174, y + 31])} ${pt([146, y + 31])} ${pt([132, y + 22])}Z" fill="${u(id, 'sadel')}"/>
+      <path d="M${pt([139, y - 6])}C${pt([146, y - 12])} ${pt([174, y - 12])} ${pt([181, y - 6])}" stroke="#a87650" stroke-width="1.6" fill="none" opacity=".85"/>
+      <path d="M${pt([160, y - 9])}V${f(y + 28)}" stroke="#4a2d18" stroke-width="1" opacity=".5"/></g>`;
+  }
   // stigbyglarna bakifrån under 3D-ryttarens fötter
   function byglarBak(P) {
     return [[P.vfot, -1], [P.hfot, 1]].map(([fo, x]) => { const ty = fo[1] + 15;
@@ -344,7 +354,7 @@
       return `<button type="button" class="sb-etikett" data-sitsled="${l.item.id}" data-ton="${ton(l.item)}" style="left:${f(x / W * 100)}%;top:${f(l.y / H * 100)}%;--n:${n}" aria-label="${l.item.namn}: du ${varde(l.item)}, mål ${malText(l.item.mal, enh(l.item))}"><i></i>${varde(l.item)}</button>`; }).join('');
     const kort = lista.map((x, n) => `<button type="button" class="sb-kort" data-sitsled="${x.id}" data-ton="${ton(x)}" style="--n:${n}"><b>${x.namn}</b><span>Du <em>${varde(x)}</em></span><span>Mål ${malText(x.mal, enh(x))}</span></button>`).join('');
     const tre = kan3d(), ryt = kanRyttare3d(); BETT = tre ? BETT_3D : BETT_SVG;
-    const konst = bak ? (ryt ? `<g class="sb-bygel">${byglarBak(P)}</g><g class="sb-ryttare-svg">${benBak(id, P) + hastBakFram(id) + overkroppBak(id, P)}</g>` : hastBakBak(id) + benBak(id, P) + hastBakFram(id) + overkroppBak(id, P))
+    const konst = bak ? (ryt ? sadelBak(id, P) + `<g class="sb-bygel">${byglarBak(P)}</g><g class="sb-ryttare-svg">${benBak(id, P) + hastBakFram(id) + overkroppBak(id, P)}</g>` : hastBakBak(id) + benBak(id, P) + hastBakFram(id) + overkroppBak(id, P))
       : hastSida(id) + (tre ? transSida() : '') + sadelSida(id) + (ryt ? bygel3d(P) + `<g class="sb-ryttare-svg">${ryttareSida(id, P, v)}</g>` : ryttareSida(id, P, v));
     return `<div class="sb-scen" data-vy="${vy}"${tre ? ' data-tre' : ''}${ryt ? ' data-ryt3d' : ''}>
       <svg class="sb-svg sb-botten" viewBox="0 0 ${W} ${H}" aria-hidden="true">${defs(id)}
