@@ -2,10 +2,9 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f2f1f1">
-<script>/* på telefon och i små fönster: appen själv, utan ram */ if (matchMedia('(pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px), (max-width: 560px)').matches || matchMedia('(max-width: 699px)').matches) { const q = new URLSearchParams(location.search); q.delete('ram'); location.replace('app.html' + (q.size ? '?' + q : '')); }</script>
 <title>Uperformance × Ridsport · appen</title>
 <!-- Fokusvyn (2026-12-04, användaren: "man ska se iPhone och appen i fokus, extra stor"): bara telefonen, så stor som fönstret tillåter.
      app.html skickar hit när den öppnas direkt i en datorwebbläsare; telefonen kör app.html?ram=1. -->
@@ -125,6 +124,19 @@
   @media (max-width: 620px) { .sc-flikar button span { display: none; } .sc-flikar button { width: 46px; } .sc-droppe { width: 46px; } }
   @media (prefers-reduced-motion: reduce) { .sc-droppe, .sc-val svg, .sc-flikar button, .sc-intro { transition: none; } }
   @media (max-height: 640px) { .sc-topp { height: 48px; } .scen { top: 44px; bottom: 92px; } .sc-val { bottom: 12px; } }
+  /* på telefon (2026-12-04, användaren: iPhone X): samma showcase – telefonen så stor som ryms, tätare topprad och flikrad, säkra kanter */
+  @media (max-width: 620px) {
+    .sc-topp { height: calc(48px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0; }
+    .sc-marken { gap: 7px; font-size: 13px; } .sc-marken svg, .sc-marken img { height: 19px; }
+    .sc-koncept { font-size: 10.5px; padding: 5px 10px; }
+    .scen { top: calc(44px + env(safe-area-inset-top)); bottom: calc(80px + env(safe-area-inset-bottom)); }
+    .sc-val { bottom: calc(12px + env(safe-area-inset-bottom)); gap: 8px; }
+    .sc-intro { width: 52px; height: 52px; } .sc-intro svg { width: 19px; height: 19px; }
+    .sc-flikar { padding: 3px; } .sc-flikar button, .sc-droppe { width: 44px; height: 46px; } .sc-droppe { top: 3px; }
+    .sc-val svg { width: 21px; height: 21px; }
+    .sc-ljus { width: 120vw; height: 120vw; margin: -60vw 0 0 -60vw; }
+  }
+  @media (max-width: 360px) { .sc-koncept { display: none; } }
 </style>
 </head>
 <body>

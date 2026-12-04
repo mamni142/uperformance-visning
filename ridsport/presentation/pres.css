@@ -604,3 +604,85 @@ blockquote { margin: 6px 0 0; font-size: 28px; font-weight: 500; color: var(--te
 .b-hem .hem-knappar { flex-wrap: wrap; }
 .b-hem .hem-knappar .knapp { flex: none; overflow: visible; }
 .b-hem .hem-knappar .knapp-prim { overflow: hidden; }
+
+/* ===== Telefonläget (2026-12-04, användaren: "fixa presentationen så den funkar på telefonen också") =====
+   pres.js sätter data-mobil på stående telefon/smalt fönster: scenen är 440 logiska px bred, varje bild en kolumn som rullar,
+   telefonen står mindre längst ner (--m-bot) och kan förstoras ("Prova appen stort"). Svep åt sidan byter bild. */
+.upp[data-mobil] .upp-topp { left: 18px; right: 18px; top: 14px; font-size: 11px; }
+.upp[data-mobil] .upp-topp .ut-h > :not(em) { display: none; }
+.upp[data-mobil] .upp-bilder { top: 52px; }
+.upp[data-mobil] .bild { inset: 0 0 var(--m-bot) 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none;
+  padding: 10px 20px 28px; -webkit-mask: linear-gradient(180deg, transparent, #000 14px, #000 calc(100% - 28px), transparent); mask: linear-gradient(180deg, transparent, #000 14px, #000 calc(100% - 28px), transparent); }
+.upp[data-mobil] .bild::-webkit-scrollbar { display: none; }
+.upp[data-mobil] .bild[data-tel="dold"] { bottom: var(--m-bot-dold); }
+.upp[data-mobil] :is(.b-inne, .b-mitt, .b-inne.b-verktyg) { position: static; inset: auto; width: auto; min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 0; }
+.upp[data-mobil] .b-mitt > :is(.b-v, .b-h) { width: auto; gap: 12px; }
+.upp[data-mobil] .b-mitt { gap: 22px; }
+.upp[data-mobil] :is(.b-delad, .b-delad.b-omvand) { flex-direction: column; align-items: stretch; gap: 18px; }
+.upp[data-mobil] .b-delad .b-text { max-width: none; gap: 14px; }
+/* typografin */
+.upp[data-mobil] h1, .upp[data-mobil] .b-hem h1 { font-size: 36px; max-width: none; }
+.upp[data-mobil] h2, .upp[data-mobil] .b-mitt h2 { font-size: 29px; max-width: none; margin-bottom: 0; }
+.upp[data-mobil] .ingress { font-size: 16px; line-height: 1.5; }
+.upp[data-mobil] .tag { font-size: 11.5px; letter-spacing: .12em; }
+.upp[data-mobil] .punch { font-size: 20px; }
+.upp[data-mobil] .punch::before { margin-bottom: 10px; }
+.upp[data-mobil] .not, .upp[data-mobil] .mitt-fot { font-size: 12px; }
+/* rutnät blir en eller två kolumner */
+.upp[data-mobil] :is(.kort-par, .erbj, .plattform) { grid-template-columns: 1fr; gap: 12px; }
+.upp[data-mobil] :is(.poang, .team) { grid-template-columns: 1fr 1fr; gap: 10px; }
+.upp[data-mobil] .vk-rutnat { grid-template-columns: 1fr 1fr; gap: 8px; }
+.upp[data-mobil] .vk-ruta { padding: 9px 10px; gap: 9px; }
+.upp[data-mobil] .vk-ik { width: 34px; height: 34px; }
+.upp[data-mobil] .vk-ruta b { font-size: 13.5px; } .upp[data-mobil] .vk-ruta span:not(.vk-ik) { font-size: 11px; }
+.upp[data-mobil] .poang b { font-size: 28px; }
+.upp[data-mobil] .erbj-kort b { font-size: 24px; }
+.upp[data-mobil] .pif { grid-template-columns: 48px 1fr; padding: 14px 16px; gap: 12px; }
+.upp[data-mobil] .pif > em { grid-column: 1 / -1; font-size: 15px; }
+.upp[data-mobil] .pif-marke svg { width: 44px; height: 44px; }
+.upp[data-mobil] .lv-logga { height: 58px; min-width: 0; flex: 1 1 110px; padding: 10px 12px; }
+.upp[data-mobil] .lv-logga img { max-height: 34px; max-width: 110px; }
+.upp[data-mobil] .dash-lank, .upp[data-mobil] .b-mitt .modul::after { display: none; }
+.upp[data-mobil] .avslut-fot { flex-wrap: wrap; gap: 14px; }
+/* fotona i ett mindre kollage */
+.upp[data-mobil] .fotos { width: 100%; height: 320px; }
+.upp[data-mobil] .fotos-3 .f1 { left: 0; top: 24px; width: 47%; height: 270px; }
+.upp[data-mobil] .fotos-3 .f2 { left: 50%; top: 0; width: 50%; height: 152px; }
+.upp[data-mobil] .fotos-3 .f3 { left: 50%; top: 164px; width: 50%; height: 152px; }
+.upp[data-mobil] .fotos-2 .f1 { left: 0; top: 0; width: 49%; height: 270px; }
+.upp[data-mobil] .fotos-2 .f2 { left: 51%; top: 50px; width: 49%; height: 270px; transform: none; }
+/* startsidan i visningssidan */
+.upp[data-mobil] .hem-knappar { flex-wrap: wrap; }
+.upp[data-mobil] .b-hem .hem-flikar { grid-template-columns: 1fr 1fr; max-width: none; }
+.upp[data-mobil] .hem-sihs { grid-template-columns: 1fr; gap: 12px; }
+/* kontrollerna: tät rad längst ner */
+.upp[data-mobil] .upp-kontroll { left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); gap: 10px; }
+.upp[data-mobil] :is(.uk-namn, .uk-paus, [data-k="helskarm"]), .upp[data-mobil] .upp-tips { display: none; }
+.upp[data-mobil] .uk-nr { font-size: 13px; }
+.upp[data-mobil] .uo-rutor { grid-template-columns: 1fr 1fr; }
+.upp[data-mobil] .upp-oversikt { padding: 20px; overflow-y: auto; place-items: start center; }
+/* knappen över telefonen */
+.upp-telknapp { display: none; }
+.upp[data-mobil] .upp-telknapp { position: absolute; z-index: 8; left: 50%; top: var(--m-tel-y); translate: -50% 0; display: inline-flex; align-items: center; gap: 7px;
+  height: 34px; padding: 0 14px 0 11px; border: 0; border-radius: 99px; font: 600 12.5px/1 inherit; font-family: inherit; color: var(--teal); cursor: pointer;
+  background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(255, 255, 255, .7), 0 8px 20px -10px rgba(20, 50, 60, .45); transition: top .6s var(--mjuk), opacity .4s; }
+.upp-telknapp svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.upp-telknapp .tk-ned, .upp[data-tel-stor] .upp-telknapp .tk-upp { display: none; }
+.upp[data-tel-stor] .upp-telknapp .tk-ned { display: inline; }
+.upp[data-tel-stor] .upp-telknapp svg.tk-ned { display: block; }
+.upp[data-mobil][data-tel-lage="dold"] .upp-telknapp { opacity: 0; pointer-events: none; }
+/* förstorad telefon: bilden tonas bort bakom */
+.upp[data-mobil] .upp-bilder, .upp[data-mobil] .upp-kontroll { transition: opacity .45s; }
+.upp[data-tel-stor] .upp-bilder, .upp[data-tel-stor] .upp-kontroll { opacity: 0; pointer-events: none; }
+.upp[data-mobil] .titel-loggor, .upp[data-mobil] .hem-loggor { gap: 10px; flex-wrap: wrap; }
+.upp[data-mobil] .titel-loggor .tl-up { height: 26px; } .upp[data-mobil] .titel-loggor .tl-sihs { height: 40px; }
+.upp[data-mobil] :is(.titel-loggor, .hem-loggor) .tl-rid { font-size: 17px; gap: 6px; } .upp[data-mobil] :is(.titel-loggor, .hem-loggor) .tl-rid img { height: 26px; }
+.upp[data-mobil] :is(.titel-loggor, .hem-loggor) > i { font-size: 17px; }
+.upp[data-mobil] :is(.poang, .team) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.upp[data-mobil] .person { padding: 14px; min-width: 0; overflow-wrap: anywhere; }
+.upp[data-mobil] .person b { font-size: 18px; }
+.upp[data-mobil] .person span { font-size: 12.5px; }
+.upp[data-mobil] .erbj-kort { min-width: 0; }
+.upp[data-mobil] .person { min-height: 0; }
+.upp[data-mobil] .person > span:last-child { font-size: 13px; line-height: 1.45; }

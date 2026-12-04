@@ -284,6 +284,7 @@
         <header class="upp-topp"><span class="ut-v">${logo('ut-logo')}<i></i><span>× Ridsport</span></span><span class="ut-h"><span>Sweden International Horse Show</span><i></i><span>3–6 dec 2026</span><em>Koncept</em></span></header>
         <div class="upp-bilder" data-bilder>${(hem ? [hem] : []).concat(lista).map((b) => `<section class="bild" data-id="${b.id}" data-tel="${b.tel}" aria-label="${b.namn}">${b.html}</section>`).join('')}</div>
         <div class="upp-tel" data-tel-lage="dold">${TELEFON}</div>
+        <button type="button" class="upp-telknapp" data-k="telstor"><svg viewBox="0 0 24 24" class="tk-upp"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg><svg viewBox="0 0 24 24" class="tk-ned"><path d="M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7"/></svg><span class="tk-upp">Prova appen stort</span><span class="tk-ned">Tillbaka till bilden</span></button>
         <nav class="upp-kontroll" aria-label="Presentationen">
           <div class="uk-seg">${lista.map((b, i) => `<button type="button" class="uk-s" data-gaa="${i}" aria-label="${i + 1}. ${b.namn}"><i></i></button>`).join('')}</div>
           <div class="uk-rad">
@@ -321,7 +322,13 @@
     // ---- skala: logisk yta minst 1600 × 900 som fyller fönstret ----
     let W = 1600, H = 900, tw = 426, th = 898;
     const lagen = {};
+    let mobil = false, telStor = false;
     function skala() {
+      // telefonläge (stående telefon eller smalt fönster): en kolumn som rullar, telefonen mindre längst ner
+      mobil = innerWidth < 560 || (innerWidth < 900 && innerHeight > innerWidth * 1.15);
+      rot.toggleAttribute('data-mobil', mobil);
+      if (mobil) return skalaMobil();
+      telStor = false; rot.removeAttribute('data-tel-stor');
       const s = Math.min(innerWidth / 1600, innerHeight / 900);
       W = innerWidth / s; H = innerHeight / s;
       yta.style.zoom = s; yta.style.width = W + 'px'; yta.style.height = H + 'px';
@@ -337,6 +344,28 @@
       st.setProperty('--v-start', (cxV + tw / 2 + 84) + 'px');       // innehållets vänsterkant när telefonen står till vänster
       st.setProperty('--m-bredd', (cxM - tw / 2 - 64 - pad) + 'px'); // kolumnerna runt telefonen i mitten
       placeraTel(true);
+    }
+    function skalaMobil() {
+      const s = innerWidth / 440; W = 440; H = innerHeight / s;
+      yta.style.zoom = s; yta.style.width = W + 'px'; yta.style.height = H + 'px';
+      const kontroll = rot.hasAttribute('data-pres') ? 112 : 22; // startsidan har ingen kontrollrad
+      // telefonen: 38 % av höjden – eller nästan hela skärmen när den är förstorad
+      const ts = telStor ? Math.min((H - 150) / 898, (W - 40) / 426) : Math.min(.46, (H * (rot.hasAttribute('data-pres') ? .38 : .3)) / 898);
+      ram.style.zoom = ts; tw = 426 * ts; th = 898 * ts;
+      const x = (W - tw) / 2, y = telStor ? 74 : H - kontroll - th - 4;
+      yLage.pres = 0; yLage.hem = 0;
+      Object.assign(lagen, { hoger: [x, y], vanster: [x, y], mitt: [x, y], dold: [x, H + 40] });
+      const st = yta.style;
+      st.setProperty('--pad', '20px'); st.setProperty('--tw', tw + 'px');
+      st.setProperty('--m-bot', (kontroll + th + 56) + 'px');
+      st.setProperty('--m-bot-dold', kontroll + 'px');
+      st.setProperty('--m-tel-y', (telStor ? 26 : y - 44) + 'px');
+      placeraTel(true);
+    }
+    function vaxlaTelStor(v = !telStor) {
+      telStor = v && mobil; rot.toggleAttribute('data-tel-stor', telStor);
+      if (!mobil) return;
+      skalaMobil(); requestAnimationFrame(() => { tel.style.transition = ''; });
     }
     let telLage = 'dold';
     const yLage = { pres: 0, hem: 0 };
@@ -384,7 +413,8 @@
       const b = bildFor(i), s = sektFor(i);
       s.setAttribute('data-aktiv', '');
       rot.dataset.ton = b.ton || 'ljus';
-      telLage = b.tel; placeraTel(false);
+      if (telStor) vaxlaTelStor(false);
+      telLage = b.tel; rot.dataset.telLage = b.tel; placeraTel(false);
       appVisa(b);
       if (iPres) {
         segs.forEach((g, k) => { g.toggleAttribute('data-klar', k < i); g.toggleAttribute('data-nu', k === i); g.style.setProperty('--t', b.tid + 's'); });
@@ -403,8 +433,8 @@
     setInterval(() => { if (spelar && pausApp && Date.now() - senast > 35000) { pausApp = false; uppdateraSpel(); nasta(); } }, 2000);
     rot.addEventListener('animationend', (ev) => { if (ev.animationName === 'uk-fyll' && spelar && !pausApp && ev.target.parentElement === segs[nu]) nasta(); });
 
-    function startaPres(auto) { iPres = true; rot.dataset.pres = ''; satSpel(auto); gaTill(0); }
-    function stangPres() { if (fri) return; iPres = false; delete rot.dataset.pres; satSpel(false); visaOversikt(false); gaTill(-1); markeraHemFlik('stall'); }
+    function startaPres(auto) { iPres = true; rot.dataset.pres = ''; if (mobil) skalaMobil(); satSpel(auto); gaTill(0); }
+    function stangPres() { if (fri) return; iPres = false; delete rot.dataset.pres; if (mobil) skalaMobil(); satSpel(false); visaOversikt(false); gaTill(-1); markeraHemFlik('stall'); }
     const markeraHemFlik = (v) => { $('[data-hemflik]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hemflik === v))); if (v) $('[data-k="visning"]').forEach((b) => b.setAttribute('aria-pressed', 'false')); };
     function visaOversikt(v) { const ov = $('[data-oversikt]'); if (v === undefined) v = ov.hidden; ov.hidden = !v; rot.toggleAttribute('data-ov', v); }
     function helskarm() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
@@ -420,6 +450,7 @@
       else if (a === 'oversikt') visaOversikt();
       else if (a === 'helskarm') helskarm();
       else if (a === 'stang') stangPres();
+      else if (a === 'telstor') vaxlaTelStor();
       else if (a === 'spela-pres') startaPres(true);
       else if (a === 'om') { skicka({ up: 'om' }); appTid = performance.now(); markeraHemFlik('stall'); }
       else if (a === 'visning') { stadaApp(); const vb = ev.target.closest('[data-k]'), pa = vb.getAttribute('aria-pressed') !== 'true'; vb.setAttribute('aria-pressed', String(pa)); skicka(pa ? { up: 'visning' } : { up: 'flik', v: 'stall' }); markeraHemFlik(pa ? '' : 'stall'); }
@@ -428,7 +459,7 @@
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       const t = ev.key, ov = !$('[data-oversikt]').hidden, svart = $('[data-svart]');
       if (!svart.hidden && t !== 'F5') { svart.hidden = true; ev.preventDefault(); return; }
-      if (t === 'Escape') { if (ov) visaOversikt(false); else if (!fri && iPres) stangPres(); return; }
+      if (t === 'Escape') { if (telStor) vaxlaTelStor(false); else if (ov) visaOversikt(false); else if (!fri && iPres) stangPres(); return; }
       if (t === 'f' || t === 'F') { helskarm(); return; }
       if (!iPres) { if (t === 'p' || t === 'P') startaPres(true); return; }
       if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(t)) { if (t === 'Enter' && ev.target.closest('button')) return; ev.preventDefault(); nasta(); }
