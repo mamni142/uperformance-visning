@@ -86,7 +86,7 @@
 .sb-ryttare3d > canvas { animation: sb-folj3 .8s ease-in-out .12s infinite alternate; }
 .sb-ryttare3d > :not(canvas) { display: none !important; }
 @keyframes sb-folj3 { to { transform: translateY(.6%); } }
-.sb-tygel, .sb-bygel { animation: sb-folj .8s ease-in-out .12s infinite alternate; }
+.sb-tygel, .sb-bygel, .sb-bakvalv { animation: sb-folj .8s ease-in-out .12s infinite alternate; }
 .sb-scen[data-ryt3d]:not([data-utan-ryt]) .sb-ryttare-svg { display: none; }
 .sb-scen[data-utan-ryt] .sb-ryttare3d { display: none; }
 @media (prefers-reduced-motion: reduce) { .sb-ryttare3d > canvas, .sb-tygel, .sb-bygel { animation: none !important; } }

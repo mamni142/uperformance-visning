@@ -188,6 +188,14 @@
       <path d="M${pt([139, y - 6])}C${pt([146, y - 12])} ${pt([174, y - 12])} ${pt([181, y - 6])}" stroke="#a87650" stroke-width="1.6" fill="none" opacity=".85"/>
       <path d="M${pt([160, y - 9])}V${f(y + 28)}" stroke="#4a2d18" stroke-width="1" opacity=".5"/></g>`;
   }
+  // bakvalvet (sadelns bakre kant) ligger närmare kameran än sätet: ritas ovanpå 3D-ryttaren och bär upp "rumpan"
+  function bakvalv(id, P) {
+    const y = P.hm[1] + 12, x = 160;
+    return `<g class="sb-bakvalv">
+      <path d="M${pt([x - 25, y + 8])}C${pt([x - 17, y + 1])} ${pt([x + 17, y + 1])} ${pt([x + 25, y + 8])}L${pt([x + 23, y + 15])}C${pt([x + 12, y + 21])} ${pt([x - 12, y + 21])} ${pt([x - 23, y + 15])}Z" fill="${u(id, 'sadel')}"/>
+      <path d="M${pt([x - 23, y + 7.5])}C${pt([x - 15, y + 2])} ${pt([x + 15, y + 2])} ${pt([x + 23, y + 7.5])}" stroke="#b5845b" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M${pt([x - 20, y + 13.5])}C${pt([x - 10, y + 17.5])} ${pt([x + 10, y + 17.5])} ${pt([x + 20, y + 13.5])}" stroke="#3e2615" stroke-width=".9" fill="none" opacity=".5" stroke-dasharray="2 2"/></g>`;
+  }
   // stigbyglarna bakifrån under 3D-ryttarens fötter
   function byglarBak(P) {
     return [[P.vfot, -1], [P.hfot, 1]].map(([fo, x]) => { const ty = fo[1] + 15;
@@ -366,7 +374,7 @@
       </svg>
       ${ryt ? `<div class="sb-ryttare3d" data-bild='${JSON.stringify(bak ? { ...RYTB, vinklar: vinklarBak(v), doljFjarr: false } : { ...RYT, vinklar: vinklar(v), doljFjarr: true })}'${spegel ? ' data-spegel' : ''} aria-hidden="true"></div>` : ''}
       <svg class="sb-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"${spegel ? ' data-spegel' : ''}>
-        ${ryt && !bak ? tygel3d(P) : ''}
+        ${ryt && !bak ? tygel3d(P) : ''}${ryt && bak ? bakvalv(id, P) : ''}
         <rect y="236" width="${W}" height="64" fill="${u(id, 'fade')}"/>
         <ellipse cx="160" cy="292" rx="130" ry="7" fill="#6b5a44" opacity=".1"/>
         <g class="sb-matlager"><g class="sb-folj">${lod}${tradar}${neutral}${delar}<g class="sb-leder">${leder}</g></g></g>
