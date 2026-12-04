@@ -680,14 +680,17 @@ float posera(inout vec3 p, inout vec3 n){
   // vinkel i sidled från lodlinjen (+ framåt) för ett ben som pekar nedåt/uppåt i vila
   const vNed = (a, b) => (Math.atan2(b[2] - a[2], a[1] - b[1]) * 180) / Math.PI, vUpp = (a, b) => (Math.atan2(b[2] - a[2], b[1] - a[1]) * 180) / Math.PI;
   function sittPose(v = {}) {
-    const g = { bal: 4, huvud: 6, overarm: 8, underarm: 60, lar: 34, skankel: 4, ...v };
+    // bakifrån: hoftb och axel = lutning i grader (+ = höger sida lägre), sida = förskjutning åt höger i meter, larUt = låren ut från bålen
+    const g = { bal: 4, huvud: 6, overarm: 8, underarm: 60, lar: 34, skankel: 4, hoftb: 0, axel: 0, sida: 0, larUt: 16 };
+    for (const k in v) if (v[k] != null && Number.isFinite(v[k])) g[k] = v[k];
     const L = LM, sp = (p) => [-p[0], p[1], p[2]], X = [1, 0, 0], Z = [0, 0, 1];
     const H0 = [0, 0.93, 0], N = [0, 1.5, -0.04], ben = [];
     const satt = (i, q, J, Jn) => { ben[i] = { q, t: sub(Jn, qVrid(q, J)) }; };
     const flytt = (i, p) => add(qVrid(ben[i].q, p), ben[i].t);
-    satt(0, [0, 0, 0, 1], H0, H0);
+    const H1 = [H0[0] - g.sida, H0[1], H0[2]];
+    satt(0, qAx(Z, g.hoftb), H0, H1);
     const dB = g.bal - vUpp(H0, [0, 1.43, -0.035]);
-    satt(1, qAx(X, dB * 0.5), H0, H0); satt(2, qAx(X, dB), H0, H0);
+    satt(1, qMul(qAx(Z, (g.hoftb + g.axel) / 2), qAx(X, dB * 0.5)), H0, H1); satt(2, qMul(qAx(Z, g.axel), qAx(X, dB)), H0, H1);
     satt(3, qAx(X, g.huvud - vUpp(N, [0, 1.73, 0.01])), N, flytt(2, N));
     for (const [s, o, f] of [[1, 0, (p) => p], [-1, 3, sp]]) {
       const S = f(L.S), E = f(L.E), W = f(L.W), Hp = f(L.Hp), K = f(L.K), A = f(L.A);
@@ -695,7 +698,7 @@ float posera(inout vec3 p, inout vec3 n){
       satt(4 + o, qa, S, flytt(2, S));
       const qu = qMul(qAx(X, -(g.underarm - vNed(E, W))), qAx(Z, -34 * s));
       satt(5 + o, qu, E, flytt(4 + o, E)); satt(6 + o, qu, W, flytt(5 + o, W));
-      satt(10 + o, qMul(qAx(X, -(g.lar - vNed(Hp, K))), qAx(Z, 16 * s)), Hp, Hp);
+      satt(10 + o, qMul(qAx(X, -(g.lar - vNed(Hp, K))), qAx(Z, g.larUt * s)), Hp, flytt(0, Hp));
       const qs = qMul(qAx(X, -(-g.skankel - vNed(K, A))), qAx(Z, 4 * s));
       satt(11 + o, qs, K, flytt(10 + o, K)); satt(12 + o, qAx(Z, 4 * s), A, flytt(11 + o, A));
     }
@@ -703,7 +706,7 @@ float posera(inout vec3 p, inout vec3 n){
     ben.forEach((b, i) => { q.set(b.q, i * 4); t.set(b.t, i * 3); });
     // lederna efter posen – höger sida (-x) är den som syns från vänster i bilden, och tvärtom
     const led = (sida) => { const f = sida < 0 ? sp : (p) => p, o = sida < 0 ? 3 : 0;
-      return { hoft: f(L.Hp), kna: flytt(10 + o, f(L.K)), hal: flytt(11 + o, f(L.A)), axel: flytt(2, f(L.S)), armb: flytt(4 + o, f(L.E)), hand: flytt(5 + o, f(L.W)),
+      return { hoft: flytt(0, f(L.Hp)), axelMitt: flytt(2, [0, 1.43, -0.035]), hoftMitt: flytt(0, H0), kna: flytt(10 + o, f(L.K)), hal: flytt(11 + o, f(L.A)), axel: flytt(2, f(L.S)), armb: flytt(4 + o, f(L.E)), hand: flytt(5 + o, f(L.W)),
         nacke: flytt(2, N), huvud: flytt(3, [0, 1.62, 0.02]), topp: flytt(3, [0, 1.8, 0]) }; };
     return { q, t, led };
   }

@@ -10,10 +10,14 @@
   'use strict';
   const W = 320, H = 300;
   // modellens (z, y) → bildens (cx + s·z, cy − s·y): sätet (z −0,1, y 1,34) under höften, mulen (z 0,97, y 1,57) vid bettet
-  const TRE_D = { sida: { W, H, s: 125, cx: 158.5, cy: 331, yaw: Math.PI / 2 }, bak: { W, H, s: 200, cx: 160, cy: 430, yaw: Math.PI } };
+  const TRE_D = { sida: { W, H, s: 125, cx: 158.5, cy: 331, yaw: Math.PI / 2 }, bak: { W, H, s: 140, cx: 160, cy: 352.6, yaw: Math.PI } };
   // ryttaren i 3D (kropp.js, läget bild): modellens (z, y) → (cx + s·z, cy − s·y), höftleden (z 0, y 0,93) på [146, 152]
   const RYT = { W, H, s: 112, cx: 146, cy: 152 + 112 * 0.93, yaw: Math.PI / 2 };
   const rytProj = (p) => [RYT.cx + RYT.s * p[2], RYT.cy - RYT.s * p[1]];
+  // bakifrån: samma storlek mot hästen som från sidan (hästen s 140, ryggen på y 165), höftleden 0,092 hästenheter över ryggen; modellens x åt vänster i bilden
+  const RYTB = { W, H, s: 125.4, cx: 160, cy: 152 + 125.4 * 0.93, yaw: Math.PI };
+  const rytProjB = (p) => [RYTB.cx - RYTB.s * p[0], RYTB.cy - RYTB.s * p[1]];
+  const vinklarBak = (v) => ({ hoftb: v.hoftb, axel: v.axel, sida: (v.sida || 0) / 100, larUt: 30, skankel: 6 });
   const kanRyttare3d = () => kan3d() && !!(window.UPKropp && window.UPKropp.sittPose);
   let webgl = null;
   const kan3d = () => { if (webgl === null) { try { const c = document.createElement('canvas').getContext('webgl'); webgl = !!c; c && c.getExtension('WEBGL_lose_context')?.loseContext(); } catch (x) { webgl = false; } } return webgl && !!window.UPHast; };
@@ -174,6 +178,12 @@
       <path d="M${pt([tx - 7, ty])}H${f(tx + 7)}" stroke="#d3d8dc" stroke-width="2.6" stroke-linecap="round"/>
       <path d="M${pt([tx - 6, ty - .5])}L${pt([tx - 2.5, ty - 14])}H${f(tx + 2.5)}L${pt([tx + 6, ty - .5])}" stroke="#b9c0c6" stroke-width="1.3" fill="none" stroke-linejoin="round"/></g>`;
   }
+  // stigbyglarna bakifrån under 3D-ryttarens fötter
+  function byglarBak(P) {
+    return [[P.vfot, -1], [P.hfot, 1]].map(([fo, x]) => { const ty = fo[1] + 15;
+      return `<path d="M${pt([160 + x * 30, 172])}L${pt([fo[0], ty - 12])}" stroke="#5a3820" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M${pt([fo[0] - 8, ty])}H${f(fo[0] + 8)}M${pt([fo[0] - 7, ty])}L${pt([fo[0] - 4.5, ty - 13])}H${f(fo[0] + 4.5)}L${pt([fo[0] + 7, ty])}" stroke="#c4cbd1" stroke-width="1.6" fill="none" stroke-linejoin="round"/>`; }).join('');
+  }
   const tygel3d = (P) => `<g class="sb-tygel"><path d="M${pt(P.hand)}Q${pt([(P.hand[0] + BETT[0]) / 2, Math.max(P.hand[1], BETT[1]) + 9])} ${pt(BETT)}" stroke="#5a3820" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;
   // mätlinje + referens + vinkelbåge vid en led
   function bage(J, ref, a, r, farg) {
@@ -202,6 +212,12 @@
   // ---------- bakifrån ----------
   // hästen bakifrån: bålen och sadeln längst bak, ryttarens ben, sedan korset och svansen framför benen, sist ryttarens överkropp
   function poseBak(v) {
+    if (kanRyttare3d()) { // lederna ur 3D-ryttarens pose: v = vänster i bilden = ryttarens vänstra sida (+x)
+      const S = window.UPKropp.sittPose(vinklarBak(v)), V = S.led(1), Hh = S.led(-1), p = rytProjB;
+      const hm = p(V.hoftMitt), sm = p(V.axelMitt);
+      return { hm, vhoft: p(V.hoft), hhoft: p(Hh.hoft), sm, vax: p(V.axel), hax: p(Hh.axel), nm: p(V.nacke), huvud: p(V.huvud),
+        vkna: p(V.kna), hkna: p(Hh.kna), vfot: p(V.hal), hfot: p(Hh.hal), velb: p(V.armb), helb: p(Hh.armb) };
+    }
     const s = v.sida * 2.4, hm = [160 + s, 154], KB = kan3d() ? 64 : 60;
     const vhoft = rot(hm, -21, 0, v.hoftb), hhoft = rot(hm, 21, 0, v.hoftb);
     const sm = [hm[0] + s * .25, hm[1] - 68], vax = rot(sm, -29, 0, v.axel), hax = rot(sm, 29, 0, v.axel);
@@ -327,8 +343,8 @@
     const etiketter = lappar.map((l, n) => { const x = spegel ? W - l.x : l.x;
       return `<button type="button" class="sb-etikett" data-sitsled="${l.item.id}" data-ton="${ton(l.item)}" style="left:${f(x / W * 100)}%;top:${f(l.y / H * 100)}%;--n:${n}" aria-label="${l.item.namn}: du ${varde(l.item)}, mål ${malText(l.item.mal, enh(l.item))}"><i></i>${varde(l.item)}</button>`; }).join('');
     const kort = lista.map((x, n) => `<button type="button" class="sb-kort" data-sitsled="${x.id}" data-ton="${ton(x)}" style="--n:${n}"><b>${x.namn}</b><span>Du <em>${varde(x)}</em></span><span>Mål ${malText(x.mal, enh(x))}</span></button>`).join('');
-    const tre = kan3d(), ryt = !bak && kanRyttare3d(); BETT = tre ? BETT_3D : BETT_SVG;
-    const konst = bak ? hastBakBak(id) + benBak(id, P) + hastBakFram(id) + overkroppBak(id, P)
+    const tre = kan3d(), ryt = kanRyttare3d(); BETT = tre ? BETT_3D : BETT_SVG;
+    const konst = bak ? (ryt ? `<g class="sb-bygel">${byglarBak(P)}</g><g class="sb-ryttare-svg">${benBak(id, P) + hastBakFram(id) + overkroppBak(id, P)}</g>` : hastBakBak(id) + benBak(id, P) + hastBakFram(id) + overkroppBak(id, P))
       : hastSida(id) + (tre ? transSida() : '') + sadelSida(id) + (ryt ? bygel3d(P) + `<g class="sb-ryttare-svg">${ryttareSida(id, P, v)}</g>` : ryttareSida(id, P, v));
     return `<div class="sb-scen" data-vy="${vy}"${tre ? ' data-tre' : ''}${ryt ? ' data-ryt3d' : ''}>
       <svg class="sb-svg sb-botten" viewBox="0 0 ${W} ${H}" aria-hidden="true">${defs(id)}
@@ -338,9 +354,9 @@
       <svg class="sb-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"${spegel ? ' data-spegel' : ''}>
         <g class="sb-gang">${konst}</g>
       </svg>
-      ${ryt ? `<div class="sb-ryttare3d" data-bild='${JSON.stringify({ ...RYT, vinklar: vinklar(v), doljFjarr: true })}'${spegel ? ' data-spegel' : ''} aria-hidden="true"></div>` : ''}
+      ${ryt ? `<div class="sb-ryttare3d" data-bild='${JSON.stringify(bak ? { ...RYTB, vinklar: vinklarBak(v), doljFjarr: false } : { ...RYT, vinklar: vinklar(v), doljFjarr: true })}'${spegel ? ' data-spegel' : ''} aria-hidden="true"></div>` : ''}
       <svg class="sb-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"${spegel ? ' data-spegel' : ''}>
-        ${ryt ? tygel3d(P) : ''}
+        ${ryt && !bak ? tygel3d(P) : ''}
         <rect y="236" width="${W}" height="64" fill="${u(id, 'fade')}"/>
         <ellipse cx="160" cy="292" rx="130" ry="7" fill="#6b5a44" opacity=".1"/>
         <g class="sb-matlager"><g class="sb-folj">${lod}${tradar}${neutral}${delar}<g class="sb-leder">${leder}</g></g></g>
