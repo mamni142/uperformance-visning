@@ -64,4 +64,11 @@
   const start = () => { mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-current'] }); allaSeg(); flik(); kant(); avsloja(); };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   addEventListener('resize', () => allaSeg());
+  // 6. iOS-reglagen: --p = andelen, så att spåret fylls i verktygets färg fram till knoppen
+  const satP = (el) => { const min = +el.min || 0, max = +el.max || 100; el.style.setProperty('--p', ((+el.value - min) / (max - min || 1)).toFixed(4)); };
+  const allaReglage = () => document.querySelectorAll('input[type=range]').forEach(satP);
+  document.addEventListener('input', (h) => { if (h.target.matches?.('input[type=range]')) satP(h.target); }, true);
+  let rv = 0;
+  new MutationObserver(() => { if (!rv) rv = requestAnimationFrame(() => { rv = 0; allaReglage(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  allaReglage();
 })();

@@ -258,3 +258,30 @@ body:not([data-film]) .kropp-hjalte .kr-tips .ik { color: var(--massing, #dbb590
 .pz-ring .pz-ogon { font-size: 11px; font-weight: 600; letter-spacing: .02em; color: #d4675c; }
 @keyframes pz-rita { from { stroke-dasharray: 0 1; } }
 @media (prefers-reduced-motion: reduce) { .pz-ring .pz-bage { animation: none; } }
+
+/* Alla verktygsringar i samma stil som pulszonernas: tunn båge, svagt spår, prickad inre ring, lugnare siffror */
+.vt-ring:not(.pz-ring) .bg { stroke-width: 7; opacity: .6; }
+.vt-ring:not(.pz-ring) .fg { stroke-width: 7; }
+.vt-ring:not(.pz-ring)::before { content: ""; position: absolute; inset: 16%; border-radius: 50%; border: 1px dotted var(--kant); pointer-events: none; }
+.vt-ring:not(.pz-ring) b { font: 700 50px/1 var(--rund); letter-spacing: -.03em; color: var(--ink); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+.vt-ring:not(.pz-ring) small { font-size: 12.5px; font-weight: 500; color: var(--text-3); text-align: center; }
+.vt-ring.sits-ring .bg, .vt-ring.sits-ring .fg { stroke-width: 8; }
+.vt-ring.sits-ring b { font-size: 34px; }
+.vt-ring.sits-ring::before { inset: 19%; }
+/* pulszonernas lista: siffrorna i rak linje */
+.pz-lista em { font-variant-numeric: tabular-nums; }
+
+/* iOS-reglage: tunt spår som fylls i verktygets färg (--c), vit knopp med mjuk skugga (--p sätts i liquid.js) */
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 30px; background: transparent; --f: var(--c, var(--bar)); cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(var(--f), var(--f)) 0 0 / calc(var(--p, .5) * 100%) 100% no-repeat, rgba(120, 120, 128, .18); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; border: 0; background: #fff;
+  box-shadow: 0 .5px 4px rgba(0, 0, 0, .12), 0 6px 13px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .04); transition: transform .15s; }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.08); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 99px; background: rgba(120, 120, 128, .18); }
+input[type="range"]::-moz-range-progress { height: 6px; border-radius: 99px; background: var(--f); }
+input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 .5px 4px rgba(0, 0, 0, .12), 0 6px 13px rgba(0, 0, 0, .12); }
+input[type="range"]:focus-visible { outline: none; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--f) 35%, transparent), 0 6px 13px rgba(0, 0, 0, .12); }
+/* verktygens knappar: samma textstorlek – bara den ensamma minusknappen (Vätska) får stor symbol */
+.vt-knappar .knapp-sek { font-size: 17px; font-weight: 600; padding: 0 20px; }
+.vt-knappar .knapp-sek[aria-label] { font-size: 22px; padding: 0 16px; }
