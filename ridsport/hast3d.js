@@ -77,7 +77,7 @@
   void main(){ vP = aP.xyz; vA = aP.w; vec4 w = uM * vec4(aP.xyz, 1.0); vW = w.xyz; vN = mat3(uM) * aN; gl_Position = uVP * w; }`;
   const FS = `precision highp float;
   varying vec3 vP; varying vec3 vN; varying float vA; varying vec3 vW;
-  uniform vec3 uPals, uBen, uMan, uMule; uniform float uGlans, uPrick, uStrimma, uIn, uTid; uniform vec3 uKam;
+  uniform vec3 uPals, uBen, uMan, uMule; uniform float uGlans, uPrick, uStrimma, uIn, uTid, uTrans; uniform vec3 uKam;
   uniform vec4 uK[${MAXK}]; uniform vec4 uKf[${MAXK}]; uniform float uFokus[${MAXK}];
   float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
   float brus(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -99,13 +99,23 @@
     if (uStrimma > 0.5) c = mix(c, uMan, smoothstep(0.045, 0.0, abs(vP.x)) * step(1.15, vP.y) * step(vP.z, 0.3));
     c = mix(c, uBen, ben); c = mix(c, uMan, max(svans, man)); c = mix(c, uMule, mule);
     float hov = smoothstep(0.075, 0.05, vP.y); c = mix(c, vec3(0.06, 0.05, 0.045), hov);
+    // tränset (sitsanalysen): läderremmar målade på huvudet som plan genom modellen – de följer huvudets form på båda sidor
+    float rem = 0.0, vitRem = 0.0, aa = 0.0022;
+    if (uTrans > 0.5 && vP.z > 0.5 && vP.y > 1.5) {
+      float kind = dot(vP - vec3(0.0, 1.95, 0.625), vec3(0.0, 0.609, 0.793));             // kindstycket: bakom ögat ned till bettet (inte upp på örat)
+      rem = max(rem, (1.0 - smoothstep(0.0105, 0.0105 + aa, abs(kind))) * step(vP.z, 0.94) * step(1.555, vP.y) * step(vP.y, 1.93));
+      float nos = dot(vP - vec3(0.0, 1.745, 0.865), vec3(0.0, -0.54, 0.842));             // nosgrimman runt nosen
+      rem = max(rem, (1.0 - smoothstep(0.012, 0.012 + aa, abs(nos))) * step(0.76, vP.z));
+      // (halsremmen och det vita pannbandet borttagna 2026-12-04: syntes som en lös rand på halsen och ett vitt band över örat)
+    }
+    c = mix(c, vec3(0.035, 0.018, 0.01), rem); c = mix(c, vec3(0.7, 0.68, 0.64), vitRem);
     // ljus: nyckelljus snett framifrån-ovan, himmel/mark, kantljus, pälsens glans
     vec3 L = normalize(vec3(0.5, 0.85, 0.45)), L2 = normalize(vec3(-0.6, 0.3, -0.5));
     float d = max(dot(n, L), 0.0), d2 = max(dot(n, L2), 0.0);
     float himmel = 0.5 + 0.5 * n.y;
     vec3 amb = mix(vec3(0.20, 0.19, 0.16), vec3(0.62, 0.70, 0.74), himmel);
     float ao = mix(0.35, 1.0, vA);
-    vec3 h = normalize(L + v); float sp = pow(max(dot(n, h), 0.0), 38.0) * uGlans * (1.0 - hov * 0.5);
+    vec3 h = normalize(L + v); float sp = pow(max(dot(n, h), 0.0), 38.0) * mix(uGlans, 0.9, rem) * (1.0 - hov * 0.5);
     float fr = pow(1.0 - max(dot(n, v), 0.0), 3.0);
     vec3 col = c * (amb * ao + vec3(1.0, 0.95, 0.86) * d * 1.25 * mix(0.55, 1.0, vA) + vec3(0.45, 0.6, 0.75) * d2 * 0.35);
     col += vec3(1.0, 0.97, 0.9) * sp * 0.55 * ao + vec3(0.75, 0.9, 1.0) * fr * 0.22 * ao;
@@ -150,7 +160,7 @@
     }
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
-    const U = {}; ['uM', 'uVP', 'uPals', 'uBen', 'uMan', 'uMule', 'uGlans', 'uPrick', 'uStrimma', 'uIn', 'uTid', 'uKam', 'uK', 'uKf', 'uFokus'].forEach((n) => (U[n] = gl.getUniformLocation(pr, n)));
+    const U = {}; ['uTrans', 'uM', 'uVP', 'uPals', 'uBen', 'uMan', 'uMule', 'uGlans', 'uPrick', 'uStrimma', 'uIn', 'uTid', 'uKam', 'uK', 'uKf', 'uFokus'].forEach((n) => (U[n] = gl.getUniformLocation(pr, n)));
     let nat = null;
     laddaNat(2).then((m) => {
       if (forstord) return; nat = m;
@@ -192,7 +202,7 @@
       gl.uniformMatrix4fv(U.uM, false, M); gl.uniformMatrix4fv(U.uVP, false, VP);       // kamerans läge i världen (modellen vrids, kameran står still)
       gl.uniform3fv(U.uKam, kam);
       gl.uniform3fv(U.uPals, farg.pals); gl.uniform3fv(U.uBen, farg.ben); gl.uniform3fv(U.uMan, farg.man); gl.uniform3fv(U.uMule, farg.mule);
-      gl.uniform1f(U.uGlans, farg.glans); gl.uniform1f(U.uPrick, farg.prick); gl.uniform1f(U.uStrimma, farg.strimma); gl.uniform1f(U.uIn, uIn); gl.uniform1f(U.uTid, nu / 1000);
+      gl.uniform1f(U.uGlans, farg.glans); gl.uniform1f(U.uPrick, farg.prick); gl.uniform1f(U.uStrimma, farg.strimma); gl.uniform1f(U.uIn, uIn); gl.uniform1f(U.uTid, nu / 1000); gl.uniform1f(U.uTrans, opts.trans ? 1 : 0);
       const K = new Float32Array(MAXK * 4), Kf = new Float32Array(MAXK * 4), F = new Float32Array(MAXK); let j = 0;
       for (const z of lista) for (const k of (ZON[z.id] || [])) { if (j >= MAXK) break; K.set(k, j * 4); Kf.set([...(TON[z.ton] || TON.gul), z.styrka ?? 1], j * 4); F[j] = fokus === z.id ? 1 : 0; j++; }
       gl.uniform4fv(U.uK, K); gl.uniform4fv(U.uKf, Kf); gl.uniform1fv(U.uFokus, F);

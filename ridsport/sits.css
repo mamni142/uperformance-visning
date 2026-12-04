@@ -26,8 +26,8 @@
 .sb-halo { fill: none; stroke: #fff; stroke-opacity: .9; stroke-width: 4.4; stroke-linecap: round; }
 .sb-neutral { stroke-opacity: .95; }
 .sb-ref { fill: none; stroke: #1d414b; stroke-opacity: .42; stroke-width: 1; stroke-dasharray: 3 3; }
-.sb-lod { fill: none; stroke: #2f6270; stroke-opacity: .7; stroke-width: 1; stroke-dasharray: 6 3; }
-.sb-lod-halo { fill: none; stroke: #fff; stroke-opacity: .75; stroke-width: 2.6; stroke-dasharray: 7 2; stroke-linecap: round; }
+.sb-lod { fill: none; stroke: #2f6270; stroke-opacity: .55; stroke-width: .9; }
+.sb-lod-halo { fill: none; stroke: #fff; stroke-opacity: .45; stroke-width: 2.2; }
 .sb-kil { fill-opacity: .16; stroke: none; }
 .sb-matt { fill: none; stroke-width: 2; stroke-linecap: round; }
 .sb-trad { fill: none; stroke: #1d414b; stroke-opacity: .28; stroke-width: .8; }

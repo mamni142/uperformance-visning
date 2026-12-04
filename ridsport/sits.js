@@ -17,7 +17,7 @@
   // bakifrån: samma storlek mot hästen som från sidan (hästen s 140, ryggen på y 165), höftleden 0,092 hästenheter över ryggen; modellens x åt vänster i bilden
   const RYTB = { W, H, s: 125.4, cx: 160, cy: 152 + 125.4 * 0.93, yaw: Math.PI };
   const rytProjB = (p) => [RYTB.cx - RYTB.s * p[0], RYTB.cy - RYTB.s * p[1]];
-  const vinklarBak = (v) => ({ hoftb: v.hoftb, axel: v.axel, sida: (v.sida || 0) / 100, larUt: 30, skankel: 6 });
+  const vinklarBak = (v) => ({ hoftb: v.hoftb, axel: v.axel, sida: (v.sida || 0) / 100, larUt: 30, skankel: 6, sate: 'bak' });
   const kanRyttare3d = () => kan3d() && !!(window.UPKropp && window.UPKropp.sittPose);
   let webgl = null;
   const kan3d = () => { if (webgl === null) { try { const c = document.createElement('canvas').getContext('webgl'); webgl = !!c; c && c.getExtension('WEBGL_lose_context')?.loseContext(); } catch (x) { webgl = false; } } return webgl && !!window.UPHast; };
@@ -56,7 +56,8 @@
       ${lg('byxa', [[0, '#ffffff'], [1, '#e4ded2']], 0, 1)}
       ${lg('stovel', [[0, '#3a4148'], [.45, '#1b2026'], [1, '#0b0e11']])}
       ${lg('hjalm', [[0, '#3a4652'], [.6, '#1d2630'], [1, '#10161c']], 1, 1)}
-      ${lg('hud', [[0, '#f0d0b0'], [1, '#d9ad88']], 1, 1)}
+      ${lg('handske', [[0, '#4a403b'], [.5, '#26201d'], [1, '#110e0d']], 0, 1)}
+      ${lg('hud',[[0, '#f0d0b0'], [1, '#d9ad88']], 1, 1)}
       ${lg('sadel', [[0, '#8a5a34'], [1, '#5a3820']], 0, 1)}
       ${lg('schabrak', [[0, '#258a68'], [1, '#17604a']], 0, 1)}
       ${lg('fade', [[0, '#e8ebe4', 0], [.7, '#e8ebe4', .92], [1, '#e8ebe4', 1]], 0, 1)}
@@ -106,11 +107,7 @@
   // tränset på 3D-hästens huvud, i modellens (z, y) – nackstycke, pannband, kindstycke, nosgrimma, sidostycke och bettet
   function transSida() {
     const { s: k, cx, cy } = TRE_D.sida, q = (z, y) => pt([cx + k * z, cy - k * y]);
-    return `<g class="sb-trans" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M${q(0.655, 1.95)}L${q(0.92, 1.585)}M${q(0.66, 1.93)}Q${q(0.6, 1.78)} ${q(0.64, 1.66)}M${q(0.69, 1.97)}L${q(0.745, 1.9)}M${q(0.88, 1.79)}L${q(0.86, 1.56)}" stroke="#2a1a10" stroke-width="2.2"/>
-      <path d="M${q(0.655, 1.95)}L${q(0.92, 1.585)}M${q(0.88, 1.79)}L${q(0.86, 1.56)}" stroke="#6a4630" stroke-width=".8"/>
-      <path d="M${q(0.69, 1.97)}L${q(0.745, 1.9)}" stroke="#e7e3da" stroke-width="1"/>
-      <circle cx="${f(BETT_3D[0])}" cy="${f(BETT_3D[1])}" r="2.6" stroke="#c9ced3" stroke-width="1.4"/></g>`;
+    return `<g class="sb-trans" fill="none"><circle cx="${f(BETT_3D[0])}" cy="${f(BETT_3D[1])}" r="2.6" stroke="#c9ced3" stroke-width="1.4"/></g>`;
   }
   function sadelSida(id) {
     return `<g class="sb-sadel">
@@ -207,7 +204,18 @@
       return `<path d="M${pt([160 + x * 30, 172])}L${pt([fo[0], ty - 12])}" stroke="#5a3820" stroke-width="2.2" stroke-linecap="round"/>
       <path d="M${pt([fo[0] - 8, ty])}H${f(fo[0] + 8)}M${pt([fo[0] - 7, ty])}L${pt([fo[0] - 4.5, ty - 13])}H${f(fo[0] + 4.5)}L${pt([fo[0] + 7, ty])}" stroke="#c4cbd1" stroke-width="1.6" fill="none" stroke-linejoin="round"/>`; }).join('');
   }
-  const tygel3d = (P) => `<g class="sb-tygel"><path d="M${pt(P.hand)}Q${pt([(P.hand[0] + BETT[0]) / 2, Math.max(P.hand[1], BETT[1]) + 9])} ${pt(BETT)}" stroke="#5a3820" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;
+  // tygeln och den knutna handen – 3D-handen döljs från sidan (fingrarna blev taggiga när de böjdes); handsken följer underarmen
+  const tygel3d = (id, P) => {
+    const dx = P.hand[0] - P.armb[0], dy = P.hand[1] - P.armb[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+    const fram = [P.hand[0] + ux * 5.5, P.hand[1] + uy * 5.5], vinkel = Math.round((Math.atan2(uy, ux) * 1800) / Math.PI) / 10;
+    return `<g class="sb-tygel"><path d="M${pt(fram)}Q${pt([(fram[0] + BETT[0]) / 2, Math.max(fram[1], BETT[1]) + 9])} ${pt(BETT)}" stroke="#5a3820" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M${pt(fram)}q-1 6 -3.5 10" stroke="#5a3820" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
+      <g class="sb-hand" transform="translate(${pt(P.hand)}) rotate(${vinkel})">
+        <rect x="-1.5" y="-4.4" width="12.5" height="8.8" rx="4.2" fill="${u(id, 'handske')}"/>
+        <path d="M3.5 -3.9c2.4 -1.5 5.2 -1.3 6.6 .4" stroke="#6a5d56" stroke-width=".7" fill="none" stroke-linecap="round"/>
+        <path d="M6.5 -1.3h3.4M6.5 1.4h3.4" stroke="#000" stroke-width=".5" stroke-opacity=".4" stroke-linecap="round"/>
+        <rect x="-2.4" y="-4.7" width="2.8" height="9.4" rx="1.3" fill="#2c2624"/></g>`;
+  };
   // mätlinje + referens + vinkelbåge vid en led
   function bage(J, ref, a, r, farg) {
     const r0 = [J[0] + ref[0] * r, J[1] + ref[1] * r], s = Math.sin(rad(a)), k = Math.cos(rad(a));
@@ -378,9 +386,9 @@
       <svg class="sb-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"${spegel ? ' data-spegel' : ''}>
         <g class="sb-gang">${konst}</g>
       </svg>
-      ${ryt ? `<div class="sb-ryttare3d" data-bild='${JSON.stringify(bak ? { ...RYTB, vinklar: vinklarBak(v), doljFjarr: false } : { ...RYT, vinklar: vinklar(v), doljFjarr: true })}'${spegel ? ' data-spegel' : ''} aria-hidden="true"></div>` : ''}
+      ${ryt ? `<div class="sb-ryttare3d" data-bild='${JSON.stringify(bak ? { ...RYTB, vinklar: vinklarBak(v), doljFjarr: false } : { ...RYT, vinklar: vinklar(v), doljFjarr: true, doljHand: true })}'${spegel ? ' data-spegel' : ''} aria-hidden="true"></div>` : ''}
       <svg class="sb-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"${spegel ? ' data-spegel' : ''}>
-        ${ryt && !bak ? tygel3d(P) : ''}${ryt && bak ? bakvalv(id, P) : ''}
+        ${ryt && !bak ? tygel3d(id, P) : ''}${ryt && bak ? bakvalv(id, P) : ''}
         <rect y="236" width="${W}" height="64" fill="${u(id, 'fade')}"/>
         <ellipse cx="160" cy="292" rx="130" ry="7" fill="#6b5a44" opacity=".1"/>
         <g class="sb-matlager"><g class="sb-folj">${lod}${tradar}${neutral}${delar}<g class="sb-leder">${leder}</g></g></g>
@@ -403,7 +411,7 @@
     }
     for (const el of document.querySelectorAll('.sb-hast3d:not([data-m])')) {
       el.setAttribute('data-m', ''); monterade.add(el);
-      const h = window.UPHast.montera(el, { bild: JSON.parse(el.dataset.bild), farg: 'brun' });
+      const h = window.UPHast.montera(el, { bild: JSON.parse(el.dataset.bild), farg: 'brun', trans: true });
       if (el.hasAttribute('data-utan3d')) el.closest('.sb-scen')?.setAttribute('data-utan3d', '');
       h && new MutationObserver(() => { if (el.hasAttribute('data-utan3d')) el.closest('.sb-scen')?.setAttribute('data-utan3d', ''); }).observe(el, { attributes: true, attributeFilter: ['data-utan3d'] });
     }

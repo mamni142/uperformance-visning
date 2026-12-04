@@ -654,26 +654,27 @@
      sittPose (samma funktion ger mätlinjernas leder i sits.js). Vinklar i grader från lodlinjen i sidled, + = framåt. */
   const SITT_KAP = (() => {
     const sp = (p) => [-p[0], p[1], p[2]], L = LM, k = [];
-    k.push([[0.075, 0.96, -0.065], [0.08, 0.82, -0.075], 0.085, 0.08, 0], [[-0.075, 0.96, -0.065], [-0.08, 0.82, -0.075], 0.085, 0.08, 0], // sätet följer bäckenet
-      [[0.035, 0.9, -0.04], [0.04, 0.76, -0.05], 0.075, 0.07, 0], [[-0.035, 0.9, -0.04], [-0.04, 0.76, -0.05], 0.075, 0.07, 0], // grenen och sätets nederkant: ingen glipa mellan skinkorna
+    k.push([[0.075, 0.96, -0.065], [0.08, 0.82, -0.075], 0.085, 0.08, 18], [[-0.075, 0.96, -0.065], [-0.08, 0.82, -0.075], 0.085, 0.08, 19], // sätet: eget ben per sida (bakifrån = bäckenet, från sidan = låret)
+      [[0.035, 0.9, -0.04], [0.04, 0.76, -0.05], 0.075, 0.07, 18], [[-0.035, 0.9, -0.04], [-0.04, 0.76, -0.05], 0.075, 0.07, 19], // grenen och sätets nederkant: ingen glipa mellan skinkorna
       [[0, 0.86, 0], [0, 1.0, 0.01], 0.14, 0.135, 0], [[0, 1.0, 0.02], [0, 1.24, 0], 0.135, 0.14, 1], [[0, 1.24, -0.01], [0, 1.43, -0.02], 0.15, 0.15, 2],
       [[0, 1.47, -0.035], [0, 1.6, -0.01], 0.062, 0.058, 3], [[0, 1.615, 0.025], [0, 1.73, 0.01], 0.085, 0.085, 3]);
-    for (const [f, o] of [[(p) => p, 0], [sp, 3]]) k.push([f(L.S), f(L.E), 0.055, 0.042, 4 + o], [f(L.E), f(L.W), 0.042, 0.03, 5 + o], [f(L.W), f(L.T), 0.034, 0.02, 6 + o]);
+    const KN = lerp(L.W, L.T, 0.5); // knogarna: handflatan och fingrarna är egna ben, så att handen kan knytas runt tygeln
+    for (const [f, o, fi] of [[(p) => p, 0, 16], [sp, 3, 17]]) k.push([f(L.S), f(L.E), 0.055, 0.042, 4 + o], [f(L.E), f(L.W), 0.042, 0.03, 5 + o], [f(L.W), f(KN), 0.034, 0.03, 6 + o], [f(KN), f(L.T), 0.03, 0.02, fi]);
     for (const [f, o] of [[(p) => p, 0], [sp, 3]]) k.push([f(L.Hp), f(L.K), 0.085, 0.056, 10 + o], [f(L.K), f(L.A), 0.055, 0.034, 11 + o], [f(L.A), f(L.Ta), 0.04, 0.03, 12 + o]);
     return k;
   })();
   const n5 = (x) => (Math.round(x * 1e5) / 1e5).toFixed(5);
   const v3 = (p) => `vec3(${n5(p[0])},${n5(p[1])},${n5(p[2])})`;
-  const SITT_GLSL = `uniform float uSitt; uniform float uDoljFjarr; uniform vec4 uBq[16]; uniform vec3 uBt[16];
+  const SITT_GLSL = `uniform float uSitt; uniform float uDoljFjarr; uniform float uDoljHand; float sittHand = 0.0; uniform vec4 uBq[20]; uniform vec3 uBt[20];
 vec3 qrot(vec4 q, vec3 v){ return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 float kap(vec3 p, vec3 a, vec3 b, float ra, float rb){ vec3 ba = b - a; float t = clamp(dot(p - a, ba) / dot(ba, ba), 0.0, 1.0); return length(p - a - ba * t) - mix(ra, rb, t); }
 float posera(inout vec3 p, inout vec3 n){
   float d[${SITT_KAP.length}];
   ${SITT_KAP.map(([a, b, ra, rb], i) => `d[${i}] = kap(p, ${v3(a)}, ${v3(b)}, ${n5(ra)}, ${n5(rb)});`).join('\n  ')}
   float dm = 9.0; for (int i = 0; i < ${SITT_KAP.length}; i++) dm = min(dm, d[i]);
-  vec3 ap = vec3(0.0), an = vec3(0.0); float ws = 0.0, fj = 0.0, w;
-  ${SITT_KAP.map(([, , , , ben], i) => `w = exp(-(d[${i}] - dm) * 55.0); ap += w * (qrot(uBq[${ben}], p) + uBt[${ben}]); an += w * qrot(uBq[${ben}], n); ws += w;${ben >= 10 && ben <= 12 ? ' fj += w;' : ''}`).join('\n  ')}
-  p = ap / ws; n = normalize(an); return fj / ws;
+  vec3 ap = vec3(0.0), an = vec3(0.0); float ws = 0.0, fj = 0.0, fh = 0.0, w;
+  ${SITT_KAP.map(([, , , , ben], i) => `w = exp(-(d[${i}] - dm) * 55.0); ap += w * (qrot(uBq[${ben}], p) + uBt[${ben}]); an += w * qrot(uBq[${ben}], n); ws += w;${ben >= 10 && ben <= 12 ? ' fj += w;' : ''}${[6, 9, 16, 17].includes(ben) ? ' fh += w;' : ''}`).join('\n  ')}
+  p = ap / ws; n = normalize(an); sittHand = fh / ws; return fj / ws;
 }\n`;
   // kvaternioner: q = [x, y, z, w]
   const qAx = (ax, g) => { const a = (g * Math.PI) / 360, s = Math.sin(a); return [ax[0] * s, ax[1] * s, ax[2] * s, Math.cos(a)]; };
@@ -683,8 +684,8 @@ float posera(inout vec3 p, inout vec3 n){
   const vNed = (a, b) => (Math.atan2(b[2] - a[2], a[1] - b[1]) * 180) / Math.PI, vUpp = (a, b) => (Math.atan2(b[2] - a[2], b[1] - a[1]) * 180) / Math.PI;
   function sittPose(v = {}) {
     // bakifrån: hoftb och axel = lutning i grader (+ = höger sida lägre), sida = förskjutning åt höger i meter, larUt = låren ut från bålen
-    const g = { bal: 4, huvud: 6, overarm: 8, underarm: 60, lar: 34, skankel: 4, hoftb: 0, axel: 0, sida: 0, larUt: 16 };
-    for (const k in v) if (v[k] != null && Number.isFinite(v[k])) g[k] = v[k];
+    const g = { bal: 4, huvud: 6, overarm: 8, underarm: 60, lar: 34, skankel: 4, hoftb: 0, axel: 0, sida: 0, larUt: 16, sate: 'lar' };
+    for (const k in v) if (v[k] != null && (Number.isFinite(v[k]) || k === 'sate')) g[k] = v[k];
     const L = LM, sp = (p) => [-p[0], p[1], p[2]], X = [1, 0, 0], Z = [0, 0, 1];
     const H0 = [0, 0.93, 0], N = [0, 1.5, -0.04], ben = [];
     const satt = (i, q, J, Jn) => { ben[i] = { q, t: sub(Jn, qVrid(q, J)) }; };
@@ -700,11 +701,13 @@ float posera(inout vec3 p, inout vec3 n){
       satt(4 + o, qa, S, flytt(2, S));
       const qu = qMul(qAx(X, -(g.underarm - vNed(E, W))), qAx(Z, -34 * s));
       satt(5 + o, qu, E, flytt(4 + o, E)); satt(6 + o, qu, W, flytt(5 + o, W));
+      const KN = lerp(f(L.W), f(L.T), 0.5); satt(o ? 17 : 16, qMul(qu, qAx(Z, 150 * s)), KN, flytt(6 + o, KN)); // fingrarna knyts mot handflatan
       satt(10 + o, qMul(qAx(X, -(g.lar - vNed(Hp, K))), qAx(Z, g.larUt * s)), Hp, flytt(0, Hp));
       const qs = qMul(qAx(X, -(-g.skankel - vNed(K, A))), qAx(Z, 4 * s));
       satt(11 + o, qs, K, flytt(10 + o, K)); satt(12 + o, qAx(Z, 4 * s), A, flytt(11 + o, A));
     }
-    const q = new Float32Array(64), t = new Float32Array(48);
+    ben[18] = g.sate === 'bak' ? ben[0] : ben[10]; ben[19] = g.sate === 'bak' ? ben[0] : ben[13];
+    const q = new Float32Array(80), t = new Float32Array(60);
     ben.forEach((b, i) => { q.set(b.q, i * 4); t.set(b.t, i * 3); });
     // lederna efter posen – höger sida (-x) är den som syns från vänster i bilden, och tvärtom
     const led = (sida) => { const f = sida < 0 ? sp : (p) => p, o = sida < 0 ? 3 : 0;
@@ -980,7 +983,7 @@ void main(){ vec3 sP = aPos, sN = aNor; float fjarr = 0.0; if (uSitt > 0.5) fjar
   vec4 w = uM * vec4(sP, 1.0); vObj = aPos; vVar = w.xyz; vNor = (uM * vec4(sN, 0.0)).xyz; vTyp = aAo; vUV = vec2(aReg, aKurv); vON = aNor;
   vec3 varm = vec3(0.0); if (aAo > 9.5) for (int i = 0; i < ${MAXZ}; i++) { if (float(i) >= uZant) break; float e = length(aPos - uZc[i]) / uZr[i]; float g = exp(-e * e * 1.15);
     if (dot(uZn[i], uZn[i]) > 0.5) g *= smoothstep(-0.4, 0.4, dot(aNor, uZn[i])); varm += uZf[i].rgb * g * uZf[i].a * (0.6 + 0.4 * uZf[i].a); }
-  vVarm = min(varm, vec3(1.0)); gl_Position = uVP * w; if (uDoljFjarr > 0.5 && fjarr > 0.55) gl_Position.z = 2.0 * gl_Position.w; }`;
+  vVarm = min(varm, vec3(1.0)); gl_Position = uVP * w; if (uDoljFjarr > 0.5 && fjarr > 0.55) gl_Position.z = 2.0 * gl_Position.w; if (uDoljHand > 0.5 && sittHand > 0.5) gl_Position.z = 2.0 * gl_Position.w; }`;
   const TB_FS = `
 #if __VERSION__ >= 300\n#define texture2D texture\n#endif\nuniform vec3 uKamPos, uLjus; uniform float uLjust, uAvsloj, uTid; uniform sampler2D uTex;
 varying vec3 vObj; varying vec3 vVar; varying vec3 vNor; varying float vTyp; varying vec2 vUV; varying vec3 vVarm; varying vec3 vON;
@@ -1172,6 +1175,7 @@ void main(){
   if (uSpegel > 0.5) { w.y = -w.y; n.y = -n.y; }
   vObj = aPos; vVar = w.xyz; vNor = n; vAo = aAo; vKurv = aKurv;
   gl_Position = uVP * w;
+  if (uDoljHand > 0.5 && sittHand > 0.5) gl_Position.z = 2.0 * gl_Position.w; // handen ritas som en knuten hand i SVG (sits.js)
   if (uDoljFjarr > 0.5 && fjarr > 0.55) gl_Position.z = 2.0 * gl_Position.w; // bortre benet (bakom hästen) ritas inte
 }`;
   const KROPP_FS = (lager) => `#define LAGER ${lager}
@@ -1946,7 +1950,7 @@ void main(){
       const gem = { uVP: VP, uM: M, uKamPos: KAM.pos, uLjus: ljus, uTid: tid, uSkan: skanStyrka > 0 ? skanY : -5, uAvsloj: avsloj, uLinje: linjeAvst,
         uFokS: fokus.s, uFokR: fokus.R, uFokP: fokus.p, uFokFarg: fokus.farg, uFokId: fokus.sid, uLjust: L,
         uZc: ZC, uZn: ZN, uZf: ZF, uZr: ZR, uZant: zonUniform(), uAndas: BILD ? 0 : andas, uUt: 0, uSpegel: 0, uStyrka: 1,
-        uSitt: sitt ? 1 : 0, uDoljFjarr: BILD && BILD.doljFjarr ? 1 : 0, uBq: sitt ? sitt.q : null, uBt: sitt ? sitt.t : null };
+        uSitt: sitt ? 1 : 0, uDoljFjarr: BILD && BILD.doljFjarr ? 1 : 0, uDoljHand: BILD && BILD.doljHand ? 1 : 0, uBq: sitt ? sitt.q : null, uBt: sitt ? sitt.t : null };
 
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.depthMask(true); gl.colorMask(true, true, true, true); gl.stencilMask(0xff);
