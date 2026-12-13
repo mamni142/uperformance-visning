@@ -1,0 +1,5 @@
+/* GENERERAD ur css/ios18.css av _underlag/handelsbanken-modell/hb-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/ios18.css. */
+:where(body[data-tema="handelsbanken"]) .jg-avatar-bild { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 12px 28px -14px rgba(0, 80, 138, .55) !important; }
+:where(body[data-tema="handelsbanken"]) .idag-vy .fokus-knapp { background: rgba(112, 193, 255, .18) !important; }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .idag-vy .fokus-knapp { background: rgba(0, 80, 138, .1) !important; }
+:where(body[data-tema="handelsbanken"]) .sc-forbered [aria-pressed="true"] .bock-ruta { background: linear-gradient(160deg, #9dd2ff, #32a0f0) !important; }

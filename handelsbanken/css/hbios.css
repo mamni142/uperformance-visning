@@ -1,0 +1,184 @@
+/* Handelsbanken – iOS-lagret (2026-12-13, användaren: "höj nivån mer iOS-känsla och design och animeringar! 4k och glassy frosty på hela appen").
+   Laddas SIST, efter hbglas.css. Bara material och rörelse (transform/opacity) – aldrig texter eller layout. Tas länken bort ritas appen som förut. */
+
+/* 01 ett levande färgfält bakom alla flikar: tre mjuka blå sken som driver sakta, så att glaset alltid har något att frosta */
+body[data-hb-lage] .skarm.med-flikrad { isolation: isolate; }
+body[data-hb-lage] .skarm.med-flikrad::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background: radial-gradient(30% 22% at 18% 26%, rgba(60, 173, 255, .3), transparent 70%), radial-gradient(28% 20% at 84% 54%, rgba(0, 95, 165, .22), transparent 70%),
+    radial-gradient(34% 24% at 40% 86%, rgba(143, 208, 255, .32), transparent 70%), radial-gradient(22% 16% at 76% 14%, rgba(186, 222, 255, .4), transparent 70%);
+  animation: hbios-falt 38s ease-in-out infinite alternate; will-change: transform; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad::before {
+  background: radial-gradient(30% 22% at 18% 26%, rgba(60, 173, 255, .26), transparent 70%), radial-gradient(28% 20% at 84% 54%, rgba(30, 120, 220, .3), transparent 70%),
+    radial-gradient(34% 24% at 40% 86%, rgba(80, 150, 230, .22), transparent 70%), radial-gradient(22% 16% at 76% 14%, rgba(120, 190, 255, .16), transparent 70%); }
+@keyframes hbios-falt { 0% { transform: translate3d(0, 0, 0) rotate(0); } 50% { transform: translate3d(6%, -4%, 0) rotate(8deg); } 100% { transform: translate3d(-5%, 5%, 0) rotate(-6deg); } }
+
+/* 02 djupare frost med iOS-kant: spekulärt ljus i överkanten, tunn inre ring, mjuk skugga i två lager */
+body[data-hb-lage] { --gl-filter: blur(30px) saturate(2.1) brightness(1.04); }
+body[data-hb-lage="aktiv"] { --gl-filter: blur(30px) saturate(1.9); }
+body[data-hb-lage] .skarm.med-flikrad :is(.kort, .hbk, .koppling, .kv-snabbval):not(.kv-scen *) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 .5px rgba(255, 255, 255, .35), 0 1px 2px rgba(0, 45, 77, .05), 0 20px 44px -26px rgba(0, 45, 77, .45) !important; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad :is(.kort, .hbk, .koppling, .kv-snabbval):not(.kv-scen *) {
+  box-shadow: inset 0 1px 0 rgba(200, 232, 255, .22), inset 0 0 0 .5px rgba(200, 232, 255, .12), 0 1px 2px rgba(0, 0, 0, .25), 0 24px 50px -28px rgba(0, 0, 0, .8) !important; }
+body[data-hb-lage] .ark { -webkit-backdrop-filter: blur(40px) saturate(2) !important; backdrop-filter: blur(40px) saturate(2) !important; }
+
+/* 03 fjädrande tryck på allt man kan trycka på */
+body[data-hb-lage] .skarm.med-flikrad :is(.hbk button, .hbr, .hbv, .hbdb-ruta, .hbdb-nasta, .hb-knapp-primar, .hbu-k-pris, .knapp, .knapp-sek, .bento-ruta, .chip, .seg button) {
+  transition: transform .5s var(--gl-fjader), filter .3s; }
+body[data-hb-lage] .skarm.med-flikrad :is(.hbk button, .hbr, .hbv, .hbdb-ruta, .hbdb-nasta, .hb-knapp-primar, .hbu-k-pris, .knapp, .knapp-sek, .bento-ruta, .chip, .seg button):active {
+  transform: scale(.955); filter: brightness(.97); transition-duration: .1s; }
+
+/* 04 korten glider in när de rullas fram (scrollstyrt, ingen JS) – de som redan syns står still */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    body[data-hb-lage] .skarm.med-flikrad :is(.hbk, .kort, .bento-ruta, .hbs-rad, .app-slut):not(.hbdb) {
+      animation: hbios-in linear both !important; animation-timeline: view() !important; animation-range: entry 0% entry 55% !important; }
+  }
+}
+@keyframes hbios-in { from { opacity: 0; transform: translateY(28px) scale(.965); } }
+
+/* 05 iOS-typografi: rubriker täta och kraftiga, siffror runda och lika breda */
+body[data-hb-lage] .skarm.med-flikrad :is(h1, h2.hbs, .hbs) { letter-spacing: -.022em; }
+body[data-hb-lage] .tal { font-variant-numeric: tabular-nums; }
+
+/* 06 flikraden: glasdroppen fjädrar, ikonen studsar lätt när fliken väljs */
+body[data-hb-lage] .flik-kapsel [aria-current="page"] svg, body[data-hb-lage] .flik-kapsel [aria-selected="true"] svg { animation: hbios-hopp .55s var(--gl-fjader); }
+@keyframes hbios-hopp { 0% { transform: scale(.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) { body[data-hb-lage] .skarm.med-flikrad::before, body[data-hb-lage] .flik-kapsel svg { animation: none !important; } }
+
+/* 07 hälsningen i samma uttryck som ordmärket på taket (användaren: "fixa så den passar Handelsbanken-loggan"): kraftig, tät spärrning,
+   vit med samma svaga blå glöd som skylten. Bankens eget typsnitt används inte (skyddat) – appens typsnitt i ordmärkets form. */
+body[data-hb-lage] .skarm.med-flikrad .hbh .hbh-text h1 { font-family: "Inter", var(--font-rubrik, system-ui), sans-serif !important; font-weight: 800 !important; font-size: 29px !important;
+  letter-spacing: -.045em !important; word-spacing: .04em; color: #fff !important; font-feature-settings: "ss01" 0, "cv11" 1;
+  text-shadow: 0 0 1px rgba(255, 255, 255, .6), 0 0 14px rgba(60, 173, 255, .35), 0 2px 12px rgba(0, 20, 40, .55) !important; }
+body[data-hb-lage] .skarm.med-flikrad .hbh .hbh-datum { font-weight: 600 !important; letter-spacing: -.01em !important; color: rgba(214, 236, 255, .85) !important; }
+
+/* 08 Veckans pris (kortet på Idag): guldglöd som andas bakom pokalen, gnistor som tänds runt den, pokalen svävar och lutar, ett ljussvep över kortet */
+.hbu-k-pris { position: relative; overflow: hidden; isolation: isolate; }
+.hbu-k-pris::after { content: ""; position: absolute; inset: -40% auto -40% 0; width: 38%; z-index: 2; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 236, 180, .28) 45%, rgba(255, 255, 255, .45) 50%, rgba(255, 236, 180, .28) 55%, transparent);
+  transform: translateX(-140%) skewX(-18deg); animation: hbu-svep 6s cubic-bezier(.45, 0, .2, 1) infinite 1.2s; }
+@keyframes hbu-svep { 0%, 62% { transform: translateX(-140%) skewX(-18deg); } 100% { transform: translateX(360%) skewX(-18deg); } }
+.hbu-pokalplats { position: relative; grid-row: span 2; width: 48px; height: 54px; display: grid; place-items: center; }
+.hbu-k-pris .hbu-pokal { grid-row: auto; position: relative; z-index: 1; transform-origin: 50% 90%; animation: hbu-pokal 4.2s ease-in-out infinite !important; filter: drop-shadow(0 6px 8px rgba(185, 132, 44, .45)); }
+@keyframes hbu-pokal { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-4px) rotate(3deg); } }
+.hbu-glod { position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 210, 110, .55), rgba(255, 190, 80, .18) 45%, transparent 70%);
+  animation: hbu-glod 3s ease-in-out infinite; }
+@keyframes hbu-glod { 0%, 100% { transform: scale(.85); opacity: .55; } 50% { transform: scale(1.1); opacity: 1; } }
+.hbu-gnista { position: absolute; z-index: 2; width: 8px; height: 8px; opacity: 0;
+  background: radial-gradient(circle, #fff 0 18%, transparent 20%), conic-gradient(from 0deg, transparent 0 10%, #ffe7a6 12% 13%, transparent 15% 35%, #ffe7a6 37% 38%, transparent 40% 60%, #ffe7a6 62% 63%, transparent 65% 85%, #ffe7a6 87% 88%, transparent 90%);
+  -webkit-mask: radial-gradient(circle, #000 35%, transparent 72%); mask: radial-gradient(circle, #000 35%, transparent 72%);
+  animation: hbu-gnista 2.8s ease-in-out infinite; animation-delay: calc(var(--g) * .7s); }
+.hbu-gnista:nth-of-type(1) { left: -4px; top: 6px; } .hbu-gnista:nth-of-type(2) { right: -6px; top: 0; width: 10px; height: 10px; }
+.hbu-gnista:nth-of-type(3) { right: -2px; bottom: 14px; width: 6px; height: 6px; } .hbu-gnista:nth-of-type(4) { left: 2px; bottom: 6px; width: 7px; height: 7px; }
+@keyframes hbu-gnista { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 45% { opacity: 1; transform: scale(1.15) rotate(45deg); } 70% { opacity: 0; transform: scale(.6) rotate(90deg); } }
+.hbu-k-pris:active .hbu-pokal { animation: hbu-pokal-tryck .5s var(--gl-fjader, ease) !important; }
+@keyframes hbu-pokal-tryck { 40% { transform: scale(1.15) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) { .hbu-k-pris::after, .hbu-k-pris .hbu-pokal, .hbu-glod, .hbu-gnista { animation: none !important; } .hbu-gnista { opacity: 0; } }
+.hbu-gnista { -webkit-mask: none !important; mask: none !important; background: linear-gradient(135deg, #fff4c8, #f1b62e) !important;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 3px rgba(255, 200, 80, .9)); }
+.hbu-gnista:nth-of-type(1) { width: 10px; height: 10px; } .hbu-gnista:nth-of-type(2) { width: 13px; height: 13px; } .hbu-gnista:nth-of-type(3) { width: 8px; height: 8px; } .hbu-gnista:nth-of-type(4) { width: 9px; height: 9px; }
+.hbu-glod { inset: -18px; background: radial-gradient(circle, rgba(255, 196, 70, .7), rgba(255, 196, 70, .25) 42%, transparent 68%); }
+
+/* 09 prispallen i 3D (användaren: "bättre animering, och 3d"): blocken är lådor i perspektiv med upplyst ovansida, medaljerna snurrar som mynt,
+   en strålkastare sveper över ettan och konfetti faller. Pokalen i arket har samma glöd, gnistor och ljussvep som kortet på Idag. */
+.hbu-pallen { position: relative; perspective: 620px; perspective-origin: 50% 0%; padding-top: 18px; overflow: visible; }
+.hbu-pall { transform-style: preserve-3d; z-index: 1; }
+.hbu-block { position: relative; transform-style: preserve-3d; border-radius: 4px 4px 6px 6px !important; transform: rotateX(-14deg); transform-origin: 50% 100%;
+  box-shadow: inset 0 -10px 18px -10px rgba(0, 30, 60, .35), 0 16px 22px -14px rgba(0, 30, 60, .55) !important; }
+.hbu-block::before { content: ""; position: absolute; left: -1px; right: -1px; bottom: 100%; height: 22px; transform-origin: 50% 100%; transform: rotateX(78deg);
+  border-radius: 6px 6px 0 0; background: linear-gradient(180deg, rgba(190, 228, 255, .75), rgba(120, 190, 245, .55)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8); }
+.hbu-pall[data-plats="1"] .hbu-block::before { background: linear-gradient(180deg, rgba(255, 236, 170, .95), rgba(240, 196, 90, .75)); }
+.hbu-pall[data-plats="3"] .hbu-block::before { background: linear-gradient(180deg, rgba(240, 200, 165, .8), rgba(205, 140, 95, .6)); }
+.hbu-pall[data-plats="2"] .hbu-block::before { background: linear-gradient(180deg, rgba(240, 244, 250, .9), rgba(190, 200, 215, .7)); }
+.hbu-block span { text-shadow: 0 1px 0 rgba(255, 255, 255, .4), 0 -1px 0 rgba(0, 0, 0, .25); }
+.hbu-pall .hbu-block { animation: hbu-res .9s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: calc(var(--n) * 120ms + 150ms); }
+@keyframes hbu-res { from { transform: rotateX(-14deg) scaleY(0); } to { transform: rotateX(-14deg) scaleY(1); } }
+.hbu-medalj { transform-style: preserve-3d; animation: hbu-mynt 6s cubic-bezier(.4, 0, .2, 1) infinite !important; animation-delay: calc(var(--n, 0) * .4s + .6s) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 0 0 2px rgba(255, 255, 255, .25), 0 8px 16px -6px rgba(0, 0, 0, .45) !important; }
+@keyframes hbu-mynt { 0%, 70% { transform: rotateY(0); } 85% { transform: rotateY(200deg) translateY(-6px); } 100% { transform: rotateY(360deg); } }
+.hbu-strale { position: absolute; left: 50%; top: -30px; width: 160px; height: 230px; margin-left: -80px; z-index: 0; pointer-events: none; transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgba(255, 236, 170, .45), rgba(255, 236, 170, 0) 85%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  filter: blur(3px); animation: hbu-strale 5s ease-in-out infinite alternate; mix-blend-mode: screen; }
+@keyframes hbu-strale { from { transform: rotate(-9deg); opacity: .7; } to { transform: rotate(9deg); opacity: 1; } }
+.hbu-konfetti { position: absolute; inset: -10px 0 30% 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.hbu-konfetti i { position: absolute; top: -12px; left: calc(var(--x) * 1%); width: 6px; height: 10px; border-radius: 1.5px; opacity: 0;
+  background: #3cadff; animation: hbu-konf 3.4s linear infinite; animation-delay: calc(var(--d) * 1s); }
+.hbu-konfetti i:nth-child(4n+1) { background: #f3c552; } .hbu-konfetti i:nth-child(4n+2) { background: #ffffff; } .hbu-konfetti i:nth-child(4n+3) { background: #005fa5; width: 5px; height: 5px; border-radius: 50%; }
+@keyframes hbu-konf { 0% { opacity: 0; transform: translateY(0) rotate(0) rotateY(0); } 10% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(170px) rotate(320deg) rotateY(540deg); } }
+.hbu-pris { position: relative; overflow: hidden; isolation: isolate; }
+.hbu-pris::after { content: ""; position: absolute; inset: -40% auto -40% 0; width: 34%; z-index: 2; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 236, 180, .22) 45%, rgba(255, 255, 255, .38) 50%, rgba(255, 236, 180, .22) 55%, transparent);
+  transform: translateX(-140%) skewX(-18deg); animation: hbu-svep 6s cubic-bezier(.45, 0, .2, 1) infinite 1.6s; }
+.hbu-pokalplats-stor { width: 64px; height: 72px; grid-row: auto; }
+.hbu-pokalplats-stor .hbu-pokal { width: 64px !important; height: 72px !important; position: relative; z-index: 1; transform-origin: 50% 90%; animation: hbu-pokal 4.2s ease-in-out infinite !important; }
+@media (prefers-reduced-motion: reduce) { .hbu-block, .hbu-medalj, .hbu-strale, .hbu-konfetti i, .hbu-pris::after, .hbu-pokalplats-stor .hbu-pokal { animation: none !important; } .hbu-konfetti { display: none; } }
+.hbu-konfetti { z-index: 0 !important; }
+
+/* 09b prispallen, finslipad: ingen spegelvänd siffra (myntsnurren ersatt av ett glanssvep), lådorna utan vridning (ingen klippt kant) med
+   ovansidan som trapets i perspektiv och skuggad framsida, strålkastaren inne i pallen, finare konfetti bakom namnen */
+.hbu-pallen { perspective: none; padding: 22px 4px 0; overflow: hidden; border-radius: 16px; }
+.hbu-pall { transform-style: flat; position: relative; z-index: 2; }
+.hbu-block { transform: none !important; margin-top: 16px !important; border-radius: 3px 3px 10px 10px !important; overflow: visible;
+  background: linear-gradient(180deg, rgba(60, 173, 255, .32), rgba(0, 95, 165, .14)) !important; border: 1px solid rgba(200, 232, 255, .18) !important; border-top: 0 !important;
+  box-shadow: inset 10px 0 14px -10px rgba(255, 255, 255, .18), inset -10px 0 14px -10px rgba(0, 20, 40, .35), 0 18px 24px -16px rgba(0, 20, 40, .6) !important; }
+.hbu-block::before { left: 0; right: 0; bottom: 100%; height: 12px; transform: none !important; border-radius: 0;
+  clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); box-shadow: none; }
+.hbu-pall[data-plats="1"] .hbu-block { background: linear-gradient(180deg, rgba(243, 197, 82, .42), rgba(243, 197, 82, .1)) !important; border-color: rgba(255, 220, 130, .35) !important; }
+.hbu-pall[data-plats="3"] .hbu-block { background: linear-gradient(180deg, rgba(205, 140, 95, .32), rgba(150, 90, 50, .1)) !important; }
+.hbu-pall[data-plats="2"] .hbu-block { background: linear-gradient(180deg, rgba(210, 220, 232, .28), rgba(150, 165, 185, .08)) !important; }
+body[data-hb-lage] .hbu-pall[data-mitt] .hbu-block { outline: 0; box-shadow: 0 0 0 1.5px var(--hbu-bla), 0 0 18px -2px color-mix(in srgb, var(--hbu-bla) 60%, transparent), 0 18px 24px -16px rgba(0, 20, 40, .6) !important; }
+@keyframes hbu-res { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+.hbu-pall .hbu-block { transform-origin: 50% 100%; animation: hbu-res .8s cubic-bezier(.2, 1.25, .4, 1) both !important; animation-delay: calc(var(--n) * 120ms + 150ms) !important; }
+.hbu-medalj { position: relative; overflow: hidden; animation: hbu-guppa 3.6s ease-in-out infinite !important; animation-delay: calc(var(--n, 0) * .5s) !important; }
+.hbu-medalj::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .85) 50%, transparent 65%);
+  transform: translateX(-120%); animation: hbu-glans-svep 4.5s ease-in-out infinite; animation-delay: inherit; }
+@keyframes hbu-guppa { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes hbu-glans-svep { 0%, 60% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+.hbu-strale { top: 0; width: 130px; margin-left: -65px; height: 100%; z-index: 1; filter: blur(4px);
+  background: linear-gradient(180deg, rgba(255, 232, 160, .38), rgba(255, 232, 160, 0) 92%); animation: hbu-strale 6s ease-in-out infinite alternate; }
+@keyframes hbu-strale { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.hbu-konfetti { inset: 0; z-index: 0 !important; }
+.hbu-konfetti i { width: 4px; height: 7px; animation-duration: 4.6s; }
+.hbu-konfetti i:nth-child(4n+3) { width: 4px; height: 4px; }
+@media (prefers-reduced-motion: reduce) { .hbu-medalj::after { animation: none !important; } }
+
+/* 10 stängknappen i arken: iOS-glas i stället för en grå platta – ljust läge = tonad grå med mörkt kryss, Aktiv = rökt glas med vitt kryss */
+.ark [data-stang-ark].ikonknapp { width: 34px !important; height: 34px !important; border-radius: 50% !important; border: 0 !important;
+  background: rgba(118, 118, 128, .14) !important; color: #3c4a58 !important; box-shadow: none !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: transform .2s cubic-bezier(.3, 1.4, .5, 1), background .2s; }
+.ark [data-stang-ark].ikonknapp svg { width: 15px !important; height: 15px !important; stroke-width: 2.6; }
+body[data-hb-lage="aktiv"] .ark [data-stang-ark].ikonknapp { background: rgba(200, 225, 255, .14) !important; color: rgba(240, 247, 255, .92) !important;
+  box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .25) !important; }
+.ark [data-stang-ark].ikonknapp:hover { background: rgba(118, 118, 128, .22) !important; }
+body[data-hb-lage="aktiv"] .ark [data-stang-ark].ikonknapp:hover { background: rgba(200, 225, 255, .22) !important; }
+.ark [data-stang-ark].ikonknapp:active { transform: scale(.88); }
+
+/* 11 tipset i Kropp ("Tryck där det känns"): ljust glas med blå pekande prick som pulserar, i stället för en tung mörk kapsel */
+body[data-hb-lage] .tryck-tips.kv-tips { background: rgba(255, 255, 255, .72) !important; color: #002d4d !important; border: .5px solid rgba(255, 255, 255, .9) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); font-weight: 600 !important; letter-spacing: -.01em;
+  box-shadow: 0 8px 24px -10px rgba(0, 45, 77, .45), inset 0 .5px 0 #fff !important; padding: 9px 16px 9px 12px !important; gap: 9px !important; }
+body[data-hb-lage] .tryck-tips.kv-tips > i { width: 10px !important; height: 10px !important; border-radius: 50% !important; background: #005fa5 !important; position: relative; flex: none;
+  box-shadow: 0 0 0 0 rgba(0, 95, 165, .5); animation: hbios-tips 1.8s ease-out infinite !important; }
+.tryck-tips.kv-tips > i::before, .tryck-tips.kv-tips > i::after { display: none !important; }
+@keyframes hbios-tips { 0% { box-shadow: 0 0 0 0 rgba(0, 95, 165, .45); } 100% { box-shadow: 0 0 0 9px rgba(0, 95, 165, 0); } }
+@media (prefers-reduced-motion: reduce) { .tryck-tips.kv-tips > i { animation: none !important; } }
+
+/* 12 smärtdagbokens kurva: mjuk linje med glöd, siffror på stödlinjerna, en prick per dag, idag pulserar */
+.dagbok-mjuk { width: 100%; height: auto; overflow: visible; display: block; }
+.dagbok-mjuk .dagbok-stod { stroke: currentColor; stroke-opacity: .12; stroke-width: 1; stroke-dasharray: 2 4; }
+.dagbok-mjuk .dagbok-skala { fill: currentColor; fill-opacity: .45; font: 600 8.5px/1 var(--font-siffror, ui-rounded, system-ui); font-variant-numeric: tabular-nums; }
+.dagbok-mjuk .dagbok-idag { stroke: currentColor; stroke-opacity: .22; stroke-width: 1; }
+.dagbok-mjuk .dagbok-glod { fill: none; stroke: currentColor; stroke-opacity: .14; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.dagbok-mjuk .dagbok-linje { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.dagbok-mjuk .dagbok-prick { fill: currentColor; fill-opacity: .55; }
+.dagbok-mjuk .dagbok-nu { fill: #fff; stroke: currentColor; stroke-width: 3; }
+.dagbok-mjuk .dagbok-puls { fill: currentColor; opacity: .5; transform-box: fill-box; transform-origin: center; animation: hbios-dbpuls 2s ease-out infinite; }
+@keyframes hbios-dbpuls { from { transform: scale(1); opacity: .5; } to { transform: scale(3); opacity: 0; } }
+.kv-dagbok .kv-axel { margin-left: 18px; }
+@media (prefers-reduced-motion: reduce) { .dagbok-mjuk .dagbok-puls { animation: none; opacity: 0; } }
+body[data-hb-lage] .tryck-tips.kv-tips, body[data-hb-lage] .tryck-tips.kv-tips * { color: #002d4d !important; }
+body[data-hb-lage] .tryck-tips.kv-tips::before { color: #005fa5; opacity: 1; }
+
+/* 13 avataren i Kropp lite högre (användaren: "dra upp avataren lite") – fötterna fria från tipset, etiketterna följer med */
+body[data-tema="handelsbanken"] .kv-scen > [data-kropp-plats] { translate: 0 -34px; }

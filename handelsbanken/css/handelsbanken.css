@@ -1,0 +1,187 @@
+/* Handelsbanken × Uperformance – lagret som laddas SIST (2026-12-13).
+   Handelsbankens stil (uppmätt på handelsbanken.se): primärblå #005fa5, djup marin #002d4d (rubriker, sidfoten, mörka ytor), ljusblå #3cadff
+   (knapp på mörk botten med marin text), ljusa blå ytor #c8e8ff/#eaf4f7, varm benvit botten #f6f5ee, ram #e7e5da, text #1e1c15/#67645f,
+   grön #0a7642/#0fb464 för positivt, röd #c40d38, gul #e8a33f. Platt och lugnt, knappar med liten radie och halvfet text, få skuggor.
+   Typsnittet är appens (systemtypsnittet/Inter) – bankens eget typsnitt används inte. Mint → blått i hela appen sköts av css/hb/* (genererade).
+   Avsnitt: 01 tokens · 02 typografi och knappar · 03 toner · 04 introt · 05 välkommen · 06 Idag · 07 korten · 08 ark · 09 Jag · 10 sidfoten · 11 rörelse */
+
+/* ---- 01 tokens ---- */
+body[data-tema="handelsbanken"] {
+  --hb-bla: #005fa5; --hb-marin: #002d4d; --hb-marin-2: #004173; --hb-natt: #001b2d; --hb-ljusbla: #3cadff;
+  --hb-ljus: #c8e8ff; --hb-is: #eaf4f7; --hb-ben: #f6f5ee; --hb-ram: #e7e5da; --hb-text: #1e1c15; --hb-dampad: #67645f;
+  --hb-gron: #0a7642; --hb-gron-2: #0fb464; --hb-rod: #c40d38; --hb-gul: #e8a33f; --hb-petrol: #017ab2; --hb-turkos: #42b5d7;
+  --accent: #3cadff; --accent-djup: #005fa5; --is: #9fd3ff; --petrol: #017ab2; --gul: #e8a33f; --rod: #e0566f;
+}
+body[data-tema="handelsbanken"][data-niva="elit"] {
+  --bg: #002d4d; --bg-2: #00243e; --yta: rgba(255, 255, 255, .06); --yta-2: rgba(255, 255, 255, .1); --yta-tat: #003a63;
+  --text: #ffffff; --text-2: rgba(255, 255, 255, .78); --text-3: rgba(255, 255, 255, .6);
+  --kant: rgba(255, 255, 255, .12); --kant-2: rgba(255, 255, 255, .2); --accent-text: #6cc2ff; --is-text: #9fd3ff;
+  --gul-text: #f5c56f; --rod-text: #ff99ad; --knapp-text: #002d4d; --spar: rgba(255, 255, 255, .12);
+  --kort-glans: linear-gradient(160deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02) 42%, rgba(60, 173, 255, .04));
+}
+body[data-tema="handelsbanken"][data-niva="motionar"] {
+  --bg: #f6f5ee; --bg-2: #eeece2; --yta: #ffffff; --yta-2: #f8f7f2; --yta-tat: #ffffff;
+  --text: #1e1c15; --text-2: #4f4c46; --text-3: #67645f;
+  --kant: #e7e5da; --kant-2: #d9d6c8; --accent-text: #005fa5; --is-text: #005fa5;
+  --gul-text: #7d5200; --rod-text: #c40d38; --knapp-text: #ffffff; --spar: rgba(0, 45, 77, .08);
+  --skugga: 0 1px 2px rgba(0, 45, 77, .05), 0 10px 26px -20px rgba(0, 45, 77, .28);
+  --kort-glans: linear-gradient(160deg, #fff, #fdfcf9);
+}
+body[data-tema="handelsbanken"][data-niva="motionar"] .fl { opacity: .45; }
+
+/* ---- 02 typografi och knappar ---- */
+body[data-tema="handelsbanken"] :is(h1, h2, h3) { font-weight: 700; letter-spacing: -.028em; }
+body[data-tema="handelsbanken"][data-niva="motionar"] :is(h1, h2, h3, .ios-titel) { color: var(--hb-marin); }
+body[data-tema="handelsbanken"] .knapp:not(.knapp-text) { border-radius: 8px !important; font-weight: 700 !important; letter-spacing: -.01em; }
+body[data-tema="handelsbanken"] .knapp-primar, body[data-tema="handelsbanken"] .knapp-primar.knapp-bred {
+  background: var(--hb-ljusbla) !important; color: var(--hb-marin) !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body[data-tema="handelsbanken"][data-niva="motionar"] .knapp-primar, body[data-tema="handelsbanken"][data-niva="motionar"] .knapp-primar.knapp-bred {
+  background: var(--hb-bla) !important; color: #fff !important; }
+body[data-tema="handelsbanken"] .knapp-primar::after { display: none; }
+body[data-tema="handelsbanken"] .knapp-primar:active { transform: scale(.98); }
+body[data-tema="handelsbanken"][data-niva="motionar"] .knapp-sek { background: #fff !important; box-shadow: inset 0 0 0 1px var(--hb-ram) !important; color: var(--hb-marin) !important; }
+body[data-tema="handelsbanken"] .skimmer { background: linear-gradient(100deg, #fff 10%, var(--hb-ljus) 40%, var(--hb-ljusbla) 55%, #fff 80%); background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+body[data-tema="handelsbanken"][data-niva="motionar"] .skimmer { background: linear-gradient(100deg, var(--hb-bla), var(--hb-petrol)); -webkit-background-clip: text; background-clip: text; }
+body[data-tema="handelsbanken"] .knapp-glitter :is(.kg-gnista, .kg-ram, .kg-svep) { display: none; }
+
+/* ---- 03 toner: positivt är grönt, varning rött som hos banken ---- */
+body[data-tema="handelsbanken"][data-niva="motionar"] .chip[data-ton="ok"] { color: var(--hb-gron); background: rgba(15, 180, 100, .1); border-color: rgba(10, 118, 66, .22); }
+body[data-tema="handelsbanken"][data-niva="elit"] .chip[data-ton="ok"] { color: #6fe0a8; background: rgba(15, 180, 100, .14); border-color: rgba(15, 180, 100, .3); }
+body[data-tema="handelsbanken"][data-niva="motionar"] .ikonruta:not([data-ton]) { color: var(--hb-bla); background: var(--hb-is); border-color: rgba(0, 95, 165, .12); }
+body[data-tema="handelsbanken"][data-niva="motionar"] .kort { border: 1px solid var(--hb-ram); }
+
+/* ---- 04 introt: marin botten, kontorens ljus tänds och knyts ihop till ett nät (hbscen.js) som drar sig samman till ordmärket ---- */
+body[data-tema="handelsbanken"] .hb-splash { background: radial-gradient(120% 80% at 50% 38%, #004173 0%, #002d4d 55%, #001b2d 100%); }
+.hb-splash :is(.intro-norrsken, .intro-partiklar, .intro-golv, .komet, .splash-puls) { display: none !important; }
+.hb-s-topp { position: absolute; left: 0; right: 0; bottom: calc(50% + 92px); display: grid; justify-items: center; gap: 22px; }
+.hb-s-logga { position: relative; display: block; width: min(300px, 76vw); overflow: hidden; }
+.hb-s-fonster { display: block; overflow: hidden; transform: translateX(-101%); animation: hb-fonster 1.1s cubic-bezier(.65, 0, .25, 1) 3.45s forwards; }
+.hb-s-fonster img { display: block; width: 100%; height: auto; transform: translateX(101%); animation: hb-motfonster 1.1s cubic-bezier(.65, 0, .25, 1) 3.45s forwards; }
+.hb-s-x { display: flex; align-items: center; gap: 12px; color: rgba(200, 232, 255, .85); opacity: 0; animation: hb-tona .7s ease 4.15s forwards; }
+.hb-s-x b { font: 300 22px/1 var(--font-brod); }
+.hb-s-x i { display: block; width: 34px; height: 1px; background: rgba(200, 232, 255, .45); transform: scaleX(0); animation: hb-linje .8s var(--mjuk) 4.2s forwards; }
+.hb-s-x i:first-child { transform-origin: right; } .hb-s-x i:last-child { transform-origin: left; }
+.hb-splash .splash-mark { width: 104px; height: 104px; color: #fff; }
+.hb-splash .splash-ring { stroke: #ffffff !important; filter: none !important; animation-delay: 4.3s !important; }
+.hb-splash .splash-spar { stroke: rgba(200, 232, 255, .14); opacity: 0; animation: hb-tona .6s ease 4.2s forwards; }
+.hb-splash .splash-u { fill: #fff; animation-delay: 4.85s !important; }
+.hb-splash .splash-halo { animation-delay: 5.1s !important; opacity: 0; background: radial-gradient(circle, rgba(60, 173, 255, .22), transparent 68%) !important; }
+.hb-splash .splash-mark::after { animation-delay: 5.3s !important; }
+.hb-splash .splash-ord { top: calc(50% + 78px); }
+.hb-splash .splash-ord svg { color: #fff; animation-delay: 5.05s !important; }
+.hb-splash .splash-ord p { color: var(--hb-ljus); letter-spacing: .26em; }
+.hb-splash .splash-ord p span { animation-delay: calc(5.35s + var(--k) * 24ms) !important; }
+.hb-s-not { position: absolute; left: 24px; right: 24px; bottom: calc(var(--botten) + 60px); margin: 0; text-align: center; font: 500 11.5px/1.4 var(--font-brod); color: rgba(255, 255, 255, .62);
+  opacity: 0; animation: hb-tona .8s ease 5.7s forwards; }
+.hb-splash .intro-laddar i { background: linear-gradient(90deg, var(--hb-ljus), var(--hb-ljusbla)); animation-duration: 6s !important; }
+.hb-s-karta { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hb-s-karta[data-still] { opacity: .5; }
+.hb-splash[data-oppnar] .hb-s-karta { opacity: 0; transition: opacity .4s; }
+.hb-splash[data-oppnar] :is(.hb-s-topp, .hb-s-not) { animation: hb-ut .45s var(--mjuk) forwards; }
+@keyframes hb-fonster { to { transform: translateX(0); } }
+@keyframes hb-motfonster { to { transform: translateX(0); } }
+@keyframes hb-tona { to { opacity: 1; } }
+@keyframes hb-linje { to { transform: scaleX(1); } }
+@keyframes hb-ut { to { opacity: 0; transform: translateY(-8px); } }
+
+/* ---- 05 välkommen ---- */
+/* de förifyllda besvären hör till frågan om kroppen – på välkommen står kroppen utan etiketter (de krockade med rubrikerna Pauser/Sömn) */
+body[data-tema="handelsbanken"] .valkommen-kropp :is(.kr-chip, .kr-ledare) { display: none; }
+.hb-marke { display: inline-grid !important; gap: 4px; justify-items: start; }
+.hb-marke img { width: 150px !important; height: auto; display: block; }
+.hb-marke small { font: 600 11px/1 var(--font-brod); letter-spacing: .08em; color: var(--hb-ljus) !important; }
+.hb-v-not { margin-top: 10px !important; font-size: 12px !important; line-height: 1.4 !important; color: rgba(255, 255, 255, .62) !important; }
+body[data-tema="handelsbanken"] .bana-chip svg { color: var(--hb-ljusbla); }
+
+/* ---- 06 Idag: loggbrickan i sidhuvudet ---- */
+.hb-huvud-logga { display: inline-flex !important; align-items: center; gap: 9px; width: auto !important; height: auto !important; padding: 7px 14px !important; border-radius: 8px !important; color: var(--hb-marin); }
+.hb-huvud-logga img { display: block; height: 13px; width: auto; }
+.hb-huvud-logga i { font: 400 13px/1 var(--font-brod); font-style: normal; color: var(--hb-dampad); }
+.hb-huvud-logga svg { display: block; width: 58px; height: 18px; color: var(--hb-marin); }
+
+/* ---- 07 korten: pauser, återhämtning, utmaningen ---- */
+.hb-text { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: var(--text-2); }
+.hb-text b { color: var(--text); }
+.hb-paus-rad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 2px 0 14px; }
+.hb-paus-rad i { display: grid; place-items: center; height: 34px; border-radius: 8px; background: var(--spar); color: transparent; }
+.hb-paus-rad i[data-pa] { background: var(--hb-bla); color: #fff; animation: hb-pop .45s var(--fjader, ease) both; animation-delay: calc(var(--n) * 60ms); }
+body[data-niva="elit"] .hb-paus-rad i[data-pa] { background: var(--hb-ljusbla); color: var(--hb-marin); }
+.hb-paus-rad svg { width: 16px; height: 16px; } .hb-paus-rad svg use { stroke-width: 2.6; }
+.hb-knappar { display: grid; gap: 10px; }
+.hb-knappar-tva { grid-template-columns: 1fr 1fr; }
+.hb-knapp { width: 100%; min-height: 46px !important; padding: 0 14px !important; font-size: 15px !important; }
+.hb-knapp svg { width: 18px; height: 18px; }
+.hb-pamin { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 2px; font-size: 14px; font-weight: 600; color: var(--text-2); text-align: left; }
+.hb-pamin > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+.hb-pamin svg { width: 17px; height: 17px; color: var(--accent-text); }
+.hb-ater-tal { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.hb-ater-tal > div { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--yta-2); }
+.hb-ater-tal b { display: block; font-size: 22px; line-height: 1; } .hb-ater-tal b small { font-size: 12px; color: var(--text-3); font-weight: 600; }
+.hb-ater-tal span > small { display: block; margin-top: 3px; font-size: 12px; color: var(--text-3); }
+.hb-topp { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
+.hb-topp li { display: grid; grid-template-columns: 24px minmax(0, 1fr) 56px 64px; align-items: center; gap: 10px; min-height: 40px; padding: 4px 8px; border-radius: 8px; }
+.hb-topp li[data-mitt] { background: var(--hb-is); }
+body[data-niva="elit"] .hb-topp li[data-mitt] { background: rgba(60, 173, 255, .14); }
+.hb-plats { font-weight: 800; color: var(--text-3); text-align: center; }
+.hb-topp li:first-child .hb-plats { color: var(--hb-gul); }
+.hb-namn { min-width: 0; font-weight: 700; font-size: 14px; line-height: 1.25; }
+.hb-namn small { display: block; font-weight: 600; font-size: 11.5px; color: var(--accent-text); }
+.hb-topp-hel .hb-namn small { color: var(--text-3); }
+.hb-stapel { height: 6px; border-radius: 3px; background: var(--spar); overflow: hidden; }
+.hb-stapel i { display: block; height: 100%; border-radius: 3px; background: var(--hb-bla); transform-origin: left; }
+body[data-niva="elit"] .hb-stapel i { background: var(--hb-ljusbla); }
+.hb-topp b { font-size: 15px; text-align: right; white-space: nowrap; } .hb-topp b small { font-size: 11px; color: var(--text-3); }
+.hb-lank { display: inline-flex; align-items: center; gap: 4px; padding: 0 !important; min-height: 40px !important; }
+.hb-lank svg { width: 15px; height: 15px; }
+.hb-fot { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; font-size: 12px; line-height: 1.4; color: var(--text-3); }
+.hb-fot svg { flex: none; width: 15px; height: 15px; margin-top: 1px; }
+
+.hb-kontor-val { display: flex; flex-wrap: wrap; gap: 8px; }
+.hb-kontor-val .chip { min-height: 40px; }
+
+/* ---- 08 arken: mikropausen ---- */
+.hb-tid { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; margin: 4px 0 14px; }
+.hb-tid-spar { height: 8px; border-radius: 4px; background: var(--spar); overflow: hidden; }
+.hb-tid-spar i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.hb-tid span { font: 700 20px/1 var(--font-siffror, inherit); min-width: 46px; text-align: right; }
+.hb-ovn { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.hb-ovn-rad { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 10px; background: var(--yta-2); text-align: left; }
+.hb-ovn-rad b { display: block; font-size: 15px; } .hb-ovn-rad small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--text-2); }
+.hb-bock { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--kant-2); color: transparent; transition: background .25s, color .25s; }
+.hb-bock svg { width: 14px; height: 14px; } .hb-bock svg use { stroke-width: 2.8; }
+.hb-ovn-rad[aria-pressed="true"] .hb-bock { background: var(--hb-gron-2); color: #fff; box-shadow: none; }
+
+/* ---- 09 Jag ---- */
+.hb-jg-arbetsgivare .chip { white-space: nowrap; }
+.hb-sc-notis { align-items: flex-start; }
+
+/* ---- 10 sidfoten i slutet av varje flik: marin som bankens sidfot, stort vitt ordmärke ---- */
+.hb-slut { margin: 28px calc(var(--sida, 20px) * -1) 0; padding: 30px var(--sida, 20px) 26px; background: var(--hb-marin); color: #fff; display: grid; gap: 14px; }
+.hb-slut img { display: block; width: 100%; max-width: 330px; height: auto; }
+.hb-slut-rad { display: flex; align-items: center; gap: 10px; font: 600 13px/1.3 var(--font-brod); color: var(--hb-ljus); }
+.hb-slut-rad svg { width: 74px; height: 23px; color: #fff; }
+.hb-slut p { margin: 0; font-size: 12px; line-height: 1.45; color: rgba(255, 255, 255, .66); }
+body[data-niva="elit"] .hb-slut { background: var(--hb-natt); }
+
+/* ---- 11 rörelse ---- */
+@keyframes hb-pop { from { opacity: 0; transform: scale(.6); } }
+@media (prefers-reduced-motion: reduce) {
+  .hb-s-fonster, .hb-s-fonster img { transform: none !important; animation: none !important; }
+  .hb-s-x, .hb-s-not { opacity: 1; animation: none !important; }
+  .hb-s-x i { transform: none; animation: none !important; }
+  .hb-paus-rad i[data-pa] { animation: none; }
+}
+
+/* ---- 12 smala telefoner: loggbrickan får inte trycka ut profilbilden (320 px) ---- */
+body[data-tema="handelsbanken"] .valkomst-text { min-width: 0; }
+@media (max-width: 360px) {
+  .hb-huvud-logga { gap: 7px; padding: 6px 10px !important; }
+  .hb-huvud-logga img { height: 11px; }
+  .hb-huvud-logga svg { width: 46px; height: 15px; }
+}
+body[data-tema="handelsbanken"] .vt-idag-rad { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+body[data-tema="handelsbanken"] .vt-idag-knapp > span:last-child { max-width: 100%; hyphens: auto; overflow-wrap: anywhere; }
+/* introts märke (glasskivan bakom U:et) syns först när nätet har blivit ordmärket – annars låg skivan mitt i kartan */
+.hb-splash .splash-mark { opacity: 0; animation: hb-tona .7s ease 4.1s forwards; }
+@media (prefers-reduced-motion: reduce) { .hb-splash .splash-mark { opacity: 1; animation: none; } }

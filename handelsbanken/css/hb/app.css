@@ -1,0 +1,91 @@
+/* GENERERAD ur app.css av _underlag/handelsbanken-modell/hb-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter app.css. */
+body:where([data-tema="handelsbanken"]) { --accent: #70c1ff; --accent-djup: #00508a; }
+body[data-niva="elit"]:where([data-tema="handelsbanken"]) { --accent-text: #70c1ff; --kort-glans: linear-gradient(160deg, rgba(246, 244, 239, .09), rgba(246, 244, 239, .02) 42%, rgba(112, 193, 255, .03)); }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) { --accent-text: #00508a; }
+:where(body[data-tema="handelsbanken"]) .fl-3 { background: radial-gradient(circle, rgba(112, 193, 255, .32), transparent 70%); }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .fl-2 { background: radial-gradient(circle, rgba(112, 193, 255, .4), transparent 70%); }
+:where(body[data-tema="handelsbanken"]) .knapp-primar { background: linear-gradient(180deg, #90cdff, var(--accent)); box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 12px 30px -10px rgba(112, 193, 255, .7); }
+:where(body[data-tema="handelsbanken"]) .chip[data-ton="ok"] { background: rgba(112, 193, 255, .12); border-color: rgba(112, 193, 255, .3); }
+:where(body[data-tema="handelsbanken"]) .chip-val[aria-pressed="true"] { box-shadow: 0 8px 22px -12px rgba(112, 193, 255, .9); }
+:where(body[data-tema="handelsbanken"]) .ring .bage { filter: drop-shadow(0 0 6px rgba(112, 193, 255, .35)); }
+:where(body[data-tema="handelsbanken"]) .ikonruta { background: rgba(112, 193, 255, .13); border: 1px solid rgba(112, 193, 255, .22); }
+:where(body[data-tema="handelsbanken"]) .reglage::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(112, 193, 255, .35), 0 6px 14px rgba(0, 0, 0, .3); }
+:where(body[data-tema="handelsbanken"]) .reglage::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(112, 193, 255, .35); }
+:where(body[data-tema="handelsbanken"]) .splash-ring { filter: drop-shadow(0 0 10px rgba(112, 193, 255, .55)); }
+:where(body[data-tema="handelsbanken"]) .splash-puls { border: 2px solid rgba(112, 193, 255, .6); }
+:where(body[data-tema="handelsbanken"]) .textfalt:focus { box-shadow: 0 0 0 4px rgba(112, 193, 255, .18); }
+:where(body[data-tema="handelsbanken"]) .val[aria-pressed="true"] { background: linear-gradient(135deg, rgba(112, 193, 255, .16), rgba(167, 210, 255, .06)), var(--yta); box-shadow: 0 10px 30px -18px rgba(112, 193, 255, .8); }
+:where(body[data-tema="handelsbanken"]) .hjul::after { background: rgba(112, 193, 255, .1); border: 1px solid rgba(112, 193, 255, .3); }
+:where(body[data-tema="handelsbanken"]) .segment-markor { box-shadow: 0 8px 20px -10px rgba(112, 193, 255, .9); }
+:where(body[data-tema="handelsbanken"]) .tryck-tips i { box-shadow: 0 0 0 0 rgba(112, 193, 255, .6); }
+:where(body[data-tema="handelsbanken"]) .niva-motionar { background: radial-gradient(120% 90% at 100% 0, rgba(112, 193, 255, .55), transparent 55%), radial-gradient(90% 80% at 0 100%, rgba(167, 210, 255, .5), transparent 60%), #f6f4ef; box-shadow: 0 30px 60px -30px rgba(112, 193, 255, .55); }
+:where(body[data-tema="handelsbanken"]) .niva-motionar .niva-ikon { color: #00508a; }
+:where(body[data-tema="handelsbanken"]) .niva-elit { background: radial-gradient(110% 90% at 100% 0, rgba(58, 169, 201, .45), transparent 55%), radial-gradient(90% 80% at 0 100%, rgba(112, 193, 255, .28), transparent 60%), #0e1b29; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(112, 193, 255, .08) inset; }
+:where(body[data-tema="handelsbanken"]) .niva-elit .niva-ikon { background: rgba(112, 193, 255, .15); color: #70c1ff; border: 1px solid rgba(112, 193, 255, .35); }
+:where(body[data-tema="handelsbanken"]) .skapar-lista li[data-klar] { border-color: rgba(112, 193, 255, .35); }
+:where(body[data-tema="handelsbanken"]) .profilbild { box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px rgba(112, 193, 255, .5); }
+:where(body[data-tema="handelsbanken"]) .niva-markering { background: rgba(112, 193, 255, .13); border: 1px solid rgba(112, 193, 255, .28); }
+:where(body[data-tema="handelsbanken"]) .flik-markor { background: rgba(112, 193, 255, .12); border: 1px solid rgba(112, 193, 255, .18); }
+:where(body[data-tema="handelsbanken"]) .flikrad .flik-plus { background: linear-gradient(160deg, #9ed3ff, var(--accent) 55%, #38a8f9); box-shadow: 0 14px 28px -10px rgba(112, 193, 255, .9), 0 0 0 5px var(--bg); }
+:where(body[data-tema="handelsbanken"]) .staplar span { background: linear-gradient(180deg, var(--accent), rgba(112, 193, 255, .35)); }
+:where(body[data-tema="handelsbanken"]) .tips-kort .bild { background: radial-gradient(circle, var(--t, rgba(112, 193, 255, .5)), transparent 70%); }
+:where(body[data-tema="handelsbanken"]) .paketrad span[data-vald] { background: linear-gradient(160deg, #9ed3ff, var(--accent)); box-shadow: 0 10px 22px -12px rgba(112, 193, 255, .9); }
+:where(body[data-tema="handelsbanken"]) .percentil { background: linear-gradient(90deg, rgba(229, 103, 79, .35), rgba(240, 181, 69, .35) 30%, rgba(112, 193, 255, .45) 60%, rgba(167, 210, 255, .5)); }
+:where(body[data-tema="handelsbanken"]) .trappsteg { background: linear-gradient(90deg, rgba(112, 193, 255, calc(.06 + var(--s) * .22)), rgba(167, 210, 255, .05)), var(--yta-2); }
+body[data-niva="elit"]:where([data-tema="handelsbanken"]) .ring .varde b { text-shadow: 0 0 24px rgba(112, 193, 255, .4); }
+:where(body[data-tema="handelsbanken"]) .toast { box-shadow: 0 14px 30px -12px rgba(112, 193, 255, .8); }
+:where(body[data-tema="handelsbanken"]) .kropp-reserv .silhuett { fill: rgba(112, 193, 255, .08); stroke: rgba(112, 193, 255, .7); }
+:where(body[data-tema="handelsbanken"]) .vecka-dag[data-idag] { background: linear-gradient(170deg, #9ed3ff, var(--accent)); box-shadow: 0 10px 24px -12px rgba(112, 193, 255, .9); }
+:where(body[data-tema="handelsbanken"]) .fokus-knapp { background: rgba(112, 193, 255, .14); border: 1px solid rgba(112, 193, 255, .3); }
+:where(body[data-tema="handelsbanken"]) .fokus-sken { background: radial-gradient(circle, rgba(112, 193, 255, .45), transparent 65%); }
+:where(body[data-tema="handelsbanken"]) .match-status i { box-shadow: 0 0 0 0 rgba(112, 193, 255, .6); }
+:where(body[data-tema="handelsbanken"]) .resa li[data-lage="nu"] .resa-prick { box-shadow: 0 0 0 5px rgba(112, 193, 255, .15); }
+:where(body[data-tema="handelsbanken"]) .intro-norrsken i:nth-child(2) { background: radial-gradient(circle, rgba(112, 193, 255, .4), transparent 70%); }
+:where(body[data-tema="handelsbanken"]) .splash-ring { filter: drop-shadow(0 0 12px rgba(112, 193, 255, .6)); }
+:where(body[data-tema="handelsbanken"]) .komet { background: radial-gradient(circle, #fff 0 25%, #9ed3ff 40%, rgba(112, 193, 255, 0) 70%); box-shadow: 0 0 18px 6px rgba(112, 193, 255, .55); }
+:where(body[data-tema="handelsbanken"]) .splash-halo { background: radial-gradient(circle, rgba(112, 193, 255, .32), transparent 62%); }
+:where(body[data-tema="handelsbanken"]) .jag-hjalte { background: radial-gradient(120% 70% at 50% 0, rgba(112, 193, 255, .2), transparent 60%), radial-gradient(90% 60% at 100% 100%, rgba(167, 210, 255, .16), transparent 60%), var(--yta); }
+body[data-niva="elit"]:where([data-tema="handelsbanken"]) .jag-hjalte { background: radial-gradient(120% 70% at 50% 0, rgba(58, 169, 201, .35), transparent 60%), radial-gradient(90% 60% at 100% 100%, rgba(112, 193, 255, .16), transparent 60%), linear-gradient(180deg, #13263a, #0e1b29); }
+:where(body[data-tema="handelsbanken"]) .jag-ring { background: conic-gradient(from 0deg, var(--is), var(--accent), rgba(112, 193, 255, 0) 60%, var(--is)); }
+:where(body[data-tema="handelsbanken"]) .jag-bild { box-shadow: inset 0 -6px 14px rgba(0, 80, 138, .25); }
+:where(body[data-tema="handelsbanken"]) .jag-trend { background: rgba(112, 193, 255, .12); }
+:where(body[data-tema="handelsbanken"]) .medalj[data-klar] .medalj-skiva { background: radial-gradient(circle at 32% 25%, #fff, transparent 42%), conic-gradient(from 210deg, #a7d2ff, #70c1ff, #3aa9c9, #a7d2ff); box-shadow: 0 10px 22px -10px rgba(112, 193, 255, .9), inset 0 -4px 10px rgba(0, 80, 138, .3); }
+:where(body[data-tema="handelsbanken"]) .upplagg-val[aria-pressed="true"] { box-shadow: 0 14px 30px -18px rgba(112, 193, 255, .9); }
+:where(body[data-tema="handelsbanken"]) .mini-motionar { background: radial-gradient(90% 60% at 100% 0, rgba(112, 193, 255, .45), transparent 60%), #f6f4ef; }
+:where(body[data-tema="handelsbanken"]) .mini-ring { border: 4px solid #70c1ff; }
+:where(body[data-tema="handelsbanken"]) .online { box-shadow: 0 0 0 0 rgba(112, 193, 255, .6); }
+:where(body[data-tema="handelsbanken"]) .idag-sken { background: radial-gradient(circle, rgba(112, 193, 255, .28), rgba(167, 210, 255, .12) 45%, transparent 70%); }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .idag-sken { background: radial-gradient(circle, rgba(112, 193, 255, .35), rgba(167, 210, 255, .2) 45%, transparent 70%); }
+body[data-niva="elit"]:where([data-tema="handelsbanken"]) .trio-bage[data-n="0"] { filter: drop-shadow(0 0 8px rgba(112, 193, 255, .55)); }
+:where(body[data-tema="handelsbanken"]) .trio-mitt .status { background: rgba(112, 193, 255, .14); }
+:where(body[data-tema="handelsbanken"]) .trio-forklaring i { background: linear-gradient(135deg, #9ed3ff, #32a0f0); }
+:where(body[data-tema="handelsbanken"]) .humor { background: var(--h, #70c1ff); box-shadow: inset 0 -4px 8px rgba(0, 0, 0, .12), 0 8px 16px -8px var(--h, #70c1ff); }
+:where(body[data-tema="handelsbanken"]) .humor[data-k="toppen"] { --h: #70c1ff; }
+:where(body[data-tema="handelsbanken"]) .humor[data-k="bra"] { --h: #94cfff; }
+:where(body[data-tema="handelsbanken"]) .minispark-yta { fill: rgba(112, 193, 255, .14); }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .idag-sken { background: radial-gradient(circle, rgba(112, 193, 255, .22), transparent 62%); }
+:where(body[data-tema="handelsbanken"]) .vecka-dag[data-idag] { background: linear-gradient(170deg, #b0dafd, var(--accent) 60%, #41afff); box-shadow: 0 10px 22px -10px rgba(112, 193, 255, .95), inset 0 1px 0 rgba(255, 255, 255, .6); }
+:where(body[data-tema="handelsbanken"]) .hud-ram i { border: 2px solid rgba(112, 193, 255, .55); }
+:where(body[data-tema="handelsbanken"]) .hud-pa { stroke: #70c1ff; filter: drop-shadow(0 0 3px rgba(112, 193, 255, .9)); }
+:where(body[data-tema="handelsbanken"]) .hud-bage { filter: drop-shadow(0 0 8px rgba(112, 193, 255, .7)); }
+:where(body[data-tema="handelsbanken"]) .hud-svep { background: conic-gradient(from 0deg, rgba(112, 193, 255, .28), transparent 18%); }
+:where(body[data-tema="handelsbanken"]) .hud-mitt b { text-shadow: 0 0 24px rgba(112, 193, 255, .55); }
+:where(body[data-tema="handelsbanken"]) .hud-mitt .status { background: #70c1ff; box-shadow: 0 0 16px rgba(112, 193, 255, .6); }
+:where(body[data-tema="handelsbanken"]) .hud-ruta em { color: #70c1ff; }
+:where(body[data-tema="handelsbanken"]) .hud-bars i { background: linear-gradient(180deg, #70c1ff, rgba(112, 193, 255, .25)); }
+:where(body[data-tema="handelsbanken"]) .tavla-siffror span { box-shadow: inset 0 -12px 16px -12px rgba(112, 193, 255, .25); }
+:where(body[data-tema="handelsbanken"]) .tavla-siffror b { color: #70c1ff; text-shadow: 0 0 12px rgba(112, 193, 255, .6); }
+:where(body[data-tema="handelsbanken"]) .tavla-siffror i { color: rgba(112, 193, 255, .6); }
+:where(body[data-tema="handelsbanken"]) .skala [data-steg="4"] { --c: #8dccff; }
+:where(body[data-tema="handelsbanken"]) .skala [data-steg="5"] { --c: #70c1ff; }
+:where(body[data-tema="handelsbanken"]) .sc-hjalte { background: radial-gradient(110% 80% at 100% 0, rgba(167, 210, 255, .3), transparent 60%), radial-gradient(80% 70% at 0 100%, rgba(112, 193, 255, .2), transparent 60%), var(--yta); }
+body[data-niva="elit"]:where([data-tema="handelsbanken"]) .sc-hjalte { background: radial-gradient(110% 80% at 100% 0, rgba(58, 169, 201, .34), transparent 60%), radial-gradient(80% 70% at 0 100%, rgba(112, 193, 255, .14), transparent 60%), linear-gradient(180deg, #13263a, #0e1b29); }
+:where(body[data-tema="handelsbanken"]) .bock-rad[aria-pressed="true"] > span:last-child { text-decoration-color: rgba(112, 193, 255, .7); }
+:where(body[data-tema="handelsbanken"]) .sc-resa-linje i { box-shadow: 0 0 10px rgba(112, 193, 255, .7); }
+:where(body[data-tema="handelsbanken"]) .sc-steg[data-lage="nu"] .sc-steg-prick { box-shadow: 0 0 0 6px rgba(112, 193, 255, .16); }
+:where(body[data-tema="handelsbanken"]) .sc-bokstav { background: linear-gradient(160deg, #9ed3ff, var(--accent)); }
+:where(body[data-tema="handelsbanken"]) .kv-scen::before { background: radial-gradient(circle, rgba(112, 193, 255, .16), transparent 65%); }
+:where(body[data-tema="handelsbanken"]) .kv-lage button[aria-pressed="true"] { background: linear-gradient(170deg, #b0dafd, var(--accent)); box-shadow: 0 8px 18px -10px rgba(112, 193, 255, .9); }
+:where(body[data-tema="handelsbanken"]) .kv-niva { background: rgba(112, 193, 255, .14); }
+:where(body[data-tema="handelsbanken"]) .kv-tom-ikon { background: rgba(112, 193, 255, .14); }
+:where(body[data-tema="handelsbanken"]) .ov-nr { background: linear-gradient(160deg, #9ed3ff, var(--accent)); }

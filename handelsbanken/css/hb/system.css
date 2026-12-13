@@ -1,0 +1,15 @@
+/* GENERERAD ur css/system.css av _underlag/handelsbanken-modell/hb-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/system.css. */
+body[data-niva="elit"]:where([data-tema="handelsbanken"]) { --toast-kant: rgba(112, 193, 255, .32); --markor-yta: rgba(112, 193, 255, .13); --markor-kant: rgba(112, 193, 255, .24); --plus-ring: rgba(112, 193, 255, .35); }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) { --markor-yta: rgba(0, 80, 138, .09); --markor-kant: rgba(0, 80, 138, .14); --plus-ring: rgba(0, 80, 138, .22); }
+:where(body[data-tema="handelsbanken"]) .knapp-primar { background: linear-gradient(180deg, #98d0ff, var(--accent) 70%); }
+:where(body[data-tema="handelsbanken"]) .chip-val[aria-pressed="true"] { background: linear-gradient(180deg, #98d0ff, var(--accent)); }
+:where(body[data-tema="handelsbanken"]) .segment-markor { background: linear-gradient(180deg, #98d0ff, var(--accent)); }
+:where(body[data-tema="handelsbanken"]) .reglage:active::-webkit-slider-thumb { box-shadow: 0 0 0 7px rgba(112, 193, 255, .28), 0 8px 18px rgba(0, 0, 0, .3); }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .reglage::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(112, 193, 255, .4), 0 4px 12px rgba(24, 54, 83, .25); }
+:where(body[data-tema="handelsbanken"]) .flikrad .flik-plus { background: radial-gradient(120% 90% at 30% 15%, #c0e2fb, var(--accent) 55%, #34a3f4); box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 -1px 0 rgba(11, 21, 32, .12) inset, 0 0 0 5px var(--plus-ring), 0 16px 30px -12px rgba(112, 193, 255, .85); }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .flikrad .flik-plus { box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 -1px 0 rgba(11, 21, 32, .1) inset, 0 0 0 5px var(--plus-ring), 0 14px 26px -12px rgba(0, 80, 138, .55); }
+:where(body[data-tema="handelsbanken"]) .pf-ring { border: 2px solid rgba(112, 193, 255, .9); box-shadow: 0 0 20px rgba(112, 193, 255, .6), inset 0 0 12px rgba(112, 193, 255, .4); }
+:where(body[data-tema="handelsbanken"]) .pf-karna { background: radial-gradient(circle, rgba(225, 240, 248, .9), rgba(112, 193, 255, .3) 40%, transparent 70%); }
+:where(body[data-tema="handelsbanken"]) .puls-fest b { background: linear-gradient(rgba(255, 255, 255, .95), rgba(112, 193, 255, 0)); }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .pf-ring { border-color: rgba(0, 80, 138, .7); box-shadow: 0 0 18px rgba(50, 160, 240, .45); }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .puls-fest b { background: linear-gradient(rgba(50, 160, 240, .9), rgba(50, 160, 240, 0)); }

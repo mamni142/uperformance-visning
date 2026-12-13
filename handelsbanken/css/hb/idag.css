@@ -1,0 +1,19 @@
+/* GENERERAD ur css/idag.css av _underlag/handelsbanken-modell/hb-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/idag.css. */
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .idag-vy .idag-hjalte { background: radial-gradient(90% 70% at 50% 38%, rgba(112, 193, 255, .12), transparent 70%), linear-gradient(180deg, #fff, #fcfbf8); }
+:where(body[data-tema="handelsbanken"]) .idag-vy .hud-ram i { border-color: rgba(112, 193, 255, .45); }
+:where(body[data-tema="handelsbanken"]) .idag-vy .match-status { background: rgba(112, 193, 255, .1); }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .idag-vy .minispark-linje { stroke: #228bd8; }
+:where(body[data-tema="handelsbanken"]) .dagband i { background: linear-gradient(180deg, var(--accent), rgba(112, 193, 255, .35)); }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .dagband i { background: linear-gradient(180deg, #32a0f0, rgba(50, 160, 240, .3)); }
+body[data-niva="elit"]:where([data-tema="handelsbanken"]) .idag-vy .acwr .zon-ok { filter: drop-shadow(0 0 6px rgba(112, 193, 255, .45)); }
+:where(body[data-tema="handelsbanken"]) .hud2 g[mask] { filter: drop-shadow(0 0 6px rgba(112, 193, 255, .55)); }
+:where(body[data-tema="handelsbanken"]) .hud-spets { fill: #eaf4f7; filter: drop-shadow(0 0 6px #70c1ff) drop-shadow(0 0 12px rgba(112, 193, 255, .6)); }
+:where(body[data-tema="handelsbanken"]) .acwr2 .zon-ok { filter: drop-shadow(0 0 6px rgba(112, 193, 255, .45)); }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .acwr2 .zon-ok { stroke: #32a0f0; }
+:where(body[data-tema="handelsbanken"]) .bento .staplar span { background: linear-gradient(180deg, #83c8ff, rgba(112, 193, 255, .3)); }
+:where(body[data-tema="handelsbanken"]) .minispark-yta { fill: rgba(112, 193, 255, .1); }
+:where(body[data-tema="handelsbanken"]) .vecka-prickar i[data-t="ci"][data-pass] { box-shadow: 0 0 0 2px rgba(112, 193, 255, .3); }
+:where(body[data-tema="handelsbanken"]) .dagband i { background: linear-gradient(90deg, #83c8ff, #4cb3ff) !important; }
+:where(body[data-tema="handelsbanken"]) .dagband i:last-child { box-shadow: 0 0 0 2px rgba(112, 193, 255, .35); }
+:where(body[data-tema="handelsbanken"]) .minispark-yta { fill: rgba(112, 193, 255, .1) !important; }
+:where(body[data-tema="handelsbanken"]) .minispark-linje { filter: drop-shadow(0 2px 6px rgba(112, 193, 255, .35)); }

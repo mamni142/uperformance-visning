@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#002d4d">
+<title>Handelsbanken × Uperformance – Friskvård för medarbetare · koncept</title>
+<meta name="description" content="Koncept av Uperformance – inte en officiell app från Handelsbanken. En hälsoapp för bankens medarbetare, visad i en iPhone.">
+<script>
+  // Visningssidan för Handelsbanken × Uperformance (2026-12-13). Bara ett koncept – ingen växel. Telefon/pekskärm → appen direkt.
+  if (matchMedia('(pointer: coarse) and (max-width: 900px)').matches && !matchMedia('(pointer: fine)').matches) location.replace('app.html');
+</script>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="../assets/typsnitt/typsnitt.css?v=1">
+<style>
+  :root { --bla: #005fa5; --marin: #002d4d; --marin-2: #004173; --natt: #001b2d; --ljusbla: #3cadff; --ljus: #c8e8ff; --mjuk: cubic-bezier(.16, 1, .3, 1); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { height: var(--vh, 100vh); overflow: hidden; display: grid; grid-template-columns: minmax(380px, 600px) auto minmax(370px, 420px); align-items: center; justify-content: center;
+    gap: clamp(32px, 3.4vw, 64px); padding: 24px 44px; color: #fff; font: 500 15px/1.55 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: radial-gradient(90% 70% at 70% 20%, #004173 0%, #002d4d 52%, #001b2d 100%); }
+  /* lugn rörlig botten: två mjuka ljus som glider (bara transform) */
+  .bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .bg i { position: absolute; width: 70vmax; height: 40vmax; border-radius: 50%; filter: blur(70px); opacity: .35; will-change: transform; }
+  .bg i:first-child { left: -20vmax; top: -10vmax; background: radial-gradient(closest-side, rgba(60, 173, 255, .55), transparent); animation: bg1 18s ease-in-out infinite alternate; }
+  .bg i:last-child { right: -25vmax; bottom: -15vmax; background: radial-gradient(closest-side, rgba(66, 181, 215, .4), transparent); animation: bg2 22s ease-in-out infinite alternate; }
+  @keyframes bg1 { to { transform: translate3d(14vmax, 8vmax, 0); } }
+  @keyframes bg2 { to { transform: translate3d(-12vmax, -6vmax, 0); } }
+
+  .text > * { animation: upp .9s var(--mjuk) both; animation-delay: calc(var(--n, 0) * 70ms + .2s); }
+  @keyframes upp { from { opacity: 0; transform: translateY(14px); } }
+  .loggor { display: flex; align-items: center; gap: 14px; }
+  .loggor img { height: 22px; width: auto; display: block; }
+  .loggor span { color: var(--ljus); font-weight: 300; font-size: 20px; }
+  .loggor svg { width: 104px; height: 32px; color: #fff; display: block; }
+  .koncept { display: inline-block; margin-top: 18px; padding: 5px 10px; border-radius: 6px; background: rgba(60, 173, 255, .14); color: var(--ljus); font: 700 11px/1.2 Inter, sans-serif; letter-spacing: .06em; }
+  h1 { margin: 18px 0 14px; font: 800 clamp(2.4rem, 3.6vw, 3.5rem)/1.02 Inter, sans-serif; letter-spacing: -.04em; }
+  h1 em { background: linear-gradient(100deg, #3cadff, #8fd0ff 50%, #3cadff) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: h1-glans 6s ease-in-out 1.5s infinite; }
+  @keyframes h1-glans { 50% { background-position: 100% 0; } }
+  .tanke { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tanke > div { padding: 14px; border-radius: 16px; background: linear-gradient(160deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 1px 0 rgba(255, 255, 255, .12);
+    transition: transform .4s var(--mjuk), box-shadow .3s; }
+  .tanke > div:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px rgba(60, 173, 255, .35), 0 18px 36px -24px rgba(60, 173, 255, .7); }
+  .tanke span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; margin-bottom: 10px; color: #fff;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 75%, #000)); box-shadow: 0 8px 16px -8px var(--c), inset 0 1px 0 rgba(255, 255, 255, .35); }
+  .tanke svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tanke b { display: block; font-size: 13.5px; margin-bottom: 4px; } .tanke p { margin: 0; font-size: 12.5px; line-height: 1.45; color: rgba(255, 255, 255, .68); }
+  .fakta { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; border-top: 1px solid rgba(255, 255, 255, .1); }
+  .fakta div { padding: 14px 12px 0 0; } .fakta div + div { padding-left: 16px; border-left: 1px solid rgba(255, 255, 255, .1); }
+  .fakta b { display: block; font: 800 1.7rem/1 Inter, sans-serif; letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums; }
+  .fakta span { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; color: rgba(255, 255, 255, .58); }
+  .konceptrad { display: flex; align-items: center; gap: 10px; margin: 22px 0 0; font-size: 11.5px; color: rgba(255, 255, 255, .42); }
+  .konceptrad svg { width: 60px; height: 19px; color: rgba(255, 255, 255, .55); flex: none; }
+  h1 em { font-style: normal; color: var(--ljusbla); }
+  p { margin: 0 0 16px; color: rgba(255, 255, 255, .76); }
+  h2 { margin: 22px 0 8px; font: 700 .72rem/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--ljusbla); }
+  ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  ul li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; color: rgba(255, 255, 255, .84); font-size: 14px; }
+  ul li::before { content: ''; width: 8px; height: 8px; margin: 7px 0 0 4px; border-radius: 2px; background: var(--ljusbla); }
+  .kontroller { margin-top: 22px; display: grid; gap: 8px; }
+  .kontroller > span { font: 700 .68rem/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
+  .knappar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .knappar button { min-height: 44px; padding: 0 20px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .22); background: transparent; color: #fff;
+    font: 700 14px Inter, sans-serif; cursor: pointer; transition: background .2s, transform .15s; }
+  .knappar button:hover { background: rgba(255, 255, 255, .08); }
+  .knappar button[aria-pressed="true"] { background: var(--ljusbla); border-color: var(--ljusbla); color: var(--marin); }
+  .knappar button:active { transform: scale(.97); }
+  .knappar button:focus-visible { outline: 2px solid var(--ljusbla); outline-offset: 2px; }
+
+  /* Testa appen (omgjord): som iOS Kontrollcenter – glasplattor, en lägesväxel med glidande tumme, dygnet som ett himmelsspår med sol/måne
+     som knopp, en kopia av appens flikrad och funktionerna som appikoner */
+  .tt { --glas: rgba(255, 255, 255, .07); margin-top: 22px; padding: 14px; border-radius: 26px; display: grid; gap: 10px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .03)); backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), inset 0 1px 0 rgba(255, 255, 255, .18), 0 30px 60px -36px rgba(0, 0, 0, .9); }
+  .tt svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .tt button { font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tt button:focus-visible { outline: 2px solid var(--ljusbla); outline-offset: 2px; }
+  .tt-huvud { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+  .tt-huvud h2 { margin: 0; color: #fff; letter-spacing: .1em; }
+  .tt-huvud small { margin-left: auto; font-size: 12px; color: rgba(255, 255, 255, .45); }
+  .tt-prick { width: 7px; height: 7px; border-radius: 50%; background: #34d27b; box-shadow: 0 0 0 0 rgba(52, 210, 123, .6); animation: tt-puls 2s infinite; }
+  @keyframes tt-puls { 70% { box-shadow: 0 0 0 7px rgba(52, 210, 123, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 210, 123, 0); } }
+  .tt-topp { display: grid; grid-template-columns: 1fr 74px; gap: 10px; }
+  .tt-lage, .tt-om, .tt-tid, .tt-flikar { border-radius: 20px; background: var(--glas); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+  .tt-lage { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; }
+  .tt-lage-tumme, .tt-droppe { position: absolute; top: 4px; bottom: 4px; border-radius: 16px; background: linear-gradient(180deg, #5cbcff, #2e9bf0);
+    box-shadow: 0 6px 18px -6px rgba(60, 173, 255, .8), inset 0 1px 0 rgba(255, 255, 255, .45); transition: transform .55s cubic-bezier(.3, 1.4, .5, 1), opacity .3s; }
+  .tt-lage-tumme { left: 4px; width: calc(50% - 4px); opacity: 0; }
+  .tt-lage:has([data-skicka="motionar"][aria-pressed="true"]) .tt-lage-tumme { opacity: 1; transform: none; }
+  .tt-lage:has([data-skicka="elit"][aria-pressed="true"]) .tt-lage-tumme { opacity: 1; transform: translateX(100%); }
+  .tt-lage button { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left;
+    padding: 10px 12px; border-radius: 16px; background: none; transition: color .3s; color: rgba(255, 255, 255, .85); }
+  .tt-lage button svg { grid-row: span 2; width: 22px; height: 22px; }
+  .tt-lage b { font-size: 14px; } .tt-lage small { font-size: 11px; opacity: .6; }
+  .tt-lage button[aria-pressed="true"] { color: #001b2d; }
+  .tt-om { display: grid; place-items: center; align-content: center; gap: 3px; color: #fff; transition: background .2s; }
+  .tt-om svg { width: 22px; height: 22px; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+  .tt-om small { font-size: 10.5px; opacity: .65; font-weight: 600; }
+  .tt-om:hover { background: rgba(255, 255, 255, .12); } .tt-om:hover svg { transform: rotate(-200deg); }
+  .tt-tid { padding: 10px 12px 12px; display: grid; gap: 9px; }
+  .tt-tid-rad { display: flex; align-items: center; justify-content: space-between; }
+  .tt-tid-rad span { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .6); }
+  .tt-tid-rad button { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 7px; border-radius: 999px; background: rgba(255, 255, 255, .08); font-size: 11.5px; font-weight: 600; color: rgba(255, 255, 255, .75); }
+  .tt-tid-rad button svg { width: 14px; height: 14px; }
+  .tt-tid-rad button[aria-pressed="true"] { background: rgba(52, 210, 123, .18); color: #7dffb6; }
+  /* himmelsspåret: morgonrosa → dagblått → skymning → natt */
+  .tt-spar { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); height: 46px; border-radius: 14px; overflow: hidden;
+    background: linear-gradient(90deg, #f6a77e 0%, #f7c98d 14%, #6fb6f0 30%, #3d8fe0 48%, #e98b6d 66%, #6a4c8c 78%, #1b2350 90%, #0b1230 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 -14px 20px -12px rgba(0, 0, 0, .35); }
+  .tt-spar::after { content: ''; position: absolute; inset: auto 0 0; height: 12px; background: linear-gradient(180deg, transparent, rgba(0, 20, 40, .5)); pointer-events: none; }
+  .tt-spar button { position: relative; z-index: 1; background: none; display: grid; place-items: end center; padding-bottom: 5px; }
+  .tt-spar span { font-size: 10.5px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); opacity: .8; transition: opacity .2s; }
+  .tt-spar button[aria-pressed="true"] span { opacity: 1; }
+  .tt-knopp { position: absolute; z-index: 2; top: 5px; left: calc(12.5% - 11px); width: 22px; height: 22px; border-radius: 50%; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 40% 38%, #fffbe8, #ffd86a 60%, #f6a93b); box-shadow: 0 0 0 3px rgba(255, 230, 150, .3), 0 0 18px 4px rgba(255, 214, 120, .6);
+    transition: left .6s cubic-bezier(.3, 1.3, .5, 1), opacity .3s, background .4s, box-shadow .4s; }
+  .tt-spar:has([aria-pressed="true"]) .tt-knopp { opacity: 1; }
+  .tt-spar:has([data-fas="dag"][aria-pressed="true"]) .tt-knopp { left: calc(37.5% - 11px); }
+  .tt-spar:has([data-fas="kvall"][aria-pressed="true"]) .tt-knopp { left: calc(62.5% - 11px); background: radial-gradient(circle at 40% 38%, #fff1d8, #ffa36a 60%, #e0654a); }
+  .tt-spar:has([data-fas="natt"][aria-pressed="true"]) .tt-knopp { left: calc(87.5% - 11px); background: radial-gradient(circle at 60% 35%, #ffffff, #dfe8ff 55%, #aebbe0);
+    box-shadow: 0 0 0 3px rgba(200, 215, 255, .25), 0 0 18px 4px rgba(180, 200, 255, .5); }
+  .tt-flikar { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px; }
+  .tt-droppe { left: 4px; width: calc(25% - 2px); opacity: 0; background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .3); }
+  .tt-flikar:has([aria-pressed="true"]) .tt-droppe { opacity: 1; }
+  .tt-flikar:has([data-flik="kropp"][aria-pressed="true"]) .tt-droppe { transform: translateX(100%); }
+  .tt-flikar:has([data-flik="screening"][aria-pressed="true"]) .tt-droppe { transform: translateX(200%); }
+  .tt-flikar:has([data-flik="jag"][aria-pressed="true"]) .tt-droppe { transform: translateX(300%); }
+  .tt-flikar button { position: relative; display: grid; justify-items: center; gap: 2px; padding: 7px 0 6px; background: none; font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, .6); transition: color .25s; }
+  .tt-flikar button[aria-pressed="true"] { color: #7cc6ff; }
+  .tt-appar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 4px; padding: 4px 2px 2px; }
+  .tt-appar button { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; background: none; white-space: nowrap; font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, .8); }
+  .tt-appar button svg { width: 44px; height: 44px; padding: 11px; border-radius: 12px; color: #fff; stroke-width: 2;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 82%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 75%, #000));
+    box-shadow: 0 8px 16px -8px var(--c), inset 0 1px 0 rgba(255, 255, 255, .35); transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+  .tt-appar button:hover svg { transform: translateY(-3px) scale(1.06); }
+  .tt button:active svg, .tt-lage button:active, .tt-spar button:active { transform: scale(.92); }
+
+  /* iPhone 17 Pro: 402 × 874 punkter */
+  .telefon { position: relative; zoom: var(--skala, 1); width: 426px; height: 898px; padding: 12px; border-radius: 68px; flex: none;
+    background: linear-gradient(145deg, #5c6670, #20262d 22%, #3a424b 50%, #1b2026 78%, #4d555e);
+    box-shadow: 0 0 0 1.5px #0d1116, inset 0 0 0 1.5px rgba(255, 255, 255, .18), 0 60px 120px -40px rgba(0, 0, 0, .9), 0 30px 70px -30px rgba(60, 173, 255, .35);
+    animation: in 1.2s var(--mjuk) both; }
+  @keyframes in { from { opacity: 0; transform: translateY(40px) scale(.97); } }
+  .telefon::before, .telefon::after { content: ''; position: absolute; width: 4px; border-radius: 3px; background: linear-gradient(90deg, #2a3038, #5a636d); }
+  .telefon::before { left: -3px; top: 190px; height: 64px; box-shadow: 0 84px 0 #3a424b; }
+  .telefon::after { right: -3px; top: 240px; height: 100px; }
+  .skarm { position: relative; width: 402px; height: 874px; border-radius: 56px; overflow: hidden; background: var(--marin); box-shadow: 0 0 0 2px #000; isolation: isolate; }
+  .skarm iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .ön { position: absolute; z-index: 5; left: 50%; top: 11px; width: 126px; height: 37px; margin-left: -63px; border-radius: 20px; background: #000; pointer-events: none; }
+  .statusrad { position: absolute; z-index: 4; left: 0; right: 0; top: 0; height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 6px 34px 0 46px;
+    font: 600 16px/1 -apple-system, 'SF Pro Text', Inter, sans-serif; color: var(--sr, #fff); pointer-events: none; transition: color .6s; }
+  .statusrad svg { height: 12px; width: auto; fill: currentColor; margin-left: 6px; }
+  .hem-strek { position: absolute; z-index: 4; left: 50%; bottom: 8px; width: 140px; height: 5px; margin-left: -70px; border-radius: 3px; background: var(--sr, #fff); opacity: .9; pointer-events: none; transition: background .6s; }
+  .reflex { position: absolute; inset: 0; z-index: 3; border-radius: 56px; pointer-events: none; background: linear-gradient(125deg, rgba(255, 255, 255, .07), transparent 32%); }
+
+  .hoger > * { animation: upp .9s var(--mjuk) both; animation-delay: calc(var(--n, 0) * 70ms + .5s); }
+  .kortrutor { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kortrutor .kort { margin: 0; padding: 14px; }
+  .kortrutor .kort b { font-size: 14px; } .kortrutor .kort p { font-size: 12.5px; line-height: 1.45; }
+  .hoger .tt { margin: 0 0 18px; }
+  .kort { display: block; width: 100%; text-align: left; font: inherit; color: inherit; border: 0; cursor: pointer; padding: 18px; border-radius: 14px; background: rgba(255, 255, 255, .06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); margin-bottom: 12px; transition: background .25s, box-shadow .25s, transform .25s var(--mjuk); }
+  .kort:hover { background: rgba(60, 173, 255, .1); box-shadow: inset 0 0 0 1px rgba(60, 173, 255, .4), 0 16px 40px -24px rgba(60, 173, 255, .6); transform: translateX(-3px); }
+  .kort i { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font: 600 12px Inter, sans-serif; font-style: normal; color: var(--ljusbla); opacity: .7; transition: opacity .2s, gap .25s var(--mjuk); }
+  .kort i::after { content: '→'; }
+  .kort:hover i { opacity: 1; gap: 10px; }
+  .kort[data-aktiv] { box-shadow: inset 0 0 0 1.5px var(--ljusbla); }
+  .kort b { display: block; font-size: 15px; margin-bottom: 6px; }
+  .kort p { margin: 0; font-size: 13.5px; }
+  .liten { font-size: 12px; color: rgba(255, 255, 255, .55); }
+  .sidfot { margin-top: 20px; display: grid; gap: 10px; }
+  .sidfot img { width: 100%; max-width: 260px; opacity: .92; }
+
+  /* laddningen (omgjord, användaren: "mycket snyggare laddningssida"): ljus tänds över en karta av punkter och knyts ihop till ett nät
+     i takt med att appen laddas; ordmärket avtäcks med ett ljussvep, U-ringen ritas, en glödande linje och procent visar läget */
+  .ladd { zoom: var(--iz, 1); position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background-blend-mode: normal;
+    background: radial-gradient(60% 55% at 50% 45%, #0a4c80 0%, #003359 40%, #001b2d 80%, #000f1c 100%); transition: opacity 1.1s cubic-bezier(.4, 0, .2, 1), transform 1.4s var(--mjuk); }
+  @property --hal { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+  .ladd[data-ut] { pointer-events: none; opacity: 1; transform: none; -webkit-mask: radial-gradient(circle at 50% 46%, transparent var(--hal), #000 calc(var(--hal) + 18%));
+    mask: radial-gradient(circle at 50% 46%, transparent var(--hal), #000 calc(var(--hal) + 18%)); animation: ladd-hal 1.25s cubic-bezier(.65, 0, .2, 1) .35s forwards; }
+  @keyframes ladd-hal { to { --hal: 140%; } }
+  .ladd[data-ut] .ladd-inne { animation: ladd-lyft .8s cubic-bezier(.5, 0, .2, 1) forwards; }
+  @keyframes ladd-lyft { to { opacity: 0; transform: translateY(-18px) scale(.94); filter: blur(4px); } }
+  .ladd[data-ut] .ladd-fot { transition: opacity .4s; opacity: 0; }
+  html:not([data-sedd]) .text > *, html:not([data-sedd]) .hoger > *, html:not([data-sedd]) .telefon { animation-play-state: paused; }
+  .ladd::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: var(--brus); opacity: .5; } /* brus mot banding i toningarna */
+  .ladd-nat { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ladd-inne { position: relative; display: grid; justify-items: center; gap: 16px; text-align: center; }
+  .ladd-inne { animation: ladd-sva 7s ease-in-out 2.6s infinite; }
+  @keyframes ladd-sva { 50% { transform: translateY(-6px); } }
+  .ladd-inne::before { content: ''; position: absolute; inset: -140px -220px; z-index: -1; background: radial-gradient(closest-side, rgba(60, 173, 255, .2), rgba(60, 173, 255, .08) 55%, transparent); animation: ladd-andas 6s ease-in-out infinite; will-change: transform, opacity; }
+  @keyframes ladd-andas { 50% { transform: scale(1.08); opacity: .75; } }
+  .ladd-logga { position: relative; width: min(380px, 72vw); }
+  .ladd-logga img { display: block; width: 100%; clip-path: inset(0 100% 0 0); animation: ladd-avtack 1.3s cubic-bezier(.65, 0, .25, 1) .35s forwards; }
+  @keyframes ladd-avtack { to { clip-path: inset(0 0 0 0); } }
+  .ladd-logga::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .95) 50%, transparent 65%) no-repeat;
+    background-size: 250% 100%; background-position: 120% 0; -webkit-mask: url(partner/handelsbanken/handelsbanken-vit.svg) center / 100% 100% no-repeat; mask: url(partner/handelsbanken/handelsbanken-vit.svg) center / 100% 100% no-repeat;
+    animation: ladd-glans 2.6s cubic-bezier(.45, 0, .2, 1) 1.5s infinite both; }
+  @keyframes ladd-glans { to { background-position: -20% 0; } }
+  .ladd-rad { display: flex; align-items: center; gap: 14px; color: var(--ljus); }
+  .ladd-x { font-size: 22px; font-weight: 300; opacity: 0; transform: rotate(-90deg) scale(.4); animation: ladd-x .7s cubic-bezier(.3, 1.6, .5, 1) 1.45s forwards; }
+  @keyframes ladd-x { to { opacity: .8; transform: none; } }
+  .ladd-rad svg { width: 118px; height: 37px; color: #fff; stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: ladd-ring 1.4s cubic-bezier(.65, 0, .25, 1) 1.55s forwards; }
+  .ladd-rad svg use { fill-opacity: 0; animation: ladd-fyll .8s ease 2.4s forwards; }
+  @keyframes ladd-ring { to { stroke-dashoffset: 0; } }
+  @keyframes ladd-fyll { to { fill-opacity: 1; } }
+  .ladd-text { margin: 4px 0 0; color: rgba(255, 255, 255, .72); font-size: 13px; letter-spacing: .32em; text-transform: uppercase; opacity: 0; animation: ladd-text 1.1s var(--mjuk) 2.1s forwards; }
+  @keyframes ladd-text { from { letter-spacing: .6em; filter: blur(4px); } to { opacity: 1; letter-spacing: .32em; filter: none; } }
+  .ladd-linje { position: relative; margin-top: 10px; width: 220px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .1); opacity: 0; animation: tona .6s ease 1.8s forwards; }
+  .ladd-linje i { position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(90deg, #0a6fc2, #3cadff 70%, #bfe6ff); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .45s var(--mjuk);
+    box-shadow: 0 0 12px rgba(60, 173, 255, .8); }
+  .ladd-linje::after { content: ''; position: absolute; top: 50%; left: calc(var(--p, 0) * 100%); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 0 4px rgba(60, 173, 255, .35), 0 0 18px 6px rgba(120, 200, 255, .7); transition: left .45s var(--mjuk); }
+  .ladd-pct { margin: 0; font: 600 12px Inter, sans-serif; color: rgba(255, 255, 255, .55); font-variant-numeric: tabular-nums; opacity: 0; animation: tona .6s ease 1.9s forwards; }
+  .ladd-fot { position: absolute; bottom: max(28px, 3vh); left: 0; right: 0; margin: 0; text-align: center; font-size: 11.5px; color: rgba(255, 255, 255, .38); opacity: 0; animation: tona 1s ease 2.6s forwards; }
+  @keyframes tona { to { opacity: 1; } }
+
+
+  /* ---- Showcase (2026-12-13, som i hästappen): knappen under telefonen och lagret med showcase.html i helskärm ---- */
+  .mitten { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .sc-knapp { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px 0 6px; border-radius: 99px;
+    background: rgba(255, 255, 255, .08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .12), 0 14px 30px -16px rgba(0, 0, 0, .7);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: #fff; font-size: 14.5px; font-weight: 600; transition: transform .35s var(--mjuk), background .3s;
+    animation: upp .9s var(--mjuk) both; animation-delay: 1.1s; }
+  .sc-knapp svg { width: 18px; height: 18px; padding: 8px; box-sizing: content-box; border-radius: 50%; background: linear-gradient(180deg, #5cbcff, #2e9bf0); fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sc-knapp small { font-size: 12px; font-weight: 500; color: rgba(200, 232, 255, .65); }
+  .sc-knapp:hover { background: rgba(255, 255, 255, .13); transform: translateY(-2px); } .sc-knapp:active { transform: scale(.97); transition-duration: .1s; }
+  .sc-knapp:focus-visible { outline: 2px solid var(--ljusbla); outline-offset: 3px; }
+  html:not([data-sedd]) .sc-knapp { animation-play-state: paused; }
+  .sc-lager { position: fixed; inset: 0; z-index: 60; zoom: var(--iz, 1); background: var(--natt); opacity: 0; transform: scale(.985); transition: opacity .4s ease, transform .5s var(--mjuk); }
+  .sc-lager[hidden] { display: none; }
+  .sc-lager[data-oppen] { opacity: 1; transform: none; }
+  .sc-lager iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .sc-verktyg { position: absolute; z-index: 2; right: 16px; top: 13px; display: flex; gap: 6px; padding: 4px; border-radius: 99px; background: rgba(255, 255, 255, .08);
+    box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .18); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  .sc-verktyg :is(a, button) { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 99px; color: #fff; font-size: 13px; font-weight: 600; }
+  .sc-verktyg :is(a, button):hover { background: rgba(255, 255, 255, .12); }
+  .sc-verktyg :is(a, button):focus-visible { outline: 2px solid var(--ljusbla); }
+  .sc-verktyg svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: reduce) { .sc-lager { transition: none; transform: none; } .sc-knapp { animation: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+    .ladd-logga img { clip-path: none; } .ladd-rad svg { stroke-dashoffset: 0; }
+  }
+
+  /* ======================================================================================================================
+     iOS 26 · Liquid Glass (2026-12-13, användaren: "fixa ios design känsla och glassy frosty"). Ett lager SIST som bara byter
+     material, form och ljus – aldrig texter eller funktioner. Glaset behöver färg bakom sig: fler och mättade ljus i .bg.
+     ====================================================================================================================== */
+  :root { --lg-yta: linear-gradient(155deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05) 45%, rgba(255, 255, 255, .08));
+    --lg-filter: blur(28px) saturate(1.9) brightness(1.06);
+    --lg-kant: inset 0 0 0 .5px rgba(255, 255, 255, .34), inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 -1px 0 rgba(255, 255, 255, .08), inset 0 -18px 30px -24px rgba(120, 200, 255, .35);
+    --lg-skugga: 0 1px 2px rgba(0, 10, 25, .25), 0 24px 50px -28px rgba(0, 8, 22, .85);
+    --ios: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif; --ios-rubrik: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, system-ui, sans-serif; }
+  body { font-family: var(--ios); -webkit-font-smoothing: antialiased; letter-spacing: -.005em;
+    background: radial-gradient(80% 70% at 72% 18%, #0a4f8c 0%, #00335c 45%, #001b2d 100%); }
+  /* bakgrunden: mättade ljus som glider långsamt (bara transform) – det är dem glaset frostar */
+  .bg i { opacity: .55; filter: blur(80px); }
+  .bg i:first-child { background: radial-gradient(closest-side, rgba(60, 173, 255, .9), transparent); }
+  .bg i:last-child { background: radial-gradient(closest-side, rgba(40, 200, 200, .55), transparent); }
+  .bg::before, .bg::after { content: ''; position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+  .bg::before { width: 46vmax; height: 34vmax; left: 38vw; top: 30vh; background: radial-gradient(closest-side, rgba(110, 90, 255, .45), transparent); animation: bg3 26s ease-in-out infinite alternate; }
+  .bg::after { width: 40vmax; height: 30vmax; right: -6vw; top: -8vh; background: radial-gradient(closest-side, rgba(0, 95, 165, .9), transparent); animation: bg4 30s ease-in-out infinite alternate; }
+  /* det lila ljuset (och det extra blå) väntar tills laddningen har öppnat sig och sidan står på plats (användaren: "lila kommer fram för tidigt") */
+  .bg::before, .bg::after { opacity: 0; transition: opacity 2.4s ease 1.6s; }
+  html[data-sedd] .bg::before, html[data-sedd] .bg::after { opacity: 1; }
+  @keyframes bg3 { to { transform: translate3d(-16vmax, -10vmax, 0) scale(1.15); } }
+  @keyframes bg4 { to { transform: translate3d(-10vmax, 18vmax, 0); } }
+  /* glasets gemensamma recept */
+  .tt, .tanke > div, .kort, .fakta, .sc-knapp, .koncept {
+    position: relative; isolation: isolate; background: var(--lg-yta); -webkit-backdrop-filter: var(--lg-filter); backdrop-filter: var(--lg-filter);
+    box-shadow: var(--lg-kant), var(--lg-skugga); }
+  /* spekulärt ljus: en mjuk glans uppe till vänster + ljuset som följer pekaren (--mx/--my sätts i skriptet) */
+  .tt::before, .tanke > div::before, .kort::before, .fakta::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(120% 70% at 12% -10%, rgba(255, 255, 255, .22), transparent 55%),
+      radial-gradient(260px circle at var(--mx, -400px) var(--my, -400px), rgba(170, 220, 255, .22), transparent 70%); transition: opacity .3s; }
+  /* rubriker och text som i iOS */
+  h1 { font-family: var(--ios-rubrik); font-weight: 800; letter-spacing: -.045em; }
+  h2 { font-family: var(--ios); font-size: 13px; font-weight: 600; letter-spacing: -.01em; text-transform: none; color: rgba(214, 236, 255, .62); margin: 26px 4px 10px; }
+  .tt-huvud h2 { color: #fff; font-size: 15px; letter-spacing: -.02em; margin: 0; }
+  p { color: rgba(235, 245, 255, .78); }
+  .koncept { margin-top: 20px; padding: 7px 13px; border-radius: 99px; color: #d6ecff; font: 600 11px/1.1 var(--ios); letter-spacing: .04em; }
+  /* Tanken bakom: tre glasplattor med iOS-ikoner (glans och ljus kant) */
+  .tanke { gap: 12px; }
+  .tanke > div { padding: 16px; border-radius: 22px; transition: transform .5s var(--mjuk), box-shadow .35s; }
+  .tanke > div:hover { transform: translateY(-4px) scale(1.01); box-shadow: var(--lg-kant), 0 30px 60px -30px rgba(60, 173, 255, .65); }
+  .tanke span { width: 36px; height: 36px; border-radius: 11px; box-shadow: 0 8px 18px -8px var(--c), inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 .5px rgba(255, 255, 255, .4), inset 0 -6px 10px -6px rgba(0, 0, 0, .25); }
+  .tanke b { font-size: 14px; letter-spacing: -.01em; }
+  /* Fakta: en glasplatta med tre tal (iOS-widget) */
+  .fakta { margin-top: 14px; padding: 14px 6px; border: 0; border-radius: 22px; }
+  .fakta div { padding: 2px 14px; } .fakta div + div { border-left: .5px solid rgba(255, 255, 255, .16); }
+  .fakta b { font-family: var(--ios-rubrik); font-weight: 700; letter-spacing: -.035em; }
+  /* Testa appen: Kontrollcentrets glas */
+  .tt { --glas: rgba(255, 255, 255, .09); padding: 16px; border-radius: 30px; }
+  .tt-lage, .tt-om, .tt-tid, .tt-flikar { border-radius: 22px; background: var(--glas); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .2), inset 0 1px 0 rgba(255, 255, 255, .14); }
+  .tt-lage-tumme { background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(214, 236, 255, .88)); border-radius: 18px;
+    box-shadow: 0 6px 18px -6px rgba(0, 20, 50, .55), inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(255, 255, 255, .9); }
+  .tt-lage button[aria-pressed="true"] { color: #002d4d; }
+  .tt-lage button[aria-pressed="true"] svg { color: #005fa5; }
+  .tt-droppe { background: rgba(255, 255, 255, .2); border-radius: 18px; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .5), 0 6px 14px -8px rgba(0, 0, 0, .5); }
+  .tt-flikar button[aria-pressed="true"] { color: #fff; }
+  .tt-spar { border-radius: 16px; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .3), inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -14px 20px -12px rgba(0, 0, 0, .35); }
+  /* appikonerna med iOS 26-glans: ljus kant och en blank överdel */
+  .tt-appar button svg { border-radius: 13px; box-shadow: 0 8px 16px -8px var(--c), inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 0 0 .5px rgba(255, 255, 255, .45), inset 0 -8px 12px -8px rgba(0, 0, 0, .3);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 48%), linear-gradient(160deg, color-mix(in srgb, var(--c) 82%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 75%, #000)); }
+  .tt-appar button { color: rgba(240, 248, 255, .86); font-weight: 500; }
+  /* I appen: glaskort med pilknapp som i iOS */
+  .kortrutor { gap: 12px; }
+  .kort { padding: 16px 16px 14px; border-radius: 22px; margin-bottom: 0; transition: transform .5s var(--mjuk), box-shadow .35s; }
+  .kort:hover { background: var(--lg-yta); transform: translateY(-3px); box-shadow: var(--lg-kant), 0 28px 56px -28px rgba(60, 173, 255, .6); }
+  .kort i { font-family: var(--ios); color: #8fd0ff; opacity: .9; }
+  .kort i::after { content: ''; width: 18px; height: 18px; border-radius: 50%; background: rgba(255, 255, 255, .14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 7l5 5-5 5' fill='none' stroke='%23d6ecff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+    box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .3); }
+  .kort:active, .tanke > div:active { transform: scale(.98); transition-duration: .12s; }
+  /* telefonen: glasets ljus faller på den – en mjuk blå reflex under */
+  .mitten { position: relative; }
+  .mitten::before { content: ''; position: absolute; z-index: -1; left: 50%; bottom: 40px; width: 420px; height: 120px; margin-left: -210px; border-radius: 50%; background: radial-gradient(closest-side, rgba(60, 173, 255, .35), transparent); filter: blur(24px); pointer-events: none; }
+  .sc-knapp { background: var(--lg-yta); }
+  @media (prefers-reduced-motion: reduce) { .bg::before, .bg::after { animation: none; } }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tt, .tanke > div, .kort, .fakta { background: rgba(10, 45, 80, .85); } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 1274.2 395">
+    <path fill="none" stroke="currentColor" stroke-width="20" d="M198,10c103.9,0,188,84,188,187.5s-84.1,187.5-188,187.5S10,301,10,197.5,94.1,10,198,10Z"/>
+    <path fill="currentColor" d="M177.5,127.8v88.6c0,7.3,1.6,13,4.7,17.3,3.3,4.1,8.4,6.2,15.5,6.2s12.4-2.1,15.8-6.2c3.4-4.3,5.1-10.1,5.1-17.3v-88.6h49.1v88.6c0,14.9-3.1,27.8-9.3,38.4-6.2,10.5-14.7,18.4-25.5,23.8-10.8,5.3-22.9,8-36.2,8s-25.2-2.7-35.5-8c-10.2-5.3-18.2-13.2-24-23.8-5.8-10.5-8.7-23.3-8.7-38.4v-88.6h49.1-.1Z"/>
+    <path fill="currentColor" d="M518.7,181.6c0,7.7-2.5,13.9-7.6,18.7-5.1,4.7-12.7,7.1-22.8,7.1h-18.2v38.4h-9v-90h27.2c10,0,17.6,2.4,22.7,7.1,5.1,4.7,7.7,11,7.7,18.8h0ZM488.3,199.6c14.1,0,21.1-6,21.1-18s-1.7-10.6-5-13.6c-3.3-3.1-8.7-4.6-16.1-4.6h-18.2v36.3h18.2ZM597.4,207c0,3.1,0,5.4-.3,7.1h-58.3c.3,5.3,1.5,9.9,3.9,13.6,2.3,3.8,5.4,6.7,9.1,8.6,3.8,1.9,7.9,2.8,12.4,2.8s10.7-1.4,14.7-4.2,6.7-6.7,8-11.5h9.5c-1.7,6.9-5.4,12.5-11.1,16.9-5.6,4.3-12.6,6.4-21.1,6.4s-12.5-1.5-17.8-4.4c-5.2-3-9.4-7.2-12.4-12.6-2.9-5.5-4.4-11.9-4.4-19.2s1.5-13.7,4.4-19.2,7-9.7,12.2-12.6c5.2-2.9,11.2-4.4,17.9-4.4s12.5,1.5,17.5,4.4c5.1,2.9,8.9,6.9,11.6,11.8,2.7,4.9,4.1,10.3,4.1,16.3v.2ZM588.3,206.7c0-5.2-1-9.7-3.2-13.4-2.1-3.7-5.1-6.5-8.9-8.4-3.8-1.9-7.9-2.8-12.4-2.8-6.7,0-12.4,2.1-17.1,6.4-4.7,4.3-7.3,10.3-7.9,18.2h49.5ZM622.9,187.9c2-4.4,5-7.8,9-10.2,4.1-2.4,9.1-3.6,15.1-3.6v9.4h-2.4c-6.5,0-11.8,1.8-15.7,5.3s-5.9,9.4-5.9,17.6v39.3h-9v-70.3h9v12.5h0ZM688.2,183h-16.3v62.7h-9v-62.7h-9.8v-7.6h9.8v-4.9c0-7.6,1.9-13.3,5.8-16.9,3.9-3.6,10.3-5.4,19.1-5.4v7.7c-5.8,0-10,1.1-12.4,3.3-2.3,2.2-3.5,6-3.5,11.2v4.9h16.3v7.6h0ZM733.2,246.7c-6.6,0-12.6-1.5-17.9-4.4-5.2-3-9.4-7.2-12.5-12.6-3-5.5-4.5-11.9-4.5-19.2s1.5-13.6,4.6-19.1,7.3-9.7,12.6-12.6c5.3-3,11.3-4.5,17.9-4.5s12.6,1.5,17.9,4.5c5.4,2.9,9.6,7.1,12.6,12.6,3.1,5.4,4.6,11.8,4.6,19.1s-1.5,13.6-4.6,19.1-7.3,9.7-12.7,12.7c-5.4,2.9-11.4,4.4-18,4.4h0ZM733.2,238.9c4.6,0,8.9-1,12.9-3.1,3.9-2.1,7.1-5.3,9.5-9.5,2.5-4.3,3.7-9.5,3.7-15.7s-1.2-11.4-3.6-15.6c-2.4-4.3-5.6-7.5-9.5-9.5-3.9-2.1-8.2-3.2-12.9-3.2s-8.9,1.1-12.9,3.2c-3.9,2.1-7.1,5.2-9.5,9.5-2.3,4.2-3.5,9.4-3.5,15.6s1.2,11.4,3.5,15.7c2.4,4.2,5.5,7.4,9.4,9.5s8.2,3.1,12.9,3.1h0ZM794,187.9c2-4.4,5-7.8,9-10.2,4.1-2.4,9.1-3.6,15.1-3.6v9.4h-2.4c-6.5,0-11.8,1.8-15.7,5.3s-5.9,9.4-5.9,17.6v39.3h-9v-70.3h9v12.5h0ZM915.3,174.1c8.2,0,14.9,2.6,20.1,7.9,5.2,5.1,7.9,12.7,7.9,22.5v41.2h-8.9v-40.2c0-7.6-1.8-13.5-5.5-17.5s-8.7-6.1-15.1-6.1-11.9,2.2-15.8,6.6c-3.9,4.4-5.9,10.7-5.9,19.1v38.1h-8.9v-40.2c0-7.6-1.8-13.5-5.5-17.5s-8.8-6.1-15.2-6.1-11.9,2.2-15.8,6.6c-3.9,4.4-5.9,10.7-5.9,19.1v38.1h-9v-70.3h9v12.1c2.2-4.4,5.4-7.7,9.5-9.9,4.1-2.3,8.7-3.5,13.8-3.5s11.4,1.5,16,4.4,8,7.2,10,12.9c1.9-5.6,5.1-9.8,9.7-12.7,4.6-3,9.9-4.5,15.7-4.5h-.2ZM959.2,210.4c0-7.2,1.4-13.5,4.2-18.9,2.9-5.5,6.9-9.7,12-12.6,5.1-3,10.9-4.5,17.4-4.5s12.4,1.5,17.3,4.6c4.9,3.1,8.4,7,10.6,11.8v-15.4h9v70.3h-9v-15.6c-2.2,4.8-5.8,8.8-10.7,12-4.8,3.1-10.6,4.6-17.3,4.6s-12.1-1.5-17.3-4.5c-5.1-3-9.1-7.3-12-12.7-2.8-5.5-4.2-11.8-4.2-19.1h0ZM1020.6,210.6c0-5.7-1.2-10.6-3.5-14.9-2.3-4.3-5.5-7.6-9.5-9.9-3.9-2.3-8.3-3.5-13.1-3.5s-9.4,1.1-13.4,3.3c-3.9,2.2-7.1,5.5-9.4,9.8-2.2,4.2-3.3,9.2-3.3,15.1s1.1,10.8,3.3,15.2c2.3,4.3,5.4,7.6,9.4,9.9,3.9,2.2,8.4,3.3,13.4,3.3s9.2-1.2,13.1-3.5c4-2.3,7.2-5.6,9.5-9.9,2.3-4.3,3.5-9.3,3.5-14.9h0ZM1083.1,174.1c8.4,0,15.3,2.6,20.6,7.9,5.3,5.1,8,12.7,8,22.5v41.2h-8.9v-40.2c0-7.6-1.9-13.5-5.8-17.5-3.8-4-9-6.1-15.6-6.1s-12.2,2.1-16.2,6.4c-4,4.3-6.1,10.6-6.1,18.9v38.4h-9v-70.3h9v12c2.2-4.3,5.4-7.6,9.7-9.8,4.2-2.3,9-3.5,14.3-3.5h0ZM1127.5,210.6c0-7.3,1.5-13.6,4.4-19.1s7-9.7,12.1-12.6c5.1-3,11-4.5,17.6-4.5s15.8,2.1,21.4,6.4c5.7,4.3,9.3,10.1,10.9,17.5h-9.7c-1.2-5.1-3.8-9-7.9-11.8-3.9-2.9-8.9-4.4-14.8-4.4s-9,1.1-12.7,3.2c-3.8,2.1-6.8,5.4-9,9.7-2.1,4.2-3.2,9.4-3.2,15.6s1.1,11.4,3.2,15.7c2.2,4.3,5.2,7.5,9,9.7,3.8,2.1,8,3.2,12.7,3.2s10.9-1.4,14.8-4.2c4-2.9,6.7-7,7.9-12.1h9.7c-1.6,7.2-5.3,13-10.9,17.4-5.7,4.4-12.8,6.6-21.4,6.6s-12.5-1.5-17.6-4.4c-5.1-3-9.2-7.2-12.1-12.6-2.9-5.5-4.4-11.9-4.4-19.2h0ZM1274.2,207c0,3.1,0,5.4-.3,7.1h-58.3c.3,5.3,1.5,9.9,3.9,13.6,2.3,3.8,5.4,6.7,9.1,8.6,3.8,1.9,7.9,2.8,12.4,2.8s10.7-1.4,14.7-4.2,6.7-6.7,8-11.5h9.5c-1.7,6.9-5.4,12.5-11.1,16.9-5.6,4.3-12.6,6.4-21.1,6.4s-12.5-1.5-17.8-4.4c-5.2-3-9.4-7.2-12.4-12.6-2.9-5.5-4.4-11.9-4.4-19.2s1.5-13.7,4.4-19.2,7-9.7,12.2-12.6c5.2-2.9,11.2-4.4,17.9-4.4s12.5,1.5,17.5,4.4c5.1,2.9,8.9,6.9,11.6,11.8,2.7,4.9,4.1,10.3,4.1,16.3v.2ZM1265,206.7c0-5.2-1-9.7-3.2-13.4-2.1-3.7-5.1-6.5-8.9-8.4s-7.9-2.8-12.4-2.8c-6.7,0-12.4,2.1-17.1,6.4-4.7,4.3-7.3,10.3-7.9,18.2h49.5Z"/>
+  </symbol></svg>
+<div class="bg" aria-hidden="true"><i></i><i></i></div>
+
+<div class="ladd" role="status" aria-label="Appen laddas">
+  <canvas class="ladd-nat" aria-hidden="true"></canvas>
+  <div class="ladd-inne">
+    <div class="ladd-logga"><img src="partner/handelsbanken/handelsbanken-vit.svg" alt="Handelsbanken"></div>
+    <div class="ladd-rad"><span class="ladd-x">×</span><svg viewBox="0 0 1274.2 395" aria-label="Uperformance"><use href="#logo" width="1274.2" height="395"/></svg></div>
+    <p class="ladd-text">Friskvård för medarbetare</p>
+  </div>
+  <p class="ladd-fot">Koncept av Uperformance – inte en officiell app från Handelsbanken</p>
+</div>
+
+<main class="text">
+  <div class="loggor" style="--n:0"><img src="partner/handelsbanken/handelsbanken-vit.svg" alt="Handelsbanken"><span>×</span><svg viewBox="0 0 1274.2 395" aria-label="Uperformance"><use href="#logo" width="1274.2" height="395"/></svg></div>
+  <span class="koncept" style="--n:1">KONCEPT · PROTOTYP</span>
+  <h1 style="--n:2">Friskvård för <em>bankens medarbetare.</em></h1>
+  <p style="--n:3">En hälsoapp för dig som arbetar på kontoret eller är ute hos kunder – pauser i skärmarbetet, återhämtning, sömn och rörelse, och en utmaning ihop med ditt kontor. Byggd av Uperformance på deras hälsoapp.</p>
+  <h2 style="--n:4">Tanken bakom</h2>
+  <div class="tanke" style="--n:5">
+    <div><span style="--c:#2e9bf0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><b>Små vanor i vardagen</b><p>Hälsa är en del av arbetsdagen – en minut här och där gör mest skillnad.</p></div>
+    <div><span style="--c:#34c3b0"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20a6 6 0 0 1 12 0M14.5 20a4.5 4.5 0 0 1 7-3.7"/></svg></span><b>Kontoret i centrum</b><p>Kollegorna samlar minuter tillsammans – bara summor per kontor.</p></div>
+    <div><span style="--c:#6c63e0"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>Ingen ser dina data</b><p>Arbetsgivaren får bara en anonym sammanställning (minst 5 svar).</p></div>
+  </div>
+  <div class="fakta" style="--n:6">
+    <div><b>6</b><span>mikropauser om dagen som mål</span></div>
+    <div><b>20·20·20</b><span>skärmpaus för ögonen</span></div>
+    <div><b>2 min</b><span>andning mellan möten</span></div>
+  </div>
+  <p class="konceptrad" style="--n:7"><svg viewBox="0 0 1274.2 395" aria-hidden="true"><use href="#logo" width="1274.2" height="395"/></svg>Koncept av Uperformance – inte en officiell app från Handelsbanken. Prototyp med exempeldata.</p>
+</main>
+
+<div class="mitten">
+<div class="telefon" id="telefon">
+  <div class="skarm">
+    <div class="statusrad"><span data-klocka>9:41</span><span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.3-1.4A10.5 10.5 0 0 0 8 .5C5.2.5 2.6 1.6.7 3.5L2 4.9a8.5 8.5 0 0 1 6-2.4zm0 4c1.2 0 2.3.5 3.2 1.2l1.3-1.4A6.6 6.6 0 0 0 8 4.5c-1.7 0-3.3.7-4.5 1.8l1.3 1.4C5.7 7 6.8 6.5 8 6.5zm0 2.4L6.3 10.6 8 12l1.7-1.4z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2"/><rect x="24.5" y="4" width="1.8" height="4" rx=".9" opacity=".5"/></svg></span></div>
+    <div class="ön" aria-hidden="true"></div>
+    <iframe id="app" src="about:blank" data-src="app.html?v=170" title="Handelsbanken × Uperformance – appen" allow="fullscreen"></iframe>
+    <div class="reflex" aria-hidden="true"></div>
+    <div class="hem-strek" aria-hidden="true"></div>
+  </div>
+</div>
+<button type="button" class="sc-knapp" data-showcase><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M3 8v8M21 8v8"/></svg>Öppna showcase<small>appen i fokus</small></button>
+</div>
+<div class="sc-lager" data-sc hidden role="dialog" aria-modal="true" aria-label="Showcase – appen i fokus">
+  <iframe title="Showcase – Handelsbanken × Uperformance"></iframe>
+  <div class="sc-verktyg"><a href="showcase.html" target="_blank" rel="noopener">Öppna i ny flik<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    <button type="button" data-showcase-stang aria-label="Stäng showcasen">Stäng<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+</div>
+
+
+<aside class="hoger">
+  <section class="tt" style="--n:0" aria-label="Testa appen">
+    <header class="tt-huvud"><span class="tt-prick"></span><h2>Testa appen</h2><small>Styr telefonen härifrån</small></header>
+    <div class="tt-topp">
+      <div class="tt-lage" role="group" aria-label="Läge i appen"><i class="tt-lage-tumme"></i>
+        <button data-skicka="motionar" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><b>Bas</b><small>Ljus</small></button>
+        <button data-skicka="elit" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/></svg><b>Aktiv</b><small>Mörk</small></button>
+      </div>
+      <button class="tt-om" data-skicka="om" aria-label="Börja om från introt"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg><small>Börja om</small></button>
+    </div>
+    <div class="tt-tid" data-fasval="">
+      <div class="tt-tid-rad"><span>Tid på dygnet</span><button data-fas="" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Följ klockan</button></div>
+      <div class="tt-spar" role="group" aria-label="Tid på dygnet"><i class="tt-knopp"></i>
+        <button data-fas="morgon" aria-pressed="false" style="--i:0"><span>Morgon</span></button>
+        <button data-fas="dag" aria-pressed="false" style="--i:1"><span>Dag</span></button>
+        <button data-fas="kvall" aria-pressed="false" style="--i:2"><span>Kväll</span></button>
+        <button data-fas="natt" aria-pressed="false" style="--i:3"><span>Natt</span></button>
+      </div>
+    </div>
+    <nav class="tt-flikar" aria-label="Flik i appen"><i class="tt-droppe"></i>
+      <button data-flik="idag" aria-pressed="false" style="--i:0"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4Z"/></svg>Idag</button>
+      <button data-flik="kropp" aria-pressed="false" style="--i:1"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M5 9h14M12 9v5l-3 7M12 14l3 7"/></svg>Kropp</button>
+      <button data-flik="screening" aria-pressed="false" style="--i:2"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M6 12h3l2-3 2 6 2-3h3"/></svg>Hälsokoll</button>
+      <button data-flik="jag" aria-pressed="false" style="--i:3"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Jag</button>
+    </nav>
+    <div class="tt-appar" aria-label="Öppna i appen">
+      <button data-ark="hb-paus" style="--c:#2e9bf0"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M4.5 7.5l2 2M17.5 14.5l2 2M3 12h3M18 12h3M4.5 16.5l2-2M17.5 9.5l2-2"/><circle cx="12" cy="12" r="3"/></svg><span>Mikropaus</span></button>
+      <button data-ark="hb-andas" style="--c:#34c3b0"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/></svg><span>Andas</span></button>
+      <button data-ark="hb-somn" style="--c:#6c63e0"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg><span>Sömn</span></button>
+      <button data-ark="checkin" style="--c:#f0a23a"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg><span>Dagsform</span></button>
+      <button data-ark="hb-skarm" style="--c:#4a7bd6"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg><span>Skärmpaus</span></button>
+      <button data-ark="hb-ergo" style="--c:#2bb673"><svg viewBox="0 0 24 24"><path d="M6 20v-6h7l3 6M6 14V6M10 10h6"/><circle cx="7" cy="4" r="1.6"/></svg><span>Ergonomi</span></button>
+      <button data-ark="coach-ark" style="--c:#e0597a"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4Z"/><path d="M8 9h8M8 12h5"/></svg><span>Coachen</span></button>
+      <button data-ark="hb-utmaning" style="--c:#c9a03a"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4"/></svg><span>Utmaning</span></button>
+      <button data-ark="hb-ga" style="--c:#2fa36b"><svg viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6-2.5-2.5L11 8l3 2.5 3 1M9.5 12.5L7 14M12 15l3 6"/></svg><span>Gå-möte</span></button>
+      <button data-ark="hb-spel" style="--c:#e0457b"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="4"/><path d="M7 12.5h4M9 10.5v4"/><circle cx="15.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="17.5" cy="13.5" r=".6" fill="currentColor"/></svg><span>Spelet</span></button>
+    </div>
+  </section>
+  <h2 style="--n:1">I appen</h2>
+  <div class="kortrutor">
+  <button class="kort" style="--n:1" data-ark="hb-paus"><b>Mikropauser</b><p>En minut i timmen: res dig, rulla axlarna, vila blicken. Räknas på Idag.</p><i>Visa i appen</i></button>
+  <button class="kort" style="--n:2" data-ark="hb-andas"><b>Stress och återhämtning</b><p>Dagsform, sömn och andning i två minuter – mellan två möten.</p><i>Visa i appen</i></button>
+  <button class="kort" style="--n:3" data-ark="hb-utmaning"><b>Kontorens utmaning</b><p>Rörelseminuter per kontor, rättvist som snitt per medarbetare. Exempel med påhittade kontor.</p><i>Visa i appen</i></button>
+  <button class="kort" style="--n:4" data-flik="kropp"><b>Kroppen och Hälsokollen</b><p>Nacke, axlar, rygg och musarm – och stationerna på hälsokollen. Ingen diagnos.</p><i>Visa i appen</i></button>
+  </div>
+</aside>
+
+<script>
+(() => {
+  const r = document.documentElement, f = document.getElementById('app'), tel = document.getElementById('telefon'), ladd = document.querySelector('.ladd');
+  // Allt ryms i fönstret: sidan skalas ned med zoom när fönstret är mindre än 1440 × 800 (inget staplas).
+  const skala = () => { r.style.zoom = ''; const hT = Math.max(820, document.querySelector('.text').scrollHeight + 56, document.querySelector('.hoger').scrollHeight + 56), Z = Math.min(1.4, innerWidth / 1500, innerHeight / hT); r.style.zoom = Math.abs(Z - 1) > .005 ? Z.toFixed(4) : '';
+    r.style.setProperty('--iz', (1 / Z).toFixed(4)); r.style.setProperty('--vh', (innerHeight / Z).toFixed(1) + 'px'); tel.style.setProperty('--skala', Math.min(1, (innerHeight / Z - 112) / 898).toFixed(4)); };
+  skala(); addEventListener('resize', skala);
+  // Klockan i statusraden
+  const klocka = () => document.querySelectorAll('[data-klocka]').forEach((k) => { k.textContent = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }); });
+  klocka(); setInterval(klocka, 20000);
+  // Statusradens färg följer appens läge (ljust i Bas, mörkt i Aktiv) – och lägesknapparna markeras
+  const kolla = () => { try { const b0 = f.contentDocument.body, n = b0.dataset.hbLage ? (b0.dataset.hbLage === 'aktiv' ? 'elit' : 'motionar') : b0.dataset.niva; tel.style.setProperty('--sr', n === 'motionar' ? '#1e1c15' : '#fff');
+    document.querySelectorAll('[data-skicka]').forEach((b) => { if (b.dataset.skicka !== 'om') b.setAttribute('aria-pressed', String(/"profil":\{/.test(f.contentWindow.localStorage.getItem('up-halsa-handelsbanken-v1') || '') && b.dataset.skicka === n)); }); } catch (e) {} };
+  f.addEventListener('load', () => { kolla(); try { new MutationObserver(kolla).observe(f.contentDocument.body, { attributes: true, childList: true, subtree: true, attributeFilter: ['data-niva', 'data-hb-lage'] }); } catch (e) {} });
+  document.querySelectorAll('[data-skicka]').forEach((b) => b.addEventListener('click', () => {
+    const v = b.dataset.skicka; f.contentWindow.postMessage(v === 'om' ? { up: 'om' } : { up: 'niva', v }, location.origin); }));
+
+  // Showcase: lagret laddas när det öppnas och töms när det stängs; telefonens app vilar under tiden (display none – webbläsaren pausar den)
+  const sc = document.querySelector('[data-sc]'), scIfr = sc.querySelector('iframe'), scKnapp = document.querySelector('[data-showcase]');
+  const showcase = (v) => {
+    if (v) { scIfr.src = 'showcase.html?inbakad=1&v=5'; sc.hidden = false; f.style.display = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => sc.setAttribute('data-oppen', ''))); sc.querySelector('[data-showcase-stang]').focus({ preventScroll: true }); }
+    else if (!sc.hidden) { sc.removeAttribute('data-oppen'); f.style.display = ''; setTimeout(() => { sc.hidden = true; scIfr.src = 'about:blank'; }, 420); scKnapp.focus({ preventScroll: true }); }
+  };
+  scKnapp.addEventListener('click', () => showcase(true));
+  sc.querySelector('[data-showcase-stang]').addEventListener('click', () => showcase(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') showcase(false); });
+  addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.up === 'showcase-stang') showcase(false); });
+  if (/[?&]showcase/.test(location.search)) showcase(true);
+
+  // Liquid Glass: ljuset följer pekaren över glasplattorna (bara en CSS-variabel per platta, ingen omritning av layout)
+  if (matchMedia('(pointer: fine)').matches) document.querySelectorAll('.tt, .tanke > div, .kort, .fakta').forEach((el) => el.addEventListener('pointermove', (e) => {
+    const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1; el.style.setProperty('--mx', `${(e.clientX - r.left) / z}px`); el.style.setProperty('--my', `${(e.clientY - r.top) / z}px`); }, { passive: true }));
+  // testknapparna: tid på dygnet, flik och funktioner
+  const skicka = (m) => f.contentWindow.postMessage(m, location.origin);
+  document.querySelectorAll('[data-fas]').forEach((b) => b.addEventListener('click', () => { skicka({ up: 'fas', v: b.dataset.fas });
+    document.querySelectorAll('[data-fas]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+  document.querySelectorAll('[data-flik]').forEach((b) => b.addEventListener('click', () => skicka({ up: 'flik', v: b.dataset.flik })));
+  document.querySelectorAll('[data-ark]').forEach((b) => b.addEventListener('click', () => skicka({ up: 'ark', v: b.dataset.ark })));
+  // fliken som visas markeras (body[data-sida] i appen)
+  setInterval(() => { try { const sida = f.contentDocument.body.dataset.sida; document.querySelectorAll('.tt-flikar [data-flik]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.flik === sida))); } catch (e) {} }, 400);
+  // Laddningen: appen laddas efter 1 s, sidan visas när appen är klar (minst 2,6 s, högst 7 s)
+  const lugn = matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now(), MINST = lugn ? 300 : 3400;
+  let klar = false, p = 0;
+  const steg = setInterval(() => { p = Math.min(klar ? 1 : .86, p + (klar ? .25 : .06)); }, 180);
+  // brus som bakgrund (dithering mot banding i de stora toningarna)
+  { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), d = x.createImageData(128, 128);
+    for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 10; } x.putImageData(d, 0, 0); ladd.style.setProperty('--brus', `url(${c.toDataURL()})`); }
+  // nätet bakom: punkter som driver långsamt tänds mjukt i takt med laddningen (närmast mitten först) och knyts ihop med linjer som tonas in.
+  // Skarpt på 4K: duken i full pixeltäthet (högst 3), glöden är en färdigritad bild, all rörelse med tid (ingen hackig stegning).
+  (() => { const cv = document.querySelector('.ladd-nat'), g = cv.getContext('2d'); let W = 0, H = 0, pk = [];
+    const glod = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), rg = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      rg.addColorStop(0, 'rgba(170, 220, 255, .9)'); rg.addColorStop(.25, 'rgba(120, 195, 255, .35)'); rg.addColorStop(1, 'rgba(120, 195, 255, 0)'); x.fillStyle = rg; x.fillRect(0, 0, 64, 64); return c; })();
+    const storlek = () => { const d = Math.min(3, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
+      let sl = 7; const rn = () => ((sl = (sl * 16807) % 2147483647) / 2147483647);
+      pk = Array.from({ length: Math.round(Math.min(110, W * H / 22000)) }, () => { const x = rn() * W, y = rn() * H; return { x0: x, y0: y, d: Math.hypot(x - W / 2, (y - H / 2) * 1.4) / Math.hypot(W / 2, H / 2), f: rn() * 6.28, v: .3 + rn() * .7, on: 0, s: .7 + rn() * .6 }; }); };
+    storlek(); addEventListener('resize', storlek);
+    let sist = performance.now(), visP = 0;
+    const loop = (nu) => { if (!cv.isConnected) return; const dt = Math.min(.05, (nu - sist) / 1000); sist = nu; const t = nu / 1000;
+      visP += (Math.min(1, p * 1.1 + .1) - visP) * (1 - Math.exp(-dt * 3)); g.clearRect(0, 0, W, H);
+      for (const q of pk) { const vx = q.x0 - W / 2, vy = q.y0 - H / 2, vr = t * .018, cs = Math.cos(vr), sn = Math.sin(vr), z = 1 + .04 * Math.sin(t * .25);
+        q.x = W / 2 + (vx * cs - vy * sn) * z + Math.sin(t * .35 * q.v + q.f) * 34; q.y = H / 2 + (vx * sn + vy * cs) * z + Math.cos(t * .3 * q.v + q.f * 1.3) * 26; q.on += ((q.d < visP ? 1 : 0) - q.on) * (1 - Math.exp(-dt * 2.4)); }
+      g.lineWidth = .7; g.lineCap = 'round';
+      for (let i = 0; i < pk.length; i++) { const a = pk[i]; if (a.on < .02) continue; for (let j = i + 1; j < pk.length; j++) { const b = pk[j]; if (b.on < .02) continue; const dd = Math.hypot(a.x - b.x, a.y - b.y); if (dd > 180) continue;
+        const k = (1 - dd / 180), on = Math.min(a.on, b.on); g.strokeStyle = `rgba(130, 200, 255, ${(k * k * .3 * on).toFixed(3)})`; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+        if (k > .35 && on > .5) { const u = ((t * (.18 + ((i * 7 + j) % 5) * .05) + (i * 13 + j * 7) % 10 / 10) % 1), e = u * u * (3 - 2 * u), px = a.x + (b.x - a.x) * e, py = a.y + (b.y - a.y) * e;
+          g.globalAlpha = Math.sin(u * Math.PI) * k * on; g.drawImage(glod, px - 6, py - 6, 12, 12); g.globalAlpha = 1; } } }
+      for (const q of pk) { const puls = .7 + .3 * Math.sin(t * 1.4 + q.f), a = .14 + q.on * .86 * puls, rr = 9 + q.on * 9 * q.s;
+        if (q.on > .02) { g.globalAlpha = q.on * puls * .75; g.drawImage(glod, q.x - rr, q.y - rr, rr * 2, rr * 2); }
+        g.globalAlpha = a; g.fillStyle = '#e6f4ff'; g.beginPath(); g.arc(q.x, q.y, .9 + q.on * .9, 0, 7); g.fill(); }
+      // stjärnfall: en mjuk ljusstrimma då och då
+      if (!loop.sf || loop.sf.t > 1.6) loop.sf = { t: -Math.random() * 2.5, x: Math.random() * W * .8, y: Math.random() * H * .4, v: .8 + Math.random() * .5 };
+      const sf = loop.sf; sf.t += dt; if (sf.t > 0) { const u = sf.t / 1.6, x = sf.x + u * 420 * sf.v, y = sf.y + u * 190 * sf.v, a = Math.sin(u * Math.PI);
+        const lg = g.createLinearGradient(x - 110, y - 50, x, y); lg.addColorStop(0, 'rgba(160, 215, 255, 0)'); lg.addColorStop(1, `rgba(220, 240, 255, ${(.7 * a).toFixed(3)})`);
+        g.strokeStyle = lg; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 110, y - 50); g.lineTo(x, y); g.stroke(); g.globalAlpha = a; g.drawImage(glod, x - 8, y - 8, 16, 16); }
+      g.globalAlpha = 1; requestAnimationFrame(loop); };
+    if (!lugn) requestAnimationFrame(loop); })();
+  const ut = () => { clearInterval(steg); p = 1; setTimeout(() => { ladd.dataset.ut = ''; setTimeout(() => document.documentElement.dataset.sedd = '', 420); setTimeout(() => ladd.remove(), 1700); }, 250); };
+  const nar = () => { klar = true; setTimeout(ut, Math.max(0, MINST - (performance.now() - t0))); };
+  setTimeout(() => { f.addEventListener('load', nar, { once: true }); f.src = f.dataset.src; }, lugn ? 0 : 1000);
+  setTimeout(() => { if (!klar) nar(); }, 7000);
+})();
+</script>
+</body>
+</html>

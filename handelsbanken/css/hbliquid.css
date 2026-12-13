@@ -1,0 +1,87 @@
+/* Handelsbanken – Liquid Glass (2026-12-13, användaren: "ios design känsla och glassy frosty … appen i telefonen och showcase").
+   Laddas SIST, efter hbios.css. Samma recept som visningssidan: ljus kant som tonar (ljus upptill, svag nertill), spekulär glans i hörnet och
+   ljus som följer pekaren (--mx/--my, hbliquid i app.js). Bara material – aldrig texter eller layout. Tas länken bort ritas appen som förut. */
+
+/* 01 korten: glaskanten som en toning (masken lämnar bara en hårfin ram) + glansen och pekarljuset i samma lager */
+body[data-hb-lage] .skarm.med-flikrad :is(.kort, .hbk):not(.kv-scen *):not(.hbt *) { position: relative; }
+body[data-hb-lage] .skarm.med-flikrad :is(.kort, .hbk):not(.kv-scen *):not(.hbt *)::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(240px circle at var(--mx, -300px) var(--my, -300px), rgba(255, 255, 255, .16), transparent 70%),
+    radial-gradient(120% 60% at 10% -8%, rgba(255, 255, 255, .26), transparent 52%);
+  mix-blend-mode: soft-light; }
+/* den ljusa ramen: en egen toning i kanten via mask (ingen extra DOM) */
+body[data-hb-lage] .skarm.med-flikrad :is(.kort, .hbk):not(.kv-scen *):not(.hbt *)::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .12) 38%, rgba(255, 255, 255, .04) 62%, rgba(160, 215, 255, .4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad :is(.kort, .hbk):not(.kv-scen *):not(.hbt *)::before {
+  background: linear-gradient(160deg, rgba(200, 232, 255, .5), rgba(200, 232, 255, .08) 38%, rgba(200, 232, 255, .03) 62%, rgba(60, 173, 255, .38)); }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad :is(.kort, .hbk):not(.kv-scen *):not(.hbt *)::after { mix-blend-mode: screen; opacity: .55; }
+
+/* 02 flikraden och arken: samma ljusa ram, starkare frost */
+body[data-hb-lage] #flikrad .flik-kapsel { -webkit-backdrop-filter: blur(32px) saturate(2.2) brightness(1.05) !important; backdrop-filter: blur(32px) saturate(2.2) brightness(1.05) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), inset 0 -1px 0 rgba(255, 255, 255, .12), inset 0 0 0 .5px rgba(255, 255, 255, .38), 0 1px 2px rgba(0, 20, 45, .12), 0 18px 40px -16px rgba(0, 20, 45, .5) !important; }
+body[data-hb-lage="aktiv"] #flikrad .flik-kapsel { box-shadow: inset 0 1px 0 rgba(200, 232, 255, .35), inset 0 -1px 0 rgba(200, 232, 255, .08), inset 0 0 0 .5px rgba(200, 232, 255, .22), 0 18px 40px -16px rgba(0, 0, 0, .7) !important; }
+body[data-hb-lage] .ark { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 0 0 .5px rgba(255, 255, 255, .3), 0 -10px 50px -20px rgba(0, 20, 45, .55) !important; }
+body[data-hb-lage="aktiv"] .ark { box-shadow: inset 0 1px 0 rgba(200, 232, 255, .3), inset 0 0 0 .5px rgba(200, 232, 255, .16), 0 -10px 50px -20px rgba(0, 0, 0, .8) !important; }
+
+/* 03 knappar och chips i glas: blank överdel som en iOS-knapp */
+body[data-hb-lage] .skarm.med-flikrad :is(.knapp-primar, .hb-knapp-primar) { background-image: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 55%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 0 0 .5px rgba(255, 255, 255, .25), 0 10px 22px -12px rgba(0, 95, 165, .8) !important; }
+
+@media (prefers-reduced-transparency: reduce) { body[data-hb-lage] .skarm.med-flikrad :is(.kort, .hbk)::after { display: none; } }
+
+/* 04 mjuk känsla (2026-12-13): rullningen stannar mjukt i kanterna utan att dra med sidan bakom, inga blåa tryckrutor, mjukare övergångar på det man trycker på */
+body[data-hb-lage] .skarm, .ark { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+body[data-hb-lage] .skarm.med-flikrad :is(.kort, .hbk, .hbr, .hbv, .chip, .knapp) { transition-timing-function: cubic-bezier(.22, 1, .36, 1); }
+
+/* 05 iOS rullningslist (app.js 14e) – egna rullningslister döljs, kapseln syns bara medan man rullar */
+body[data-hb-lage] .skarm, body[data-hb-lage] .ark * { scrollbar-width: none; }
+body[data-hb-lage] .skarm::-webkit-scrollbar { display: none; }
+.ios-rull { position: fixed; left: 0; top: 0; z-index: 60; width: 3px; border-radius: 3px; pointer-events: none; opacity: 0;
+  background: rgba(118, 128, 140, .62); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .25); transition: opacity .45s ease; will-change: transform, opacity; }
+.ios-rull[data-syns] { opacity: 1; transition-duration: .12s; }
+@media (prefers-reduced-motion: reduce) { .ios-rull { transition: none; } }
+
+/* 06 flikraden i iOS 26 Liquid Glass (2026-12-14, användaren: "ios glassy frosty"): genomskinlig frost i stället för den täckande ytan,
+   ljus ram som tonar, glasdroppe bakom vald flik och plusknappen som blått glas med glans. Ersätter "täckande yta" i hbdesign.css. */
+body[data-hb-lage] #flikrad .flik-kapsel { overflow: visible;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .42)) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(2.1) brightness(1.08) !important; backdrop-filter: blur(26px) saturate(2.1) brightness(1.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(255, 255, 255, .3), inset 0 0 0 .5px rgba(255, 255, 255, .55),
+    0 0 0 .5px rgba(0, 45, 77, .10), 0 2px 6px rgba(0, 30, 60, .08), 0 18px 40px -18px rgba(0, 30, 60, .45) !important; }
+body[data-hb-lage] #flikrad .flik-kapsel::after { display: block !important; content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; opacity: 1;
+  padding: 1px; background: linear-gradient(160deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .15) 38%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, .5)) !important;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+body[data-hb-lage] #flikrad .flik-kapsel .flik-markor::before { background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(225, 238, 250, .7)) !important;
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(255, 255, 255, .8), 0 0 0 .5px rgba(0, 95, 165, .12), 0 4px 12px -4px rgba(0, 50, 100, .28) !important; }
+body[data-hb-lage] #flikrad .flik-kapsel .flik-markor::after { display: block !important; left: 24%; right: 24%; top: 3px; height: 28%; border-radius: 99px; opacity: .7;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0)) !important; }
+body[data-hb-lage] #flikrad .flik-kapsel button { color: rgba(0, 35, 60, .62); }
+body[data-hb-lage] #flikrad .flik-kapsel button[aria-current="page"] { color: #005fa5; }
+
+/* Aktiv: mörkt rökt glas */
+body[data-hb-lage="aktiv"] #flikrad .flik-kapsel { background: linear-gradient(180deg, rgba(40, 70, 105, .42), rgba(8, 28, 50, .38)) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(1.9) brightness(1.15) !important; backdrop-filter: blur(26px) saturate(1.9) brightness(1.15) !important;
+  box-shadow: inset 0 1px 0 rgba(220, 238, 255, .38), inset 0 -1px 0 rgba(220, 238, 255, .08), inset 0 0 0 .5px rgba(220, 238, 255, .2),
+    0 2px 6px rgba(0, 0, 0, .25), 0 20px 44px -16px rgba(0, 0, 0, .75) !important; }
+body[data-hb-lage="aktiv"] #flikrad .flik-kapsel::after { background: linear-gradient(160deg, rgba(220, 238, 255, .55), rgba(220, 238, 255, .08) 38%, rgba(220, 238, 255, 0) 60%, rgba(120, 190, 255, .35)) !important; }
+body[data-hb-lage="aktiv"] #flikrad .flik-kapsel .flik-markor::before { background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .07)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 0 0 .5px rgba(255, 255, 255, .2), 0 6px 16px -6px rgba(0, 0, 0, .5) !important; }
+body[data-hb-lage="aktiv"] #flikrad .flik-kapsel .flik-markor::after { opacity: .25; }
+body[data-hb-lage="aktiv"] #flikrad .flik-kapsel button { color: rgba(205, 225, 242, .7); }
+body[data-hb-lage="aktiv"] #flikrad .flik-kapsel button[aria-current="page"] { color: #fff; }
+
+/* plusknappen: blått glas – ljus kärna, glanskant upptill, mjuk glöd */
+body[data-hb-lage] .app #flikrad .flik-plus { color: #fff;
+  background: radial-gradient(120% 100% at 34% 18%, rgba(160, 215, 255, .98) 0, rgba(40, 140, 225, .94) 46%, rgba(0, 86, 160, .96) 100%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.6) !important; backdrop-filter: blur(14px) saturate(1.6) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .75), inset 0 -2px 4px rgba(0, 40, 90, .35), inset 0 0 0 .5px rgba(255, 255, 255, .45),
+    0 0 0 4px rgba(255, 255, 255, .55), 0 0 0 4.5px rgba(0, 45, 77, .08), 0 10px 24px -8px rgba(0, 95, 165, .65) !important; }
+body[data-hb-lage] .app #flikrad .flik-plus::after { display: block !important; content: ''; position: absolute; left: 18%; right: 18%; top: 5%; height: 38%; border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0)) !important; pointer-events: none; -webkit-mask: none; mask: none; padding: 0; opacity: .9; }
+body[data-hb-lage] .app #flikrad .flik-plus :is(svg, span) { color: #fff; position: relative; z-index: 1; }
+body[data-hb-lage="aktiv"] .app #flikrad .flik-plus { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .7), inset 0 -2px 4px rgba(0, 40, 90, .4), inset 0 0 0 .5px rgba(255, 255, 255, .4),
+    0 0 0 4px rgba(20, 45, 75, .55), 0 0 0 4.5px rgba(220, 238, 255, .14), 0 12px 28px -8px rgba(60, 173, 255, .6) !important; }
+@media (prefers-reduced-transparency: reduce) { body[data-hb-lage] #flikrad .flik-kapsel { background: #fff !important; } body[data-hb-lage="aktiv"] #flikrad .flik-kapsel { background: #002d4d !important; } }

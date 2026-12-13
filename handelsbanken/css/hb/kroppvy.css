@@ -1,0 +1,7 @@
+/* GENERERAD ur css/kroppvy.css av _underlag/handelsbanken-modell/hb-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/kroppvy.css. */
+:where(body[data-tema="handelsbanken"]) :is(.kv-zon, .kv-dagbok, .kv-tally > div, .kv-grupp, .kv-sidor > span, .kv-sidpanel, .kv-niva-visning, .kv-sidknapp, .kv-prick, .kv-sammanfattning)[data-ton="ok"] { --kv-bg: rgba(112, 193, 255, .13); --kv-k: rgba(112, 193, 255, .32); }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) :is(.kv-zon, .kv-dagbok, .kv-tally > div, .kv-grupp, .kv-sidor > span, .kv-sidpanel, .kv-niva-visning, .kv-sidknapp, .kv-prick, .kv-sammanfattning)[data-ton="ok"] { --kv-f: #2e9bea; }
+:where(body[data-tema="handelsbanken"]) .kv-lage-markor { background: linear-gradient(170deg, #b0dafd, var(--accent)); box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 8px 18px -10px rgba(112, 193, 255, .9); }
+:where(body[data-tema="handelsbanken"]) .kv-bokstav { background: var(--kv-bg, rgba(112, 193, 255, .13)); border: 1px solid var(--kv-k, rgba(112, 193, 255, .3)); }
+:where(body[data-tema="handelsbanken"]) .kv-ovningar li:has(.bock-ruta[aria-pressed="true"]) { background: rgba(112, 193, 255, .1); border-color: rgba(112, 193, 255, .36); }
+:where(body[data-tema="handelsbanken"]) .kv-listikon { background: linear-gradient(160deg, #82c8ff, #228bd8); }

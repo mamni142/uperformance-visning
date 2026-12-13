@@ -1,0 +1,5 @@
+/* GENERERAD ur css/kropp2.css av _underlag/handelsbanken-modell/hb-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/kropp2.css. */
+:where(body[data-tema="handelsbanken"]) .kv-snabbval[aria-pressed="true"][data-ton="ok"] { --kv-t: #2691df; color: #005797 !important; }
+body[data-tema="landslaget"]:where([data-tema="handelsbanken"]) .ls-kv-bg > i:nth-child(1) { background: repeating-linear-gradient(90deg, rgba(116, 195, 255, .0) 0 7px, rgba(116, 195, 255, .55) 9px 12px, rgba(116, 195, 255, .0) 15px 22px),
+  linear-gradient(180deg, rgba(96, 187, 255, 0), rgba(96, 187, 255, .55) 55%, rgba(48, 158, 238, .2)); }
+body[data-tema="landslaget"]:where([data-tema="handelsbanken"]) .ls-kv-bg > i:nth-child(3) { background: linear-gradient(180deg, rgba(205, 231, 250, 0), rgba(205, 231, 250, .45) 70%, rgba(205, 231, 250, 0)); }

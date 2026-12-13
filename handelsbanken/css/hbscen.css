@@ -1,0 +1,32 @@
+/* Handelsbanken – scenerna (2026-12-13, hbscen.js). Laddas sist i app.html.
+   01 staden bakom hälsningen på Idag · 02 staden svagt bakom rubrikerna (Hälsokoll, Jag) · 03 parken bakom kroppen i Kropp · 04 rättningar */
+
+/* ---- 01 staden på Idag: duken ersätter himlen, tonar ut nedåt så att kortens rubriker står fritt ---- */
+.hb-stad { position: absolute; z-index: 0; left: calc(var(--sida) * -1); right: calc(var(--sida) * -1); top: calc(var(--topp) * -1 - 60px);
+  height: calc(var(--topp) + 330px); pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); animation: tona-in 1.2s var(--mjuk) both; }
+.hb-stad-cv { display: block; width: 100%; height: 100%; }
+body[data-tema="handelsbanken"][data-niva="elit"] .valkomst h1 { filter: drop-shadow(0 2px 14px rgba(0, 20, 40, .55)); }
+body[data-tema="handelsbanken"][data-niva="motionar"] .valkomst h1 { filter: drop-shadow(0 1px 10px rgba(246, 245, 238, .7)); }
+
+/* ---- 02 svagt bakom rubrikerna på de andra flikarna ---- */
+body[data-tema="handelsbanken"] .hem-topp { position: relative; isolation: isolate; }
+body[data-tema="handelsbanken"] .hem-topp > :not(.hb-stad) { position: relative; z-index: 1; }
+.hb-stad-svag { height: calc(var(--topp) + 200px); opacity: .55;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+body[data-niva="motionar"] .hb-stad-svag { opacity: .7; }
+
+/* ---- 03 parken bakom kroppen: hela scenen, tonas in uppifrån och ut nedåt mot listan ---- */
+body[data-tema="handelsbanken"] .kv-scen { isolation: isolate; }
+.hb-kv-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 80%, transparent 100%);
+  animation: tona-in 1.2s var(--mjuk) both; }
+.hb-park-cv { display: block; width: 100%; height: 100%; }
+/* etiketterna och tipset står på en egen yta så att de går att läsa över parken */
+body[data-tema="handelsbanken"][data-niva="motionar"] .kv-scen .kr-chip { background: rgba(255, 255, 255, .9); }
+body[data-tema="handelsbanken"][data-niva="elit"] .kv-scen .kr-chip { background: rgba(0, 33, 58, .86); }
+
+/* ---- 04 rättningar: humörvalen i bankens blå (färgerna sätts i app.js HUMOR) ---- */
+
+@media (prefers-reduced-motion: reduce) { .hb-stad, .hb-kv-bg { animation: none; } }
+body[data-tema="handelsbanken"] .humor[data-k="toppen"] { --h: #3c9be6; } body[data-tema="handelsbanken"] .humor[data-k="bra"] { --h: #8cc8f5; }

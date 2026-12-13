@@ -1,0 +1,12 @@
+/* GENERERAD ur css/levande2.css av _underlag/handelsbanken-modell/hb-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/levande2.css. */
+:where(body[data-tema="handelsbanken"]) .ac-spets { filter: drop-shadow(0 0 4px rgba(112, 193, 255, .95)); }
+:where(body[data-tema="handelsbanken"]) .acwr .zon-ok { filter: drop-shadow(0 0 6px rgba(112, 193, 255, .45)); }
+:where(body[data-tema="handelsbanken"]) .idag-vy .acwr .visare .ac-spets,
+:where(body[data-tema="handelsbanken"]) .acwr2 .visare .ac-spets { fill: #70c1ff !important; }
+:where(body[data-tema="handelsbanken"]) .ac-knopp-g .ac-knopp { stroke: var(--ac-k, #70c1ff) !important; }
+:where(body[data-tema="handelsbanken"]) .ac-knopp-g .ac-knopp-mitt { fill: var(--ac-k, #70c1ff) !important; }
+:where(body[data-tema="handelsbanken"]) .ac-knopp-g .ac-sken { fill: var(--ac-k, #70c1ff) !important; }
+:where(body[data-tema="handelsbanken"]) .ac-knopp-g[data-zon="ok"] { --ac-k: #70c1ff; }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .ac-knopp-g[data-zon="ok"] { --ac-k: #1a81cc; }
+:where(body[data-tema="handelsbanken"]) .ac-st-ok { stop-color: #57b7ff; }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .ac-st-ok { stop-color: #1a81cc; }

@@ -1,0 +1,6 @@
+/* GENERERAD ur css/lopp.css av _underlag/handelsbanken-modell/hb-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/lopp.css. */
+body:where([data-tema="handelsbanken"]) { --z-jogg: #61bbff; }
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) { --z-jogg: #1c83cf; }
+:where(body[data-tema="handelsbanken"]) .lp-kort::before { background: radial-gradient(circle, rgba(112, 193, 255, .16), transparent 65%); }
+:where(body[data-tema="handelsbanken"]) .lp-park { fill: rgba(72, 177, 255, .14); }
+:where(body[data-tema="handelsbanken"]) .lp-rad[aria-pressed="true"] { border-color: rgba(112, 193, 255, .55); box-shadow: inset 0 0 0 1px rgba(112, 193, 255, .35); }

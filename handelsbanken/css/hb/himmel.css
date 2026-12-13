@@ -1,0 +1,4 @@
+/* GENERERAD ur css/himmel.css av _underlag/handelsbanken-modell/hb-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/himmel.css. */
+body[data-niva="motionar"]:where([data-tema="handelsbanken"]) .namn-levande { --nf2: #00508a; }
+body[data-niva="elit"]:where([data-tema="handelsbanken"]) .namn-levande { --nf2: #97d0ff; }
+body[data-niva="elit"]:where([data-tema="handelsbanken"]) .namn-levande span { filter: drop-shadow(0 2px 14px rgba(112, 193, 255, .25)); }
