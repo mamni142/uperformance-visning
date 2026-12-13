@@ -85,3 +85,7 @@ body[data-hb-lage] .app #flikrad .flik-plus :is(svg, span) { color: #fff; positi
 body[data-hb-lage="aktiv"] .app #flikrad .flik-plus { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .7), inset 0 -2px 4px rgba(0, 40, 90, .4), inset 0 0 0 .5px rgba(255, 255, 255, .4),
     0 0 0 4px rgba(20, 45, 75, .55), 0 0 0 4.5px rgba(220, 238, 255, .14), 0 12px 28px -8px rgba(60, 173, 255, .6) !important; }
 @media (prefers-reduced-transparency: reduce) { body[data-hb-lage] #flikrad .flik-kapsel { background: #fff !important; } body[data-hb-lage="aktiv"] #flikrad .flik-kapsel { background: #002d4d !important; } }
+
+/* 07 frågornas fot utan blått band (2026-12-14, användaren: "ta bort de blåa") – knappen ligger direkt på bakgrunden */
+body[data-tema="handelsbanken"] .skarm.fraga-skarm .fraga-fot { background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; border: 0 !important; }
+body[data-tema="handelsbanken"] .fraga-fot::before, body[data-tema="handelsbanken"] .fraga-fot::after { display: none !important; }
