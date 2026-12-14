@@ -1,0 +1,113 @@
+/* Lyftet (2026-12-14, användaren: "lättare att läsa … inte så tråkigt … symmetri"): bara form och färg på bilagan med alla värden –
+   samma textstorlek och ungefär samma höjd, så att varje mall fortfarande är exakt en A4. Tas länken bort ritas mallarna som förut.
+   Färg per källa: UP-test teal, InBody blå, VALD grön, Kinetikiq plommon, programmet guld. */
+.bilaga { --k: var(--teal); --k-ljus: rgba(47, 98, 112, .07); column-rule: .5px solid rgba(47, 98, 112, .14); column-gap: 16px; }
+.del[data-k="InBody"] { --k: #2c5784; --k-ljus: rgba(44, 87, 132, .08); }
+.del[data-k="VALD"] { --k: #3a6343; --k-ljus: rgba(58, 99, 67, .08); }
+.del[data-k="Kinetikiq"] { --k: #654463; --k-ljus: rgba(101, 68, 99, .08); }
+.del[data-k="Program"] { --k: var(--guld-djup); --k-ljus: rgba(219, 181, 144, .16); }
+
+/* rubriken: ett tonat band med en färgprick i stället för en hårlinje */
+.del { margin-bottom: 6px; }
+.del-topp { position: relative; margin-bottom: 2px; padding: 1.5px 6px 1.5px 12px; border-bottom: 0; border-radius: 4px; background: var(--k-ljus); }
+.del-topp::before { content: ''; position: absolute; left: 5px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: var(--k); }
+.del-topp .et { color: var(--k); letter-spacing: .1em; }
+
+/* raderna: varannan rad tonad i stället för hårlinjer – lättare att följa raden till värdet */
+.del .rad { border-bottom: 0; padding-left: 4px; padding-right: 4px; border-radius: 3px; }
+.del .rad:nth-of-type(even) { background: rgba(47, 98, 112, .045); }
+.del .rad > span:last-child { color: var(--teal-djup); font-weight: 500; }
+.del .rad > span:first-child { color: var(--text-2); }
+.del .tb tbody tr:nth-child(even) td { background: rgba(47, 98, 112, .045); }
+.del .tb th { color: var(--k); border-bottom-color: var(--k-ljus); }
+.del .tb td:first-child { padding-left: 4px; }
+.del .tb td:last-child { padding-right: 4px; }
+.del-under { color: var(--k); }
+.del .et-teal { color: var(--k); }
+
+/* bilagans spalter står lika: luftigt läge får lite mer luft mellan delarna så att spalterna slutar i samma linje */
+.bilaga[data-luft] .del { margin-bottom: 8px; }
+.bilaga[data-tat="2"] .del { margin-bottom: 4px; }
+.bilaga[data-tat="2"] .del-topp { padding-top: 1px; padding-bottom: 1px; }
+
+@media print { .del-topp, .del .rad, .del .tb td { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+/* tabellrubrikerna i delens färg: lite mörkare än rubrikbandet (8 px versaler kräver 4,5:1) */
+.del .tb th { filter: none; color: color-mix(in srgb, var(--k) 82%, #000); }
+
+/* avsnitten hålls ihop: en spalt börjar aldrig med lösa rader utan rubrik (bara programmets långa delar, data-bryt, får delas) */
+.bilaga:not([data-dela]) .del:not([data-bryt]) { break-inside: avoid; }
+.bilaga:not([data-dela="alla"]) .del[data-bryt] :is(.pass, .ovn) { break-inside: avoid; }
+.bilaga[data-dela] .del[data-hel] { break-inside: avoid; }
+
+/* kroppskartan: linjerna rundade i hörnen och lugnare, axel-/höftfallet tunnare (2026-12-14) */
+.m2-linje { stroke-linejoin: round; stroke: rgba(47, 98, 112, .5); }
+.m2-fall { stroke-width: 1; opacity: .75; }
+
+/* mall 1, alla testområden: lika rutor i alla sex spalter – värdet nere till vänster, betyget nere till höger, H/V på samma plats (2026-12-14) */
+.m1-kol { grid-template-rows: auto repeat(3, 30px); }
+.ruta { align-content: space-between; padding: 3px 6px 4px 7px; }
+.ruta .tal .enh { font-size: 8px; margin-left: 1px; }
+.ruta-par > .ruta > span em { margin-left: auto; }
+
+/* mall 5: "utanför normen" har en egen färg (stilen hade fallit bort – samma prick som "ditt värde") */
+.m5-nb-prick[data-ton="markerad"], .m5-leg-prick[data-ton="markerad"] { background: var(--guld-djup); }
+
+/* betygsbrickorna: siffran exakt i mitten – raden trimmas till versalhöjden så att Poppins luft över/under inte skjuter den, lika breda siffror */
+.bb { font-variant-numeric: tabular-nums; line-height: normal; text-box: trim-both cap alphabetic; padding: 0; }
+/* Fett | Visceralt ≤ 10: den andra rutan behöver plats för målet – annars stack "10" ut ur rutan */
+.ruta-par[data-par="smal-bred"] { grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); }
+
+/* mall 1, Ditt nästa steg: en spalt per steg (lika breda, tunn linje emellan) – förut fyra spalter där steg 4 och 5 trängdes i den sista */
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); columns: auto; column-gap: 0; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad { margin-bottom: 0; padding: 0 10px; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad:first-child { padding-left: 0; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad:last-child { padding-right: 0; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad + .steg-rad { box-shadow: inset .5px 0 0 var(--kant); }
+/* tätaste läget (t.ex. med källorna synliga): smalare kant runt raderna och tätare rubrikband, så att allt ryms på en A4 */
+.bilaga[data-tat="2"] { column-gap: 10px; }
+.bilaga[data-tat="2"] .del .rad { padding-left: 2px; padding-right: 2px; }
+.bilaga[data-tat="2"] .del-topp { margin-bottom: 1px; padding-left: 10px; }
+.bilaga[data-tat="2"] .del-topp::before { left: 4px; }
+.bilaga[data-tat="2"] .del { margin-bottom: 3px; }
+
+/* mall 4, Ditt nästa steg: korten i samma rad lika höga, uppvärmningen och testledarens rekommendation i samma kort som övningarna (2026-12-14) */
+.m4-sp .sp-ovn { align-items: stretch; }
+.m4-sp .sp-ovn > .ovn-kort { height: 100%; box-sizing: border-box; }
+.m4-sp .uppv, .m4-sp .sp-darfor { margin: 0; padding: 5px 8px 6px; border-radius: 10px; background: var(--sand-3); box-shadow: inset 0 0 0 .5px rgba(47, 98, 112, .08); }
+/* en ensam övning + uppvärmningen: två lika kort bredvid varandra, som stegen ovanför */
+.m4-sp .sp-h:has(> .sp-ovn > li:only-child):has(> .uppv) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 8px; align-items: stretch; }
+.m4-sp .sp-h:has(> .sp-ovn > li:only-child):has(> .uppv) > .sp-ovn { display: block; height: 100%; }
+/* uppvärmningen som kort: rubriken överst och övningarna under (förut två spalter i kortet – texten trycktes ihop) */
+.m4-sp .uppv { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2px; }
+.m4-sp .uppv > * { min-width: 0; }
+.m4-sp .uppv .ovn-topp { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; }
+
+/* samma vänster- och högerkant för allt i en del: lös text (normer, förklaringar), underrubriker och tabellernas första spalt
+   börjar där raderna börjar (4 px in) – förut stack texten ut 4 px till vänster om raderna (2026-12-14) */
+.del > :is(p.txt, .del-under, .et-teal) { padding-left: 4px; padding-right: 4px; }
+.del .tb th:first-child { padding-left: 4px; }
+.del .tb th:last-child { padding-right: 4px; }
+.bilaga[data-tat="2"] .del > :is(p.txt, .del-under, .et-teal) { padding-left: 2px; padding-right: 2px; }
+.bilaga[data-tat="2"] .del .tb th:first-child, .bilaga[data-tat="2"] .del .tb td:first-child { padding-left: 2px; }
+
+/* listan Asymmetrier i bilagan: som raderna (tonad varannan rad, samma kant) med en liten fylld prick i stället för ringen,
+   som såg ut som ett lösryckt "o" (2026-12-14) */
+.bilaga .lista { gap: 0; }
+.bilaga .lista li { grid-template-columns: 5px minmax(0, 1fr); gap: 5px; align-items: start; padding: 1.5px 4px; border-radius: 3px; }
+.bilaga .lista li:nth-child(even) { background: rgba(47, 98, 112, .045); }
+.bilaga .lista li::before, .bilaga .lista[data-ton="ring"] li::before { width: 5px; height: 5px; margin-top: 4px; transform: none; box-shadow: none; background: var(--k, var(--teal)); }
+
+/* en del som delas mellan två spalter lämnar aldrig rubriken (eller en underrubrik) ensam längst ned – minst två rader följer med */
+.bilaga .del-topp, .bilaga .del .et-teal, .bilaga .del .tb thead { break-after: avoid; }
+.bilaga .del > :nth-child(2), .bilaga .del > :nth-child(3) { break-before: avoid; }
+.bilaga .del .et-teal + * + * { break-before: avoid; }
+
+/* extra luft när sidan har plats över (sätts av passaBilagor, --luft-x) */
+.bilaga .del .rad { padding-top: calc(2.5px + var(--luft-x, 0px) / 2); padding-bottom: calc(2.5px + var(--luft-x, 0px) / 2); }
+.bilaga .lista li { padding-top: calc(1.5px + var(--luft-x, 0px) / 2); padding-bottom: calc(1.5px + var(--luft-x, 0px) / 2); }
+.bilaga .del { margin-bottom: calc(6px + var(--luft-x, 0px) * 1.5); }
+.bilaga[data-luft] .del .rad { padding-top: calc(2.5px + var(--luft-x, 0px) / 2); padding-bottom: calc(2.5px + var(--luft-x, 0px) / 2); }
+.bilaga[data-luft] .del { margin-bottom: calc(8px + var(--luft-x, 0px) * 1.5); }
+.bilaga[data-tat] .del .rad { padding-top: calc(1.5px + var(--luft-x, 0px) / 2); padding-bottom: calc(1.5px + var(--luft-x, 0px) / 2); }
+.bilaga[data-tat="2"] .del .rad { padding-top: calc(1px + var(--luft-x, 0px) / 2); padding-bottom: calc(1px + var(--luft-x, 0px) / 2); }
+.bilaga[data-tat="2"] .del { margin-bottom: calc(3px + var(--luft-x, 0px) * 1.5); }

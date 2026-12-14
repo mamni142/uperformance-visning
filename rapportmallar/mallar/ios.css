@@ -1,0 +1,609 @@
+/* iOS-lagret (2026-12-14, användaren: "mer pedagogisk … och iOS-design"): läsguiden och bilagan som iOS-listor (inset grouped) –
+   vita rundade kort per del, tunna avdelare som börjar där texten börjar, rubriken i källans färg med en liten färgad ikonruta.
+   Bara form och färg; samma textstorlek. Tas länken bort ritas mallarna som förut (läsguiden står då kvar utan stil). */
+
+/* läsguiden */
+.las-guide { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 12px; padding: 4px 10px; border-radius: 10px; background: #fff;
+  box-shadow: 0 0 0 .5px rgba(47, 98, 112, .1), 0 1px 3px rgba(19, 44, 51, .06); font-size: 8px; line-height: 1.3; color: var(--text-2); }
+.las-guide > b { font-weight: 600; color: var(--teal); }
+.las-guide .lg-k { display: inline-flex; flex-wrap: wrap; gap: 3px 10px; }
+.las-guide .lg-k > span { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; color: var(--k); }
+.las-guide .lg-k i { width: 8px; height: 8px; border-radius: 2.5px; background: var(--k); }
+.las-guide .lg-f { margin-left: auto; }
+.las-guide .lg-f b { font-weight: 600; color: var(--teal); }
+.las-guide[data-inline] { padding: 0; background: none; box-shadow: none; }
+[data-kalla="UP-test"] { --k: var(--teal); }
+[data-kalla="InBody"] { --k: #2c5784; }
+[data-kalla="VALD"] { --k: #3a6343; }
+[data-kalla="Kinetikiq"] { --k: #654463; }
+[data-kalla="Program"] { --k: var(--guld-djup); }
+
+/* bilagan: varje del ett vitt kort; delas den mellan spalter får båda bitarna rundade hörn */
+.bilaga .del { background: #fff; border-radius: 9px; padding: 0 0 2px; box-shadow: 0 0 0 .5px rgba(47, 98, 112, .09), 0 1px 2px rgba(19, 44, 51, .05);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.bilaga .del-topp { margin: 0 0 1px; padding: 4px 8px 3px 20px; border-radius: 9px 9px 0 0; background: none; }
+.bilaga .del-topp::before { left: 8px; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 2.2px; }
+/* raderna: ingen randning – en hårfin linje mellan raderna som börjar vid texten, som i iOS */
+.bilaga .del .rad, .bilaga .del .rad:nth-of-type(even) { background: none; border-radius: 0; padding-left: 8px; padding-right: 8px; }
+.bilaga .del .rad + .rad { background: linear-gradient(rgba(60, 60, 67, .13), rgba(60, 60, 67, .13)) 8px 0 / calc(100% - 8px) .5px no-repeat; }
+.bilaga .del > :is(p.txt, .del-under, .et-teal) { padding-left: 8px; padding-right: 8px; }
+.bilaga .del .tb tbody tr:nth-child(even) td { background: none; }
+.bilaga .del .tb tbody tr + tr td { box-shadow: inset 0 .5px 0 rgba(60, 60, 67, .13); }
+.bilaga .del .tb th:first-child, .bilaga .del .tb td:first-child { padding-left: 8px; }
+.bilaga .del .tb th:last-child, .bilaga .del .tb td:last-child { padding-right: 8px; }
+.bilaga .lista li, .bilaga .lista li:nth-child(even) { background: none; padding-left: 8px; padding-right: 8px; }
+.bilaga .lista li + li { background: linear-gradient(rgba(60, 60, 67, .13), rgba(60, 60, 67, .13)) 18px 0 / calc(100% - 18px) .5px no-repeat; }
+.bilaga .del .pass, .bilaga .del .ovn, .bilaga .del .uppv { margin-left: 6px; margin-right: 6px; }
+.bilaga .del .hall-ihop { padding: 0; }
+/* tätaste läget: mindre luft i korten */
+.bilaga[data-tat="2"] .del-topp { padding: 3px 6px 2px 16px; }
+.bilaga[data-tat="2"] .del-topp::before { left: 6px; }
+.bilaga[data-tat="2"] .del .rad, .bilaga[data-tat="2"] .del > :is(p.txt, .del-under, .et-teal) { padding-left: 6px; padding-right: 6px; }
+.bilaga[data-tat="2"] .del .tb th:first-child, .bilaga[data-tat="2"] .del .tb td:first-child { padding-left: 6px; }
+@media print { .bilaga .del, .las-guide { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+/* InBody-stapeln: luft ovanför så att rundeln (ditt värde) aldrig går upp i rubriken, och samma kant som raderna */
+.bilaga .del .band { padding: 6px 8px 3px; }
+.bilaga[data-tat="2"] .del .band { padding: 5px 6px 2px; }
+
+/* korten får inte göra bilagan högre än sidan: snålare luft i rubriken och nertill, programmets kort nästan kant i kant */
+.bilaga .del { padding-bottom: 1px; }
+.bilaga .del-topp { padding-top: 3px; padding-bottom: 2px; }
+.bilaga .del .pass, .bilaga .del .ovn, .bilaga .del .uppv { margin-left: 3px; margin-right: 3px; }
+.bilaga .del .band { padding-top: 5px; padding-bottom: 2px; }
+.bilaga[data-tat="2"] .del-topp { padding-top: 2px; padding-bottom: 1px; }
+.bilaga[data-tat="2"] .del .pass, .bilaga[data-tat="2"] .del .ovn, .bilaga[data-tat="2"] .del .uppv { margin-left: 2px; margin-right: 2px; }
+
+/* sidfoten: trappan borta (användaren: "ta bort eller byt ut") – bara sloganen */
+.p-fot-trappa .trappa { display: none; }
+
+/* läsguiden är en egen rad ovanför bilagan – bilagan behåller raden som fyller resten av sidan */
+.m1 .p-yta { grid-template-rows: auto auto auto auto minmax(0, 1fr); }
+.p-yta > .las-guide { margin-bottom: -2px; }
+
+/* snålare inramning så att fulla sidor (mall 2 och 5) ryms: raderna 6 px in, programmets kort kant i kant med kortet */
+.bilaga .del .rad, .bilaga .del .rad:nth-of-type(even), .bilaga .del > :is(p.txt, .del-under, .et-teal), .bilaga .lista li, .bilaga .lista li:nth-child(even) { padding-left: 6px; padding-right: 6px; }
+.bilaga .del .rad + .rad { background-position: 6px 0; background-size: calc(100% - 6px) .5px; }
+.bilaga .del .tb th:first-child, .bilaga .del .tb td:first-child { padding-left: 6px; }
+.bilaga .del .tb th:last-child, .bilaga .del .tb td:last-child { padding-right: 6px; }
+.bilaga .del-topp { padding-left: 17px; } .bilaga .del-topp::before { left: 6px; }
+.bilaga .del .band { padding-left: 6px; padding-right: 6px; }
+.bilaga .del .pass, .bilaga .del .ovn, .bilaga .del .uppv { margin-left: 0; margin-right: 0; }
+.bilaga[data-tat="2"] .del .rad, .bilaga[data-tat="2"] .del > :is(p.txt, .del-under, .et-teal), .bilaga[data-tat="2"] .lista li { padding-left: 4px; padding-right: 4px; }
+.bilaga[data-tat="2"] .del .rad + .rad { background-position: 4px 0; background-size: calc(100% - 4px) .5px; }
+.bilaga[data-tat="2"] .del .tb th:first-child, .bilaga[data-tat="2"] .del .tb td:first-child { padding-left: 4px; }
+.bilaga[data-tat="2"] .del .tb th:last-child, .bilaga[data-tat="2"] .del .tb td:last-child { padding-right: 4px; }
+.bilaga[data-tat="2"] .del-topp { padding-left: 14px; } .bilaga[data-tat="2"] .del-topp::before { left: 4px; }
+.bilaga[data-tat="2"] .del .band { padding: 4px 4px 1px; }
+.p-yta > .las-guide { margin-bottom: -3px; padding-top: 3px; padding-bottom: 3px; }
+
+/* sidfotens källrad: samma färgade ruta som rubrikerna i bilagan – kunden ser direkt vilken färg som är vilken källa */
+.p-fot-kallor [data-kalla] { white-space: nowrap; }
+.p-fot-kallor [data-kalla] > i { display: inline-block; width: 7px; height: 7px; margin-right: 3px; border-radius: 2px; background: var(--k); vertical-align: 0; }
+
+/* stegvisaren (ersätter Rekordtrappans linje i mall 4 och 5, användaren: "hitta på någon annan design"): en rundad stapel per steg
+   ovanför stegets spalt – 1 klart (teal), 2 nu (guld), 3 nästa (ljus) – som iOS stegvisare */
+.m5-trappa .tr-steg, .m4-loop .tr-steg { display: none; }
+.m5-trappa { border-top: 0; padding-top: 2px; row-gap: 0; }
+.m5-t { position: relative; padding-top: 10px; }
+.m5-t::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 999px; background: rgba(47, 98, 112, .14); }
+.m5-t[style*="--y:0"]::before { background: var(--teal); }
+.m5-t[style*="--y:1"]::before { background: var(--guld); }
+.m5-t[style*="--y:2"]::before { background: linear-gradient(90deg, rgba(219, 181, 144, .55), rgba(219, 181, 144, .18)); }
+@media print { .m5-t::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* betygsrundeln: siffran exakt i mitten (trim till versalhöjden fungerade inte i alla webbläsare – siffran hamnade drygt 1 px för högt) */
+.bb { text-box: none; line-height: 1; padding: .12em 0 0; text-indent: 0; }
+
+/* reservläget när inget annat ryms (t.ex. med källorna utskrivna): korten tätast möjligt */
+.bilaga[data-tat3] .del { margin-bottom: 2px; padding-bottom: 0; }
+.bilaga[data-tat3] .del .rad { padding-top: .5px; padding-bottom: .5px; }
+.bilaga[data-tat3] .del-topp { padding-top: 1px; padding-bottom: 0; }
+.bilaga[data-tat3] .lista li { padding-top: 0; padding-bottom: 0; }
+.bilaga[data-tat3] .del .band { padding-top: 3px; padding-bottom: 0; }
+.bilaga[data-tat3] .del > :is(p.txt, .del-under, .et-teal) { line-height: 1.3; }
+
+/* ---------- premiumrundan (2026-12-14) ---------- */
+/* betygsrundeln står alltid rakt – i förklaringsbladet ärvde den kursiv stil och siffran lutade */
+.bb, .fb-skala .fb-rad i.bb { font-style: normal !important; }
+
+/* mall 5: förklaringen till normstaplarna i två prydliga spalter (förut två ojämna rader) */
+.m5-nb-leg { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px 14px; }
+.m5-nb-leg > span { gap: 5px; }
+/* "Så räknas spindeln" som en iOS-informationsruta */
+.m5-metod { background: var(--sand-3); border-radius: 10px; padding: 6px 10px; box-shadow: inset 0 0 0 .5px rgba(47, 98, 112, .08); }
+/* stegvisaren: tre lika tydliga steg – klart (teal), nu (guld), nästa (sand) */
+.m5-t[style*="--y:2"]::before { background: var(--sand); }
+.m5-t > .et { display: flex; align-items: center; gap: 6px; }
+
+/* förklaringsbladet: trappan borta, skalans rader centrerade i sina fält */
+.fb-trappa { display: none; }
+.fb-skala .fb-rad { align-content: center; }
+.fb-skala > .fb-rad { flex: 1 1 0; align-content: center; }
+
+/* kroppskartan: korten som iOS-listor – hårfin linje mellan raderna, och markerade kort säger med ord vad markeringen betyder */
+.m2-kort { padding-left: 9px; padding-right: 9px; }
+.m2-r { padding: .5px 0; }
+.m2-r + .m2-r { box-shadow: inset 0 .5px 0 rgba(60, 60, 67, .12); }
+.m2-kort[data-markerad] .m2-kort-topp b::after { content: 'Sidoskillnad'; width: auto; height: auto; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+  background: var(--teal); color: #fff; font-size: 7px; font-weight: 600; letter-spacing: .02em; line-height: 1.5; vertical-align: 1px; }
+
+/* gradtecknet uppe vid siffrans topp (förut satt det som en liten ring nere vid raden bredvid stora siffror) */
+.ruta .tal .enh-grad, .w-tal .enh-grad { position: relative; top: -.5em; margin-left: .5px; }
+/* mall 5: informationsrutan och stegvisaren snålare, så att bilagan slipper det tätaste läget */
+.m5-metod { padding: 4px 9px; }
+.m5-t { padding-top: 8px; }
+.m5-t::before { height: 3px; }
+
+/* tabellerna: linjen mellan raderna ritas som bakgrund (skuggan gav lodräta kanter i förminskad vy), ingen egen kant */
+.bilaga .del .tb td, .bilaga .del .tb tbody tr + tr td { box-shadow: none; border-bottom: 0; }
+.bilaga .del .tb tbody tr + tr td { background: linear-gradient(rgba(60, 60, 67, .13), rgba(60, 60, 67, .13)) 0 0 / 100% .5px no-repeat; }
+
+/* InBody-skalan som ett iOS-reglage: rundade steg, ditt steg i guld, vit tumme med guldring och mjuk skugga */
+.band-spar { height: 6px; gap: 2px; }
+.band-spar > i { border-radius: 999px; background: rgba(120, 120, 128, .16); }
+.band-spar > i[data-nu] { background: var(--guld); }
+.band .nb-prick[data-ton="guld"] { width: 12px; height: 12px; margin-left: -6px; top: -3px !important; background: #fff; box-shadow: 0 0 0 2px var(--guld), 0 1px 3px rgba(19, 44, 51, .25); }
+.band-tick { margin-top: 1px; color: rgba(60, 60, 67, .6); }
+
+/* etiketten Sidoskillnad: texten mitt i kapseln */
+.m2-kort[data-markerad] .m2-kort-topp b::after { line-height: 1; padding: 2px 6px; vertical-align: 1.5px; }
+/* InBody-reglaget: talen under knoppen så att knoppen aldrig täcker dem */
+.band-tick { margin-top: 5px; }
+/* ettan är smalare än sin plats i siffrornas bredd – flyttas ett snäpp så att den står mitt i rundeln */
+.bb[data-b="1"] { text-indent: .05em; }
+.band .nb-prick[data-ton="guld"] { width: 10px; height: 10px; margin-left: -5px; top: -2px !important; box-shadow: 0 0 0 1.8px var(--guld), 0 1px 2px rgba(19, 44, 51, .25); }
+.band-tick { margin-top: 2px; }
+
+/* förklaringsbladet som iOS-listor: varje rad står mitt i sitt fält (förut överst med tomrum under), hårfin linje mellan raderna */
+.fb-lista > .fb-rad { flex: 1 1 0; align-content: center; align-items: center; border-top-color: rgba(60, 60, 67, .12); }
+.fb-lista > .fb-rad > b { align-self: center; }
+
+/* ---------- iOS-nivån (2026-12-14, användaren: "proffsigt och inte billigt") ---------- */
+/* Sidoskillnad: en riktig kapsel centrerad mot rubriken (förut satt den högt och nuddade kortets kant) */
+.m2-kort { padding-top: 5px; }
+.m2-kort-topp { align-items: center; }
+.m2-kort-topp b { display: inline-flex; align-items: center; gap: 6px; line-height: 1.2; }
+.m2-kort[data-markerad] .m2-kort-topp b::after { display: inline-flex; align-items: center; margin: 0; padding: 2.5px 6px 2px; line-height: 1; vertical-align: 0; }
+
+/* rubrikerna som i iOS (Hälsa-appen): vanlig skrift i stället för spärrade VERSALER, lugnare och lättare att läsa */
+.et { text-transform: none; letter-spacing: 0; font-size: 8.5px; font-weight: 600; line-height: 1.2; }
+.bilaga .del-topp .et { font-size: 9px; letter-spacing: 0; }
+/* korten: hårfin kant och mjuk skugga som iOS-kort */
+.k { box-shadow: 0 0 0 .5px rgba(19, 44, 51, .07), 0 1px 2px rgba(19, 44, 51, .05), 0 8px 20px -16px rgba(19, 44, 51, .35); }
+.bilaga .del { box-shadow: 0 0 0 .5px rgba(19, 44, 51, .07), 0 1px 2px rgba(19, 44, 51, .05); }
+
+/* sidhuvudets logga: större och tydligare märke, produktnamnet som en rubrik bredvid */
+.p-logo { gap: 11px; }
+.p-logo svg { height: 21px; margin: -1px 0; }
+.p-logo-del { height: 18px; width: .5px; background: rgba(47, 98, 112, .3); }
+.p-produkt { font-size: 11px; font-weight: 600; letter-spacing: -.005em; color: var(--teal-djup); }
+/* samma rubrikstil överallt: vanlig skrift, ingen spärr (tabellhuvuden, sidfoten, kroppskartans sidor, mall 1:s kolumner, stegen, legenden) */
+.tb th, .tb .tb-grupp td, .p-fot-h b, .p-konf, .m2-rubrik b, .m1-kol-topp, .m4-l i, .w-steg b, .ovn-omr, .m3-leg > div > span { text-transform: none; letter-spacing: 0; }
+.tb th { font-size: 8px; }
+
+/* ikonerna som iOS-appikoner: rundad ruta (≈ 26 % radie) med ljusare ton upptill, ljuskant, mjuk skugga och vit symbol i SF Symbols-tjocklek */
+.k-ik { border-radius: 27%; background: linear-gradient(180deg, color-mix(in srgb, var(--teal) 78%, #fff) 0%, var(--teal) 55%, color-mix(in srgb, var(--teal) 88%, #000) 100%);
+  box-shadow: inset 0 .6px 0 rgba(255, 255, 255, .35), inset 0 -.5px 0 rgba(0, 0, 0, .12), 0 .5px 1.5px rgba(19, 44, 51, .25); }
+.k-ik .ik { stroke-width: 2.3; }
+.k-ik[data-ton="guld"] { background: linear-gradient(180deg, color-mix(in srgb, var(--guld) 70%, #fff) 0%, var(--guld) 55%, color-mix(in srgb, var(--guld) 85%, #6b4e25) 100%); }
+.k-ik[data-ton="sand"], .k-ik[data-ton="ljus"] { background: linear-gradient(180deg, #fff, color-mix(in srgb, var(--teal) 10%, #fff)); box-shadow: inset 0 0 0 .5px rgba(47, 98, 112, .18), 0 .5px 1.5px rgba(19, 44, 51, .12); }
+/* bilagans och källornas färgrutor som små tonade iOS-rutor */
+.bilaga .del-topp::before { border-radius: 2.4px; background: linear-gradient(180deg, color-mix(in srgb, var(--k) 70%, #fff), var(--k)); }
+@media print { .k-ik { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* kroppskartans kort: samma luft överst i alla kort (förut nuddade rubriken kanten i kort med fem rader) – täta kort får tätare rader i stället */
+.m2-kort { padding-top: 6px; padding-bottom: 5px; }
+.m2-kort:has(.m2-r:nth-of-type(5)) .m2-r { padding: 0; line-height: 1.22; }
+.m2-kort:has(.m2-r:nth-of-type(5)) .m2-kort-topp { margin-bottom: 1px; }
+
+/* alla korts rubriker har samma luft till kortets överkant – även i de täta lägena */
+.bilaga .del-topp, .bilaga[data-tat="2"] .del-topp { padding-top: 5px; padding-bottom: 2px; }
+.bilaga[data-tat3] .del-topp { padding-top: 4px; padding-bottom: 1px; }
+.bilaga .del { padding-bottom: 3px; }
+.bilaga[data-tat3] .del { padding-bottom: 2px; }
+
+/* mall 1 · Ditt nästa steg: varje steg ett mjukt iOS-kort, skälet som citat med guldstreck, Gör som egen rad */
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) { column-gap: 6px; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad,
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad:first-child,
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad:last-child { padding: 7px 8px; border-radius: 10px; background: var(--sand-3); box-shadow: inset 0 0 0 .5px rgba(47, 98, 112, .07); }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad + .steg-rad { box-shadow: inset 0 0 0 .5px rgba(47, 98, 112, .07); }
+.steg-nr { background: linear-gradient(180deg, color-mix(in srgb, var(--teal) 78%, #fff), var(--teal)); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .3); line-height: 1; padding-top: .12em; }
+.m1-steg .steg-rad h4 { font-weight: 600; }
+.m1-steg .steg-rad p:has(> .dim) { margin-top: 3px; padding-left: 6px; box-shadow: inset 1.5px 0 0 var(--guld); }
+.m1-steg .steg-rad p:has(> b) { margin-top: 4px; }
+
+/* mall 4 · loopen: tre likadana vita iOS-kort; steget du är på (2) markeras med guldring, numren som färgade rundlar, pilarna som tunna chevroner */
+.m4-l, .m4-l[data-sist] { background: #fff; color: inherit; box-shadow: 0 0 0 .5px rgba(19, 44, 51, .08), 0 1px 2px rgba(19, 44, 51, .05), 0 8px 18px -16px rgba(19, 44, 51, .4); }
+.m4-l[data-nu] { box-shadow: 0 0 0 1.5px var(--guld), 0 10px 22px -16px rgba(148, 112, 63, .55); }
+.m4-l-nr { background: linear-gradient(180deg, color-mix(in srgb, var(--teal) 78%, #fff), var(--teal)); color: #fff; line-height: 1; padding-top: .12em; box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .3); }
+.m4-l[data-nu] .m4-l-nr { background: linear-gradient(180deg, color-mix(in srgb, var(--guld) 70%, #fff), var(--guld)); color: #3b2c17; }
+.m4-l[data-sist] .m4-l-nr { background: linear-gradient(180deg, color-mix(in srgb, var(--teal-djup) 80%, #fff), var(--teal-djup)); color: #fff; }
+.m4-l b, .m4-l[data-sist] b { color: var(--teal-djup); font-weight: 600; }
+.m4-l p, .m4-l[data-sist] p { color: var(--text-2); }
+.m4-l i, .m4-l[data-sist] i { color: var(--guld-text); }
+.m4-pil { color: rgba(47, 98, 112, .35); }
+
+/* mall 1 · överst: bedömningen som citat med guldstreck, ringarnas namn på en rad (förut "InBody-/testvärde" brutet) */
+.m1-citat { position: relative; }
+.m1-citat::before { content: ''; position: absolute; left: -7px; top: 1px; bottom: 1px; width: 1.5px; border-radius: 1px; background: var(--guld); }
+.m1-ring-text b { font-weight: 600; }
+.m1-ring-yta { filter: none; }
+/* luften i rubrikerna graderad efter tätheten – samma på hela sidan, och sidan ryms alltid */
+.bilaga[data-tat="2"] .del-topp { padding-top: 4px; padding-bottom: 1.5px; }
+.bilaga[data-tat3] .del-topp { padding-top: 3px; padding-bottom: 1px; }
+.bilaga[data-tat="2"] .del { padding-bottom: 2px; }
+.bilaga[data-tat3] .del { padding-bottom: 0; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad,
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad:first-child,
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad:last-child { padding: 6px 7px; }
+/* mall 1 · stegen: kortet tar ingen extra rad – skälet utan indrag, kortets luft snål */
+.m1-steg .steg-rad p:has(> .dim) { padding-left: 0; box-shadow: none; margin-top: 2px; }
+.m1-steg .steg-rad p:has(> b) { margin-top: 2px; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad,
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad:first-child,
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad:last-child { padding: 5px 6px; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) { column-gap: 5px; }
+/* tätaste reservläget (källor + lång text): rubrikerna närmare igen så att sidan alltid ryms */
+.bilaga[data-tat3] .del-topp { padding-top: 2px; padding-bottom: 0; }
+.bilaga[data-tat3] .del { padding-bottom: 0; }
+
+/* Sidoskillnad-kapseln: luft under rubriken så att kapseln aldrig nuddar första raden, och rubriken lika hög i alla kort */
+.m2-kort-topp { min-height: 13px; }
+.m2-kort[data-markerad] .m2-kort-topp { margin-bottom: 2px; }
+.m2-kort[data-markerad] .m2-kort-topp b::after { padding: 2px 6px 1.5px; font-size: 7px; }
+/* passen i bilagan tätare, så att de andra korten får plats */
+.bilaga .pass-kompakt { padding: 4px 7px 5px; gap: 0; border-radius: 8px; }
+.bilaga .pass-kompakt p { line-height: 1.28; }
+.bilaga .pass-rad-smal { gap: 3px; margin: 1px 0; }
+
+/* mall 1 · stegen som vita iOS-kort: rubriken överst, en hårfin linje, sedan Därför (citat) och Gör (etikett i guld) */
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad,
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad:first-child,
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad:last-child,
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad + .steg-rad { background: #fff; box-shadow: 0 0 0 .5px rgba(19, 44, 51, .09), 0 1px 2px rgba(19, 44, 51, .05), 0 6px 14px -12px rgba(19, 44, 51, .35); }
+.m1-steg .steg-rad h4 { padding-bottom: 3px; margin-bottom: 1px; border-bottom: .5px solid rgba(60, 60, 67, .14); }
+.m1-steg .steg-rad p:has(> .dim) .dim { color: var(--guld-text); font-weight: 600; font-style: normal; }
+.m1-steg .steg-rad p:has(> .dim) { font-style: italic; }
+.m1-steg .steg-rad p:has(> .dim) .dim { font-style: normal; }
+.m1-steg .steg-rad p > b { color: var(--guld-text); }
+
+/* kroppskartan · raden under kartan: tre vita iOS-kort i stället för ett sandfält, lika höga */
+.m2-mittrad { gap: 6px; padding: 0; background: none; box-shadow: none; }
+.m2-mittrad > div { padding: 6px 9px 7px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 .5px rgba(19, 44, 51, .08), 0 1px 2px rgba(19, 44, 51, .05), 0 6px 14px -12px rgba(19, 44, 51, .35); }
+.m2-mittrad .et { display: block; padding-bottom: 3px; margin-bottom: 1px; border-bottom: .5px solid rgba(60, 60, 67, .14); }
+
+/* mall 3 · balansen: två ytor i skala med etikett och värde under, hårkors som mittpunkt, en förklarande rad */
+.m3-svaj-fig { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 2px 0 3px; }
+.m3-svaj-fig figure { margin: 0; display: grid; justify-items: center; gap: 1px; padding: 4px 4px 5px; border-radius: 8px; background: var(--sand-3); }
+.m3-svaj-fig figcaption { display: grid; justify-items: center; font-size: 8px; line-height: 1.25; color: var(--text-2); }
+.m3-svaj-fig figcaption b { font-size: 9.5px; font-weight: 600; color: var(--teal-djup); }
+.m3-svaj-kors { stroke: rgba(47, 98, 112, .18); stroke-width: .6; stroke-dasharray: 1.5 1.5; }
+.m3-svaj-mitt { fill: var(--teal); }
+.m3-svaj-las { margin: 0 0 3px; font-size: 8px; line-height: 1.3; color: var(--text-3, var(--text-2)); font-style: italic; }
+
+/* mall 5 · Ditt värde: talen i en rak linje – rundeln har en egen fast plats till höger (även när den saknas) */
+.m5-nb-v { position: relative; padding-right: 16px; }
+.m5-nb-v > .bb { position: absolute; right: 0; top: 50%; translate: 0 -50%; margin: 0; }
+/* källrutan vid rubriken står mitt på FÖRSTA raden även när rubriken bryts på två rader */
+.bilaga .del-topp { align-items: flex-start; }
+.bilaga .del-topp::before { top: 0; margin-top: calc(var(--dt-pt, 5px) + 5.1px - 3.5px); }
+.bilaga[data-tat="2"] .del-topp { --dt-pt: 4px; }
+.bilaga[data-tat3] .del-topp { --dt-pt: 2px; }
+/* stegen: ingen kursiv på hela raden (bara citatet är kursivt i texten själv) */
+.m1-steg .steg-rad p:has(> .dim) { font-style: normal; }
+
+/* symmetri i H · V-raderna: ett ensamt värde står under H-/V-värdenas tal (samma luft till höger som " V") */
+/* (borttaget: indrag för ensamma värden – gav ojämna högerkanter) alla värden står kant i kant till höger */
+/* en normrad efter en tabellrad läses som en egen rad: hårfin linje ovanför och samma luft */
+.bilaga .del .rad + p.txt { margin-top: 0; padding-top: 4px; border-top: .5px solid rgba(60, 60, 67, .12); }
+/* stegen i mall 1: rubriken alltid två rader hög så att linjerna under rubrikerna ligger i samma höjd */
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) .steg-rad h4 { min-height: calc(2 * 1.3em + 3px); }
+
+/* sidfotens källor som små kapslar som radbryts mellan sig – aldrig mitt i en källa */
+.p-fot-kallor { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px 4px; }
+.p-fot-kallor > b { margin-right: 2px; }
+.p-fot-kallor > span { display: inline-flex; align-items: center; padding: 1.5px 6px 1.5px 5px; border-radius: 999px; background: rgba(255, 255, 255, .85); box-shadow: inset 0 0 0 .5px rgba(19, 44, 51, .1); white-space: nowrap; line-height: 1.2; }
+.p-fot-kallor > span > i { margin-right: 4px !important; }
+.p-fot-kallor > .p-fot-tl, .p-fot-kallor > .p-fot-extra { background: none; box-shadow: none; padding-left: 2px; }
+.p-fot-kallor > .p-fot-extra { flex-basis: 100%; justify-content: center; white-space: normal; }
+
+/* raderna: lång etikett och långt värde delar på bredden (båda bryts jämnt) i stället för att etiketten trycks ihop till tre rader – tal bryts aldrig */
+.bilaga .rad > span:last-child { flex: 0 1 auto; min-width: 0; text-wrap: balance; }
+.bilaga .rad > span:first-child { text-wrap: balance; }
+.bilaga .rad .tal, .bilaga .rad .nowrap { white-space: nowrap; }
+.p-fot-kallor { gap: 1.5px 4px; line-height: 1.25; }
+.p-fot-kallor > span { padding: .5px 5px .5px 4px; }
+.p-fot-kallor > .p-fot-extra { flex-basis: auto; padding: 0; }
+/* kapslarna är vanliga inline-block (inline-flex tog bort mellanslagen i texten) */
+.p-fot-kallor > span { display: inline-block; }
+.p-fot-kallor > span > i { vertical-align: -.5px; }
+
+/* H och V i normstaplarnas prickar (och i förklaringen) mitt i rundeln – samma mätta centrering som betygsrundlarna */
+.m5-nb-prick b, .m5-leg-prick.m5-leg-hv { text-box: none; line-height: 1; height: 10px; padding-top: 1.05px; box-sizing: border-box; font-style: normal; }
+.m5-leg-prick.m5-leg-hv { display: inline-block; vertical-align: -1.5px; }
+
+/* kroppskartan: rubriken står EXAKT lika långt från kortets överkant i alla kort (förut centrerades innehållet i kortens fasta höjd,
+   så luften ovanför rubriken blev olika – användaren 2026-12-14, tredje gången). Det som blir över hamnar nertill. */
+.m2-kort, .m2-kort[data-markerad] { align-content: start; padding-top: 5px; padding-bottom: 2px; }
+.m2-kort-topp, .m2-kort[data-markerad] .m2-kort-topp { min-height: 12px; margin-bottom: 1px; }
+.m2-kort:has(.m2-r:nth-of-type(3)) .m2-r { line-height: 1.2; padding-top: 0; padding-bottom: 0; }
+/* det som blir över fördelas jämnt mellan raderna (rubriken står still överst) */
+.m2-kort, .m2-kort[data-markerad] { display: flex; flex-direction: column; }
+.m2-kort > .m2-r { flex: 1 1 auto; align-items: center; max-height: 16px; }
+
+/* H/V-prickarna som iOS-rundlar: tonad fyllning, vit ring, mjuk skugga – samma i förklaringen ovanför staplarna */
+.m5-nb-prick, .m5-leg-prick.m5-leg-hv { background: linear-gradient(180deg, color-mix(in srgb, var(--teal) 78%, #fff), var(--teal)); box-shadow: 0 0 0 1.5px #fff, 0 1px 2.5px rgba(19, 44, 51, .3); }
+.m5-nb-prick[data-ton="guld"] { background: linear-gradient(180deg, color-mix(in srgb, var(--guld) 70%, #fff), var(--guld)); }
+.m5-nb-prick[data-ton="markerad"], .m5-leg-prick[data-ton="markerad"] { background: linear-gradient(180deg, color-mix(in srgb, var(--guld-djup) 75%, #fff), var(--guld-djup)); }
+.m5-leg-prick.m5-leg-hv { width: 10px; height: 10px; border-radius: 50%; border: 0; color: #fff; text-align: center; overflow: hidden; }
+.m5-nb-prick b, .m5-leg-prick.m5-leg-hv { font-size: 8px; letter-spacing: 0; }
+.m5-nb-prick b { width: 10px; text-align: center; }
+
+/* betygsrundlarna som iOS-rundlar: tonad fyllning (ljusare upptill), ljus överkant och mjuk skugga – färgerna som förut */
+.bb[data-b="4"] { background: linear-gradient(180deg, color-mix(in srgb, var(--teal) 76%, #fff), var(--teal)); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .35), 0 .5px 1.5px rgba(19, 44, 51, .3); }
+.bb[data-b="1"] { background: linear-gradient(180deg, color-mix(in srgb, var(--risk) 78%, #fff), var(--risk)); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .35), 0 .5px 1.5px rgba(120, 30, 20, .3); }
+.bb[data-b="3"] { background: linear-gradient(180deg, #fff, #f3f6f7); box-shadow: inset 0 0 0 1.2px var(--teal-80), 0 .5px 1.5px rgba(19, 44, 51, .15); }
+.bb[data-b="2"] { background: linear-gradient(180deg, color-mix(in srgb, var(--sand) 55%, #fff), var(--sand)); box-shadow: inset 0 0 0 1px rgba(47, 98, 112, .3), 0 .5px 1.5px rgba(19, 44, 51, .15); }
+@media print { .bb, .m5-nb-prick { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* symmetri i kort med betygsrundlar och H · V-rader (Rörlighet och squat): rundlarna står under rundlarna och talen under talen.
+   " V" efter rundeln har fast bredd; ett ensamt värde med rundel får samma luft till höger, ett utan rundel även rundelns plats. */
+:is(.del, .w) .rad .nowrap > .bb + .dim:last-child { display: inline-block; width: 8px; text-align: right; }
+:is(.del, .w):has(.rad .nowrap > .bb + .dim:last-child) .rad > span:last-child:not(:has(.nowrap)):has(.bb) { padding-right: 8px; }
+:is(.del, .w):has(.rad .nowrap > .bb + .dim:last-child) .rad > span:last-child:not(:has(.nowrap)):not(:has(.bb)) { padding-right: 24px; }
+/* ett värde som inte får brytas (H · V) trycks aldrig ihop – då sticker det inte ut åt höger */
+.bilaga .rad > span:last-child:has(> .nowrap) { flex-shrink: 0; }
+.w:has(.rad .nowrap > .bb + .dim:last-child) .vh-rad > span:last-child { padding-right: 8px; }
+
+/* balansytorna i iOS-stil: vita rutor med hårfin kant och mjuk skugga, ytorna mjukt tonade utan hård kant, hårkorset diskret,
+   etiketten liten och grå, värdet större */
+.m3-svaj-fig figure { background: #fff; border-radius: 10px; padding: 5px 4px 6px; box-shadow: 0 0 0 .5px rgba(19, 44, 51, .09), 0 1px 2px rgba(19, 44, 51, .05), 0 6px 14px -12px rgba(19, 44, 51, .35); }
+.m3-svaj-kors { stroke: rgba(60, 60, 67, .14); stroke-width: .5; stroke-dasharray: none; }
+.m3-svaj-a { fill: rgba(219, 181, 144, .32); stroke: rgba(148, 112, 63, .55); stroke-width: .8; }
+.m3-svaj-b { fill: rgba(47, 98, 112, .2); stroke: var(--teal); stroke-width: .8; }
+.m3-svaj-mitt { fill: var(--teal-djup); }
+.m3-svaj-fig figcaption { font-size: 8px; color: var(--text-2); gap: 0; }
+.m3-svaj-fig figcaption b { font-size: 11px; letter-spacing: -.01em; }
+
+/* kroppskartan · figuren i iOS-stil: etiketterna som frostade kapslar med hårfin kant och mjuk skugga (markerade med teal ring),
+   lederna som små rundlar med vit ring och skugga, linjerna tunnare och mjukare */
+.m2-chip { padding: 2px 7px 1.5px; background: rgba(255, 255, 255, .94); color: var(--text); box-shadow: 0 0 0 .5px rgba(19, 44, 51, .12), 0 1px 2px rgba(19, 44, 51, .06), 0 4px 10px -6px rgba(19, 44, 51, .35); }
+.m2-chip-markerad { background: rgba(255, 255, 255, .96); box-shadow: 0 0 0 1.2px var(--teal), 0 1px 2px rgba(19, 44, 51, .08), 0 4px 10px -6px rgba(19, 44, 51, .45); }
+.m2-led { fill: var(--teal); stroke: #fff; stroke-width: 1.4; filter: none; }
+.m2-led[data-markerad] { fill: var(--teal-djup); }
+.m2-linje { stroke: rgba(47, 98, 112, .35); stroke-width: .7; }
+.m2-linje[data-markerad] { stroke: rgba(31, 72, 83, .8); stroke-width: .9; }
+
+/* ================= Liquid Glass (2026-12-14, användaren: "ios senaste glassy frosty") =================
+   Papperet får mjuka färgljus bakom, och korten blir frostat glas: halvgenomskinlig vit yta, glans upptill, ljus glaskant och
+   mjuk skugga. Ingen riktig oskärpa (backdrop-filter går inte att skriva ut eller göra PDF av) – frosten är målad, så den blir
+   likadan på skärmen, i PDF och på papper. Bara material: färger, texter och mått är desamma. */
+.papper { --glas: rgba(255, 255, 255, .62); --glas-kant: rgba(255, 255, 255, .95);
+  --glas-glans: linear-gradient(180deg, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, .18) 38%, rgba(255, 255, 255, .06) 100%);
+  --glas-skugga: inset 0 .75px 0 rgba(255, 255, 255, .95), inset 0 0 0 .5px rgba(255, 255, 255, .7), 0 0 0 .5px rgba(19, 44, 51, .09), 0 1px 2px rgba(19, 44, 51, .05), 0 10px 24px -16px rgba(19, 44, 51, .38);
+  background:
+    radial-gradient(40% 26% at 8% 12%, rgba(109, 145, 155, .14), transparent 70%),
+    radial-gradient(36% 24% at 96% 30%, rgba(219, 181, 144, .2), transparent 70%),
+    radial-gradient(44% 28% at 28% 60%, rgba(159, 194, 202, .14), transparent 70%),
+    radial-gradient(38% 24% at 88% 78%, rgba(219, 181, 144, .14), transparent 70%),
+    linear-gradient(180deg, #f7f6f4, #f4f3f1); }
+:is(.k, .bilaga .del, .m2-kort, .w, .m2-mittrad > div, .m4-l, .m1-steg .steg > .steg-rad, .m3-svaj-fig figure, .p-meta > *, .m5-metod, .pass-kompakt) {
+  background: var(--glas-glans), var(--glas) !important; box-shadow: var(--glas-skugga) !important; }
+/* markerade kort och steget du är på behåller sin ring ovanpå glaset */
+.m2-kort[data-markerad] { box-shadow: inset 0 .75px 0 rgba(255, 255, 255, .95), 0 0 0 1.2px var(--teal), 0 10px 24px -16px rgba(19, 44, 51, .45) !important; }
+.m4-l[data-nu] { box-shadow: inset 0 .75px 0 rgba(255, 255, 255, .95), 0 0 0 1.5px var(--guld), 0 10px 22px -16px rgba(148, 112, 63, .55) !important; }
+/* kapslarna i figuren och sidfoten som små glasdroppar */
+.m2-chip, .p-fot-kallor > span:not(.p-fot-tl):not(.p-fot-extra) { background: linear-gradient(180deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .6)); box-shadow: inset 0 .5px 0 #fff, 0 0 0 .5px rgba(19, 44, 51, .12), 0 3px 8px -5px rgba(19, 44, 51, .35); }
+.m2-chip-markerad { box-shadow: inset 0 .5px 0 #fff, 0 0 0 1.2px var(--teal), 0 3px 8px -5px rgba(19, 44, 51, .45); }
+
+/* markerade kort och steget du är på: ringen vinner över glaslagret (glaslistans :is() hade högre vikt) */
+.papper .m2-kort.m2-kort[data-markerad] { box-shadow: inset 0 .75px 0 rgba(255, 255, 255, .95), 0 0 0 1.2px var(--teal), 0 10px 24px -16px rgba(19, 44, 51, .45) !important; }
+.papper .m4-l.m4-l[data-nu] { box-shadow: inset 0 .75px 0 rgba(255, 255, 255, .95), 0 0 0 1.5px var(--guld), 0 10px 22px -16px rgba(148, 112, 63, .55) !important; }
+
+/* ================= Lätt PDF (2026-12-14, användaren: "pdf laggar") =================
+   Mjuka skuggor (med oskärpa) blir en bild var i PDF:en – flera hundra per fil gjorde den seg att bläddra i. I utskriften tas
+   alla skuggor bort och bara de skarpa ringarna och hårfina kanterna ritas igen (de blir linjer, inte bilder). Färgljusen bakom
+   papperet blir en jämn ton. Skärmen är som förut. */
+@media print {
+  .papper, .papper *, .papper *::before, .papper *::after { box-shadow: none !important; text-shadow: none !important; }
+  .papper { background: #f6f5f3 !important; }
+  :is(.k, .bilaga .del, .m2-kort, .w, .m2-mittrad > div, .m4-l, .m1-steg .steg > .steg-rad, .m3-svaj-fig figure, .m5-metod, .pass-kompakt, .m2-chip, .p-fot-kallor > span:not(.p-fot-tl):not(.p-fot-extra), .p-meta > span, .las-guide) { box-shadow: 0 0 0 .5px rgba(19, 44, 51, .12) !important; }
+  .papper .m2-kort.m2-kort[data-markerad], .papper .m2-chip.m2-chip-markerad { box-shadow: 0 0 0 1.2px var(--teal) !important; }
+  .papper .m4-l.m4-l[data-nu] { box-shadow: 0 0 0 1.5px var(--guld) !important; }
+  .bb[data-b="3"] { box-shadow: inset 0 0 0 1.2px var(--teal-80) !important; }
+  .bb[data-b="2"] { box-shadow: inset 0 0 0 1px rgba(47, 98, 112, .3) !important; }
+  .ruta[data-b="3"] { box-shadow: inset 0 0 0 1.3px var(--teal-80) !important; }
+  .ruta[data-b="2"] { box-shadow: inset 0 0 0 1px rgba(47, 98, 112, .28) !important; }
+  .ruta[data-b="0"] { box-shadow: inset 0 0 0 .5px rgba(47, 98, 112, .1) !important; }
+  .w-status { box-shadow: inset 0 0 0 1px var(--teal) !important; }
+  :is(.nb-norm, .m5-nb-norm, .m5-leg-norm) { box-shadow: inset 0 0 0 .5px rgba(148, 112, 63, .45) !important; }
+  :is(.ovn-inline, .sp-darfor, .uppv) { box-shadow: inset 0 0 0 .5px rgba(47, 98, 112, .08) !important; }
+  .nb-prick { box-shadow: 0 0 0 1.8px var(--guld) !important; }
+  :is(.m5-nb-prick, .m5-leg-prick.m5-leg-hv) { box-shadow: 0 0 0 1.5px #fff !important; }
+  .tr-slut { box-shadow: 0 0 0 2.5px rgba(219, 181, 144, .28) !important; }
+}
+/* utskrift: toningar på små rundlar och ikoner blir jämna färger, och radlinjerna (små bilder i bakgrunden) blir skarpa linjer –
+   PDF-läsaren slipper hundratals mönster */
+@media print {
+  .papper :is(.k, .bilaga .del, .m2-kort, .w, .m2-mittrad > div, .m4-l, .m1-steg .steg > .steg-rad, .m3-svaj-fig figure, .m5-metod, .pass-kompakt) { background: rgba(255, 255, 255, .72) !important; }
+  .papper :is(.m2-chip, .p-fot-kallor > span:not(.p-fot-tl):not(.p-fot-extra)) { background: #fff !important; }
+  .papper :is(.k-ik, .steg-nr, .m4-l-nr, .bb[data-b="4"], .m5-nb-prick, .m5-leg-prick.m5-leg-hv) { background: var(--teal) !important; }
+  .papper .k-ik[data-ton="guld"], .papper .m5-nb-prick[data-ton="guld"], .papper .m4-l[data-nu] .m4-l-nr { background: var(--guld) !important; }
+  .papper .k-ik:is([data-ton="sand"], [data-ton="ljus"]) { background: #fff !important; box-shadow: inset 0 0 0 .5px rgba(47, 98, 112, .18) !important; }
+  .papper .m4-l[data-sist] .m4-l-nr { background: var(--teal-djup) !important; }
+  .papper :is(.m5-nb-prick, .m5-leg-prick)[data-ton="markerad"] { background: var(--guld-djup) !important; }
+  .papper .bb[data-b="1"] { background: var(--risk) !important; }
+  .papper .bb[data-b="3"] { background: #fff !important; }
+  .papper .bb[data-b="2"] { background: var(--sand) !important; }
+  .papper .bilaga .del-topp::before { background: var(--k) !important; }
+  .papper .bilaga .del .rad + .rad, .papper .bilaga .lista li + li, .papper .bilaga .del .tb tbody tr + tr td { background: none !important; box-shadow: inset 0 .5px 0 rgba(60, 60, 67, .13) !important; }
+}
+
+/* Ditt nästa steg i mall 1: bredden efter textmängden (--steg-kol sätts i R.nastaSteg) – korten slutar i samma höjd,
+   rubriken tar bara den höjd den behöver och texten börjar direkt under den */
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) { grid-template-columns: var(--steg-kol); grid-auto-flow: row; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) .steg-rad h4 { min-height: 0; }
+
+/* bilagans kort: samma luft under sista raden som ovanför rubriken (förut slutade texten tätt mot kanten) */
+.bilaga .del { padding-bottom: 5px; }
+.bilaga[data-tat="2"] .del { padding-bottom: 3.5px; }
+.bilaga[data-tat3] .del { padding-bottom: 0; }
+.bilaga .del > :last-child { margin-bottom: 0; }
+/* utskrift: rundeln i en fylld ruta i mall 1 är vit (annars teal på teal) */
+@media print { .papper .ruta:is([data-b="4"], [data-b="2"]) .bb { background: #fff !important; } }
+
+/* ---------- 2026-12-14: tabellerna H · V · Asym. med lika breda talkolumner, sidfoten i två rader ---------- */
+/* H, V och Asym. lika breda (förut åt Asym. upp det mesta av bredden och H/V stod tätt ihop) */
+.tb-hv th:not(:first-child), .tb-hv td:not(:first-child) { width: 3em; }
+.tb-hv th:first-child, .tb-hv td:first-child { width: auto; }
+/* sidfoten: källorna samlade på en rad över hela bredden, under den slogan · testledaren · konfidentiellt */
+.p-fot { grid-template-columns: 1fr auto 1fr; grid-template-areas: "kallor kallor kallor" "slogan tl h"; row-gap: 4px; column-gap: 14px; align-items: end; }
+.p-fot > .p-fot-kallor { grid-area: kallor; }
+.p-fot > .p-fot-trappa { grid-area: slogan; }
+.p-fot > .p-fot-tl { grid-area: tl; justify-self: center; font-size: 8px; line-height: 1.4; color: var(--text-2); white-space: nowrap; }
+.p-fot > .p-fot-tl b { color: var(--teal); font-weight: 600; }
+.p-fot > .p-fot-h { grid-area: h; justify-self: end; }
+.p-fot > .p-fot-h { line-height: 1.4; }
+.p-fot > .p-fot-h b { display: inline; margin-right: 5px; }
+.p-fot > .p-fot-h b::after { content: ' ·'; color: var(--text-2); font-weight: 400; }
+/* mall 3: tätare widgets när korten inte ryms (R.jamnaSpalter sätter data-tat 1–3) – bara luften krymper, aldrig texten under 8 px */
+.m3-widgets[data-tat] { column-gap: 6px; }
+.m3-widgets[data-tat][data-jamn] { gap: 6px; }
+.m3-widgets[data-tat] .w { padding-top: 5.5px; padding-bottom: 5.5px; margin-bottom: 5px; }
+.m3-widgets[data-tat] .w-topp { margin-bottom: 2px; }
+.m3-widgets[data-tat] .tb td { padding-top: .8px; padding-bottom: .8px; }
+.m3-widgets[data-tat="2"] .w, .m3-widgets[data-tat="3"] .w { padding: 4.5px 7px; margin-bottom: 4px; }
+.m3-widgets:is([data-tat="2"], [data-tat="3"]) :is(.txt, .rad, .w-under, .w-steg) { line-height: 1.22; }
+.m3-widgets:is([data-tat="2"], [data-tat="3"]) .w-tal > .tal { font-size: 17px; }
+.m3-widgets[data-tat="3"] :is(.txt, .rad, .w-under, .w-steg, .ovn-lista li) { line-height: 1.15; }
+.m3-widgets[data-tat="3"] .w-steg { padding-top: 3px; padding-bottom: 3px; }
+.m3-widgets[data-tat="3"] .tb td { padding-top: .3px; padding-bottom: .3px; }
+/* kroppskartans avatar (hälsoappens 3D-kropp som bild, mall 2) */
+.m2-avatar { position: absolute; display: block; object-fit: contain; pointer-events: none; }
+/* InBody-segmenten med hälsoappens avatar (A–E på kroppsdelarna, B.segment) */
+.ibseg { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 3px; break-inside: avoid; }
+/* fast mått: med höjd efter raden (aspect-ratio + stretch) räknades spaltens bredd fel och högra armen klipptes i mall 5 */
+.ibseg-av { position: relative; flex: none; width: 34px; height: 66.7px; margin: 2px 4px 2px 4px; }
+.ibseg-av img { display: block; width: 100%; height: 100%; }
+.ibseg-av .ibseg-p { position: absolute; transform: translate(-50%, -50%); width: 5px; height: 5px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 1px #fff; }
+.ibseg-av .ibseg-l { position: absolute; font: 600 8px/1 Poppins, system-ui, sans-serif; color: var(--guld-text); text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
+.ibseg-av .ibseg-l[data-sida^="h"] { transform: translate(calc(-100% - 5px), -50%); }
+.ibseg-av .ibseg-l[data-sida^="v"] { transform: translate(5px, -50%); }
+.ibseg-av .ibseg-l[data-sida="m"] { transform: translate(-50%, -50%); }
+.ibseg-av .ibseg-l[data-sida~="arm"] { transform: translate(-50%, calc(-100% - 4px)); }
+.ibseg-rader { min-width: 0; }
+@media print { .ibseg-av .ibseg-p { box-shadow: 0 0 0 1px #fff !important; background: var(--teal) !important; } .ibseg-av .ibseg-l { text-shadow: none !important; } }
+/* granskningen 2026-12-14: antalet övningar utan inledande punkt (den hamnade först på rad två), luft över Kinetikiq-tabellen */
+.w-antal { font-weight: 400; margin-left: 3px; }
+.tb-kin { margin-top: 3px; }
+/* Ditt nästa steg i mall 1 – en tabell med stegen som rader (2026-12-14, användaren: symmetrifel i korten, sedan "någon annan
+   design"). Kolumnerna Steg · Därför · Gör är desamma på alla rader, numren binds ihop av en lodrät linje, tomma celler är ett
+   streck. Kort med olika bredd (förut) och fem kolumner med olika höjd (första försöket, 60 px högre) är borta.
+   Rubrikerna Därför och Gör är .steg::before/::after; cellerna är h4 och de två styckena (div är display: contents). */
+.steg-tom { display: none; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) { --rl: .5px solid rgba(60, 60, 67, .15); display: grid !important; grid-template-columns: 18px 150px minmax(0, 1fr) minmax(0, 1.45fr) !important; grid-auto-flow: row; grid-auto-columns: auto; grid-template-rows: none; columns: auto; gap: 0; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6)))::before, .m1-steg .steg:not(:has(> .steg-rad:nth-child(6)))::after { grid-row: 1; padding: 0 8px 2px; font-size: 8px; font-weight: 600; letter-spacing: .02em; color: var(--guld-text); }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6)))::before { content: 'Därför'; grid-column: 3; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6)))::after { content: 'Gör'; grid-column: 4; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad:is(.steg-rad, :first-child, :last-child) { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: auto; gap: 0; margin: 0; padding: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; break-inside: avoid; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad > div { display: contents; }
+/* den lodräta linjen genom numren: från det första till det sista */
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad::before { content: ''; position: absolute; left: 7.5px; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--teal) 34%, transparent); }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad:first-child::before { top: 10px; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad:last-child::before { bottom: calc(100% - 10px); }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad > .steg-nr { position: relative; grid-column: 1; align-self: start; width: 16px; height: 16px; margin: 3px 0 0; box-shadow: 0 0 0 2px #fff; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad > div > h4 { grid-column: 2; min-height: 0; margin: 0; padding: 4px 8px 4px 7px; border: 0; border-top: var(--rl); font-size: 9px; font-weight: 600; line-height: 1.3; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad > div > .steg-c { display: block; margin: 0 !important; padding: 4px 8px !important; border-top: var(--rl); box-shadow: inset .5px 0 0 rgba(60, 60, 67, .1) !important; font-size: 8px; line-height: 1.36; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad > div > .steg-darfor { grid-column: 3; font-style: italic; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad > div > .steg-gor { grid-column: 4; }
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad > div > .steg-tom { font-style: normal; color: var(--text-2); }
+/* kolumnrubrikerna säger Därför och Gör – inte varje cell */
+.m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) .steg-darfor > .dim:first-child, .m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) .steg-gor > b:first-child { display: none; }
+@media print { .m1-steg .steg:not(:has(> .steg-rad:nth-child(6))) > .steg-rad > .steg-nr { box-shadow: 0 0 0 2px #fff !important; } }
+/* Alla testområden i mall 1 – lugnt och symmetriskt (2026-12-14, användaren visade rutnätet: fyllda, vita, sandfärgade och grå
+   rutor om vartannat). Varje område är ETT vitt kort med tre rader (som en grupperad lista i iOS); betyget är rundeln,
+   inte rutans färg, och ett värde under normen står i guld. Höger | vänster delar raden med en hårfin linje. */
+.m1-kol { gap: 0; padding: 5px 0 1px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 .5px rgba(19, 44, 51, .09), 0 1px 2px rgba(19, 44, 51, .05), 0 6px 14px -12px rgba(19, 44, 51, .35); overflow: hidden; }
+.m1-kol-topp { padding: 0 8px 4px; }
+.m1-kol > :is(.ruta, .ruta-par) { border-top: .5px solid rgba(60, 60, 67, .13); }
+.m1-rutnat .ruta-par { gap: 0; }
+.m1-rutnat .ruta:is(.ruta, [data-b], [data-fokus]) { padding: 3px 8px 3px; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: var(--teal) !important; }
+.m1-rutnat .ruta-par > .ruta + .ruta { box-shadow: inset .5px 0 0 rgba(60, 60, 67, .13) !important; }
+.m1-rutnat .ruta:is(.ruta, [data-b]) > span:not(.tal) { color: var(--text-2) !important; }
+.m1-rutnat .ruta .bb { right: 7px; bottom: 5px; box-shadow: none; }
+.papper .m1-rutnat .ruta[data-b="4"] .bb { background: var(--teal) !important; color: #fff !important; }
+.papper .m1-rutnat .ruta[data-b="3"] .bb { background: #fff !important; color: var(--teal) !important; box-shadow: inset 0 0 0 1.2px var(--teal-80) !important; }
+.papper .m1-rutnat .ruta[data-b="2"] .bb { background: var(--sand) !important; color: var(--teal-djup) !important; box-shadow: inset 0 0 0 1px rgba(47, 98, 112, .3) !important; }
+.papper .m1-rutnat .ruta[data-b="1"] .bb { background: var(--risk) !important; color: #fff !important; }
+.m1-rutnat .ruta[data-fokus] > .tal, .m1-rutnat .ruta[data-fokus] > span em { color: var(--guld-text) !important; }
+.m1-rutnat .ruta:is(.ruta, [data-b]) .tal, .m1-rutnat .ruta:is(.ruta, [data-b]) .tal * { color: var(--teal) !important; -webkit-text-fill-color: currentColor; }
+.m1-rutnat .ruta[data-fokus]:is(.ruta, [data-b]) > .tal, .m1-rutnat .ruta[data-fokus]:is(.ruta, [data-b]) > .tal *, .m1-rutnat .ruta[data-fokus] > span em { color: var(--guld-text) !important; }
+/* Mall 5 – symmetri (2026-12-14): alla rader i Mot normen lika höga (raderna med höger och vänster var högre än de andra),
+   normens text i samma vikt på alla rader, och trappans tre steg lika breda (var 1,2 : 1 : 0,9). */
+.m5-nb:not(.m5-nb-topp) { height: 15px; min-height: 0; box-sizing: border-box; }
+/* höger och vänster är en tydlig dubbelrad: två spår med luft, så att prickarna aldrig går i varandra eller i raden intill */
+.m5-nb.m5-nb-hv:not(.m5-nb-topp) { height: 23px; }
+.m5-nb-par { gap: 6px; padding: 0; }
+.m5-nb-v2 > span { height: 10px; line-height: 10px; }
+.m5-nb-v2 .tal { font-size: 9px; }
+.m5-nb-v2 { align-content: center; }
+.m5-nb-n .tal, .m5-nb-n b { font-weight: inherit; color: inherit; }
+.m5-trappa { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* rundeln står direkt efter värdet i alla rutor (förut nere till höger: intill värdet i delade rutor men långt bort i hela) */
+.m1-rutnat .ruta { grid-template-columns: auto minmax(0, 1fr); column-gap: 5px; }
+.m1-rutnat .ruta > span:not(.tal) { grid-column: 1 / -1; }
+.m1-rutnat .ruta > span.tal, .m1-rutnat .ruta:has(> .bb) > span.tal { grid-column: 1; padding-right: 0; }
+.m1-rutnat .ruta .bb { position: static; grid-column: 2; justify-self: start; align-self: center; }
+/* mall 5: samma luft mot sidfoten som de andra mallarna (spalterna slutade 4 px från källraden, övriga 10 px) */
+.m5-kort { padding-top: 6px; padding-bottom: 3px; }
+.m5-bilaga { margin-bottom: 6px; }
+/* mall 3: antalet övningar står till höger i rubrikraden på alla grupper (bröts förut till en egen, indragen rad) */
+.w-topp :is(h3, .h3, b, span):has(> .w-antal) { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.w-antal { margin-left: 0; font-size: 8px; flex: none; }
+/* Källraden i sidfoten – lugn rad i stället för fem kapslar tätt ihop (2026-12-14, användaren visade raden): hårfin linje
+   över hela bredden, färgruta + namn med jämn luft, samma form som "Så läser du värdena". */
+.p-fot { row-gap: 3px; }
+.p-fot > .p-fot-kallor { gap: 2px 16px; padding-top: 4px; border-top: .5px solid rgba(60, 60, 67, .14); }
+.papper .p-fot-kallor > span:is(span, :not(.p-fot-tl):not(.p-fot-extra)) { padding: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.p-fot-kallor > b { margin-right: 0; }
+.p-fot-kallor > span > i { margin-right: 5px !important; }
+/* Kinetikiq: snittet på egen, indragen rad (förut bröts "24,2/27,6 · 25,9" mitt i värdet). Antropometri: varje mått hålls
+   ihop med sitt värde, raden bryts bara mellan måtten. */
+.tb-kin .tb-under { padding-left: 8px; color: var(--text-2); }
+.tb-kin tr:has(.tb-under) td { border-top-color: transparent; padding-top: 0; }
+.antro-lop { padding: 1px 6px 2px; font-size: 8px; line-height: 1.28; color: var(--text-2); }
+.bilaga[data-tat="2"] .antro-lop { padding-left: 4px; padding-right: 4px; }
+.w .antro-lop { padding-left: 0; padding-right: 0; font-size: 8.5px; }
+.antro-lop > div { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.antro-lop > div > b { flex: none; color: var(--teal-djup); }
+/* uppvärmningen: rubriken hålls hel, dosen går ned under den när den inte ryms bredvid */
+.uppv .ovn-topp { flex-wrap: wrap; row-gap: 1px; }
+.uppv .ovn-topp > b { white-space: nowrap; }
+/* Mot normen: förklaringen i tre jämna kolumner (H höger och V vänster var för sig, utan lös punkt emellan) och bokstaven
+   mitt i pricken (rutnät i stället för radhöjd + utfyllnad, som satte den en aning snett). */
+.m5-nb-leg { grid-template-columns: repeat(3, auto); gap: 2px 14px; }
+.m5-nb-prick, .m5-leg-prick.m5-leg-hv { display: grid !important; place-items: center; }
+.m5-nb-prick b, .m5-leg-prick.m5-leg-hv { padding: 0 !important; line-height: 1 !important; height: auto; font-weight: 700; }
+.m5-nb-prick b { height: auto; display: block; translate: 0 .3px; }
+.m5-leg-prick.m5-leg-hv { height: 10px; vertical-align: 0; padding-top: .6px !important; }
+/* Nyckelbenets rader: förflyttning och hastighet i två raka kolumner (förut "71,1 cm · 0,35 m/s" med olika lägen per rad).
+   Tabellerna H · V · Asym.: tre lika breda talkolumner (Asym. var bredare, så H och V såg hopträngda ut). */
+.kon-v { display: inline-grid; grid-template-columns: 4.6em 5.6em; justify-items: end; white-space: nowrap; }
+.tb-hv th:nth-child(2), .tb-hv td:nth-child(2), .tb-hv th:nth-child(3), .tb-hv td:nth-child(3) { width: 3.35em; }
+
+/* ================= Skärpa (2026-12-14, användaren: "krisp och skarpt, inte suddigt, 4K-känsla") =================
+   Inget i papperet är oskarpt i sig (ingen blur, vektor i PDF) – det mjuka intrycket kom av ljus text i liten grad, halv-
+   genomskinliga kort över färgljus, mycket svaga hårlinjer och breda, diffusa skuggor. Här: djupare textfärg, tätare kort
+   med tydlig kant och kort skugga, tydligare hårlinjer, och geometrisk textåtergivning när papperet skalas.
+   Bara färg och material – inga mått ändras. */
+.papper { --text: #24535f; --text-2: #35606b; --kant: rgba(29, 65, 75, .22); --kant-2: rgba(29, 65, 75, .14);
+  --glas: rgba(255, 255, 255, .86);
+  --glas-glans: linear-gradient(180deg, rgba(255, 255, 255, .9) 0%, rgba(255, 255, 255, .3) 40%, rgba(255, 255, 255, .1) 100%);
+  --glas-skugga: inset 0 .75px 0 #fff, 0 0 0 .5px rgba(19, 44, 51, .16), 0 1px 1.5px rgba(19, 44, 51, .07), 0 5px 12px -9px rgba(19, 44, 51, .34);
+  text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased; }
+.papper .dim { color: var(--text-2); }
+.papper img { image-rendering: -webkit-optimize-contrast; image-rendering: high-quality; }
+.papper svg { shape-rendering: geometricPrecision; }
+.m1-kol { box-shadow: 0 0 0 .5px rgba(19, 44, 51, .16), 0 1px 1.5px rgba(19, 44, 51, .07), 0 5px 12px -9px rgba(19, 44, 51, .34); }
+.m1-kol > :is(.ruta, .ruta-par), .m1-rutnat .ruta-par > .ruta + .ruta { border-top-color: rgba(29, 65, 75, .18); }
