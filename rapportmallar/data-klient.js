@@ -1,6 +1,19 @@
-/* Visningskopia: testvärden utan namn, födelsedatum och företag. */
+/* Klientdata för rapportmallarna (UPerformance · UP Personal Best™).
+   RIKTIGA personuppgifter och hälsodata: filen ligger bara lokalt, är undantagen i git (.gitignore) och publiceras aldrig.
+   Mallarna läser bara window.UPRapportData – en ny klient = en ny datafil med samma form.
+
+   Källor (Downloads, användarens filer):
+   - UP-testet "Jesper Hemdarve UP test 2611.pdf" sida 1 (Rörlighet, Funktion, Styrka + Balans) – Dale Reese
+   - samma fil sida 2 (InBody 380, kroppssammansättning, 2026-11-27, JOOL Group)
+   - samma fil sida 3–7 (VALD-rapporten: hållning, antropometri, bålflexion, squat, sitt till stå)
+   - "Jesper Hemdarve 27-Nov-2026.pdf" (Kinetikiq, overhead squat 27-Nov-2026 09:48)
+   - "Jesper Hemdarve övningar.pdf" (träningsprogrammet, Dale Reese) och "JH funktionsövningar.pptx" (plyometrisk uppvärmning)
+
+   betyg 1–4 = UP-testets skala. Satt bara där rapporten färgmarkerar värdet: grön ruta = 4, vit ruta (grön siffra utan fyllning) = 3,
+   gul ruta = 2, röd ruta = 1. Övriga värden har inget betyg – mallarna jämför dem bara med normen som står i källan.
+   Texterna är rapportens egna (stavfel rättade, innehållet oförändrat). Siffror med decimalkomma skrivs här som tal. */
 window.UPRapportData = {
-  klient: { namn: 'Klient', fodd: '', alder: 46, kon: 'man', foretag: '' },
+  klient: { namn: 'Jesper Hemdarve', fodd: '1980-09-16', alder: 46, kon: 'man', foretag: 'JOOL Group' },
   test: { datum: '2026-11-27', testledare: 'Dale Reese', titel: 'Rörlighet, Funktion, Styrka + Balans' },
 
   skala: [
@@ -170,7 +183,7 @@ window.UPRapportData = {
     uppvarmning: {
       namn: 'Plyometrisk uppvärmning', dos: '20 s arbete, 10 s vila',
       ovningar: ['Hoppknäböj (squat jacks)', 'Utfall till knälyft'],
-      kalla: 'funktionsövningar (övningarna tolkade ur bilderna)',
+      kalla: 'JH funktionsövningar (övningarna tolkade ur bilderna)',
     },
   },
 };
