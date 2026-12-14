@@ -396,3 +396,5 @@ body.rg-sida[data-ver="kort"] .vk-seg { display: none; }
 /* ---------- Källor (samma knapp som Dale): källraden i varje sidfot lyfts fram ---------- */
 @media screen { body[data-rg-kallor] .rg-fot-text { padding: 5px 10px; border-radius: 8px; background: color-mix(in srgb, var(--guld) 22%, #fff); color: var(--teal-djup); font-weight: 500; box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--guld) 60%, transparent); transition: background .3s ease; } }
 .vk-status[data-varning] { color: var(--risk); }
+/* telefon: Rogers verktyg ligger som en rad som rullar i sidled under växlarna (Dales ligger bakom ⋯) */
+@media (max-width: 600px) { body.rg-sida .verktyg > .vk-grupp { display: flex !important; position: static !important; order: 9; flex: 1 1 100%; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; margin: 0; background: none; box-shadow: none; opacity: 1; visibility: visible; transform: none; pointer-events: auto; max-width: 100%; width: auto; } body.rg-sida .verktyg > .vk-grupp .vk { flex: none; height: 44px; } body.rg-sida .verktyg > .vk-grupp .vk-kl { display: contents; } }
