@@ -57,11 +57,13 @@
     document.body.setAttribute('data-lamnar', ''); setTimeout(() => { location.href = url; }, 110);
   }
   addEventListener('pageshow', () => document.body.removeAttribute('data-lamnar'));
+  // en avbruten övergång mellan sidorna (t.ex. när nästa sida inte har övergången påslagen) är inget fel – löftet fångas
+  ['pageswap', 'pagereveal'].forEach((h) => addEventListener(h, (e) => { const v = e.viewTransition; if (v) [v.ready, v.finished, v.updateCallbackDone].forEach((p) => { if (p && p.catch) p.catch(() => {}); }); }));
   // Snabbt byte (användaren: "det laggar när man byter och tar lång tid"): det andra exemplet förbereds i bakgrunden
   // (Speculation Rules – sidan är redan ritad när man trycker) och hämtas i förväg där det inte stöds.
   try {
     const andra = EXEMPEL.find((x) => x[0] !== exempelNu)[2];
-    if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const sr = document.createElement('script'); sr.type = 'speculationrules'; sr.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [andra, andra + '?bygg=1'], eagerness: 'eager' }] }); document.head.append(sr); }
+    if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const sr = document.createElement('script'); sr.type = 'speculationrules'; sr.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [andra], eagerness: 'moderate' }] }); document.head.append(sr); }
     else { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = andra; document.head.append(l); }
   } catch { /* utan förberedelse laddas sidan som vanligt */ }
   document.addEventListener('click', (e) => { const a = e.target.closest('.vk-ex a[href]'); if (!a || a.getAttribute('aria-current') || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); lamna(a.getAttribute('href')); });

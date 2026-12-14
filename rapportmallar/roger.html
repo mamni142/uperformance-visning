@@ -11,11 +11,11 @@
      är undantagen i git. Ikonerna nedan är samma sprite som i index.html – ändras den där, kopiera hit. -->
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../assets/typsnitt/typsnitt.css">
-<link rel="stylesheet" href="mall.css?v=20261214e">
-<link rel="stylesheet" href="mallar/ios.css?v=20261214e">
-<link rel="stylesheet" href="mallar/kort.css?v=20261214e">
-<link rel="stylesheet" href="bygg.css?v=20261214e">
-<link rel="stylesheet" href="roger.css?v=20261214e">
+<link rel="stylesheet" href="mall.css?v=20261214f">
+<link rel="stylesheet" href="mallar/ios.css?v=20261214f">
+<link rel="stylesheet" href="mallar/kort.css?v=20261214f">
+<link rel="stylesheet" href="bygg.css?v=20261214f">
+<link rel="stylesheet" href="roger.css?v=20261214f">
 </head>
 <body class="rm rg-sida">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -68,10 +68,10 @@
 
 <!-- klientfilen: ?klient=<kod> laddar data-roger-<kod>.js, annars data-roger-exempel.js (riktiga hälsodata, bara lokalt) -->
 <script>
-(function () { var kod = "exempel"; try { var q = new URLSearchParams(location.search).get("klient"); if (q && /^[a-z0-9-]{1,40}$/.test(q)) kod = q; } catch (e) {} window.UPRogerKalla = "data-roger-" + kod + ".js"; document.write("<script src=\"" + window.UPRogerKalla + "?v=20261214e\"><\/script>"); })();
+(function () { var kod = "exempel"; try { var q = new URLSearchParams(location.search).get("klient"); if (q && /^[a-z0-9-]{1,40}$/.test(q)) kod = q; } catch (e) {} window.UPRogerKalla = "data-roger-" + kod + ".js"; document.write("<script src=\"" + window.UPRogerKalla + "?v=20261214f\"><\/script>"); })();
 </script>
-<script src="grafik/kropp-avatar.js?v=20261214e"></script>
-<script src="roger.js?v=20261214e"></script>
-<script src="bygg.js?v=20261214e"></script>
+<script src="grafik/kropp-avatar.js?v=20261214f"></script>
+<script src="roger.js?v=20261214f"></script>
+<script src="bygg.js?v=20261214f"></script>
 </body>
 </html>
