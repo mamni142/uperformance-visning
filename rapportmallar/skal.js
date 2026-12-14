@@ -1,9 +1,10 @@
 /* Rapportmallarnas skal: verktygsraden, papperet, översikten, förklaringarna och filvalet (2026-12-09).
    Bara skärmen – utskriften är papperet i slutläget. Ingen fetch, inga moduler (fungerar via python-servern och som file://).
-   Läget i adressen: #m1–#m5 eller #alla, ?klient=<kod> (klient.js), ?zoom=100|bredd, ?anon=1, ?kallor=1, ?statisk=1 (ingen rörelse – för testerna).
+   Läget i adressen: #m1–#m5, #alla eller #kort (den korta versionen, en sida – växeln Fullständig | Kort, tangent V), ?klient=<kod> (klient.js), ?zoom=100|bredd, ?anon=1, ?kallor=1, ?statisk=1 (ingen rörelse – för testerna).
    Klientdata som laddas med filvalet (eller dras in i fönstret) finns bara i minnet i den här fliken (sparas aldrig i webbläsaren).
    Varje fil kontrolleras mot strukturen (R.validera); fel som stoppar visas i en dialog med Ladda ändå / Avbryt.
    Skriv ut (knappen, P eller Ctrl/Cmd+P) går via checklistan när kontrollen hittar något. C = checklistan,
+   B = Bygg din PDF (bygg.js: välj blad, ordning och den korta versionens delar),
    G = genomgång (en del av papperet i taget: → nästa, ← förra, Esc avslutar). */
 (function () {
   'use strict';
@@ -26,6 +27,12 @@
     const v = $('#verktyg');
     v.innerHTML = `
       <a class="vk-logo" href="#m1" aria-label="UPerformance – rapportmallar">${R.logo()}<span><b>UP Personal Best™</b>Rapportmallar</span></a>
+      <nav class="vk-ex" aria-label="Exempel"><span class="vk-ex-et">Exempel</span><a href="index.html" aria-current="page" title="Dale Reese exempel: UP Personal Best-mallarna">Dale Reese</a><a href="roger.html" title="Roger Melin exempel: Personlig hälsoprofil">Roger Melin</a></nav>
+      <div class="vk-ver" role="group" aria-label="Version av rapporten">
+        <button id="ver-full" data-ver="full" aria-pressed="true" title="Fullständig rapport: fem mallar med alla värden (V växlar)">${ik('i-dokument')}Fullständig</button>
+        <button id="ver-kort" data-ver="kort" aria-pressed="false" title="Kort version: en sida med det viktigaste (V växlar)">${ik('i-gnista')}Kort <small>· 1 sida</small></button>
+      </div>
+      <div class="vk-ex vk-bild" role="group" aria-label="Bild i den korta versionen"><button data-bild="spindel" aria-pressed="true" title="Kort version med profilen som spindeldiagram">Diagram</button><button data-bild="avatar" aria-pressed="false" title="Kort version med avataren: höger och vänster vid lederna">Avatar</button></div>
       <div class="vk-seg"><div class="seg" role="tablist" aria-label="Välj mall">
         ${R.mallar.filter((m) => !m.valfri).map((m) => `<button role="tab" aria-controls="scen" id="flik-${m.nr}" data-mall="${m.nr}" aria-selected="false" title="Mall ${m.nr}: ${esc(m.namn)} (tangent ${m.nr})"><i>${m.nr}</i><span class="seg-namn">${esc(m.kort)}</span></button>`).join('')}
         <button role="tab" aria-controls="scen" id="flik-alla" data-mall="alla" aria-selected="false" title="Alla fem bredvid varandra (O)">${ik('i-rutnat')}<span class="seg-namn">Alla</span><span class="sr">Alla mallar</span></button>
@@ -44,6 +51,7 @@
         <button class="vk" data-g="gamla" title="Gör om gamla PDF-rapporter (UP-testet och Kinetikiq) till de nya mallarna – eller dra PDF:erna hit">${ik('i-loop')}<span class="vk-text">Gör om gamla</span></button>
         </span>
         <button class="vk vk-status" data-g="status" aria-haspopup="dialog" title="Kontrollen: finns varje värde ur datan med på sidan? Klicka för checklistan">${ik('i-bock')}<span data-status-text>Kontroll …</span></button>
+        <button class="vk vk-bygg" data-g="bygg" aria-haspopup="dialog" title="Bygg din PDF: välj vilka blad som ska med, ordningen och den korta versionens delar (B)">${ik('i-rutnat')}<span class="vk-text">Bygg PDF</span></button>
         <button class="vk vk-primar" data-g="skriv" title="Skriv ut eller spara som PDF (A4, en sida per mall) – P eller Ctrl/Cmd+P">${ik('i-skrivare')}<span class="vk-text">Skriv ut / PDF</span></button>
       </div>
       <input type="file" id="filval" accept=".json,.js,application/json,text/javascript" hidden>`;
@@ -51,6 +59,9 @@
 
   function synkaVerktyg() {
     $$('.seg button[data-mall]').forEach((b) => { const ja = st.alla ? b.dataset.mall === 'alla' : b.dataset.mall === String(st.mall); b.setAttribute('aria-selected', ja); b.tabIndex = ja ? 0 : -1; });
+    const kv = arKort(); document.body.dataset.ver = kv ? 'kort' : 'full';
+    $$('.vk-ver button').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.ver === 'kort') === kv));
+    $$('.vk-bild button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.bild === 'avatar') === (R.kortBild === 'avatar'))));
     $('[data-g="anon"]').setAttribute('aria-pressed', st.anon);
     const kl = $('[data-klient]');
     if (kl) { kl.hidden = !st.data; if (st.data) { const d = st.data; kl.innerHTML = `<span class="sr">Inläst klient:</span>Klient: <b>${esc(R.initialer(d.klient && d.klient.namn) || '–')}</b> · testdag ${esc((d.test && d.test.datum) || '–')} <span class="vk-klient-fil">· ${esc(st.kalla || '')}</span>`; kl.title = `Inläst klientfil: ${st.kalla || ''}${st.laddadFil ? ' (laddad med filvalet, bara i den här fliken)' : ''}`; } }
@@ -71,15 +82,18 @@
 
   /* ---------- rita ---------- */
   // förklaringsbladet (valfri: true) heter Blad 6 – mallarna 1–5 heter Mall
-  const etikett = (m) => `${m.valfri ? 'Blad' : 'Mall'} ${m.nr}`;
+  const etikett = (m) => (m.kortv ? 'Kort version' : `${m.valfri ? 'Blad' : 'Mall'} ${m.nr}`);
+  // den korta versionen (mallar/kort.js, kortv: true): ett eget blad utanför översikten – växeln Fullständig | Kort i verktygsraden
+  const KORT = () => R.mallar.find((m) => m && m.kortv);
+  const arKort = () => { const k = KORT(); return !!k && !st.alla && st.mall === k.nr; };
   // kontrollen: förklaringsbladet räknar bara förklaringstexterna och skalan (bladet visar inga mätvärden)
-  const kopt = (nr) => { const m = R.mallar[nr - 1]; const K0 = window.UPRapportKontroll; return { anon: st.anon, bara: m && m.valfri && K0 ? K0.FORKLARING.concat([/^skala\./]) : null }; };
+  const kopt = (nr) => { const m = R.mallar[nr - 1]; const K0 = window.UPRapportKontroll; return { anon: st.anon, bara: m && m.kortv ? [] : m && m.valfri && K0 ? K0.FORKLARING.concat([/^skala\./]) : null }; };
   function ritaPapper(nr, o = {}) {
     const m = R.mallar[nr - 1];
     const K = R.kontext(st.data, { anon: st.anon, kallor: st.kallor });
     let inre;
     try { inre = m.rita(K); } catch (e) { console.error(e); inre = `<p class="txt" style="padding:40px">Mallen kunde inte ritas: ${esc(e.message)}</p>`; }
-    return `<article class="papper m${nr}${m.valfri ? ' blad-valfri' : ''}" data-mall="${nr}"${st.kallor ? ' data-kallor' : ''}${o.anim ? ' data-anim' : ''} aria-label="${etikett(m)}: ${esc(m.namn)}">${inre}</article>`;
+    return `<article class="papper m${nr}${m.kortv ? ' kv' : m.valfri ? ' blad-valfri' : ''}" data-mall="${nr}"${st.kallor ? ' data-kallor' : ''}${o.anim ? ' data-anim' : ''} aria-label="${etikett(m)}: ${esc(m.namn)}">${inre}</article>`;
   }
 
   let animTimer = 0;
@@ -94,13 +108,13 @@
     const anim = !st.statisk && o.anim !== false;
     if (st.alla) {
       scen.innerHTML = `<div class="scen-rubrik" style="--ram-b:min(1500px,100%)"><span><b>Alla fem mallarna</b> och förklaringsbladet · samma data, olika tyngdpunkt</span><span>Välj en mall för att öppna den · bocka i det som ska skrivas ut</span></div>
-        <div class="oversikt">${R.mallar.map((m) => `<div class="ov-cell"${st.skriv.has(m.nr) ? '' : ' data-ej-skriv'}><button class="ov-kort" data-oppna="${m.nr}" aria-label="Öppna ${etikett(m).toLowerCase()}: ${esc(m.namn)}"><div class="papper-ram">${ritaPapper(m.nr)}</div><div class="ov-text"><i>${etikett(m)}${m.valfri ? ' · valfritt' : ''} <span class="ov-marke" data-ov-marke="${m.nr}"></span></i><b>${esc(m.namn)}</b><span>${esc(m.om)}</span></div></button><label class="ov-skriv"><input type="checkbox" data-skriv="${m.nr}"${st.skriv.has(m.nr) ? ' checked' : ''}> Skriv ut</label></div>`).join('')}</div>`;
+        <div class="oversikt">${R.mallar.filter((m) => !m.kortv).map((m) => `<div class="ov-cell"${st.skriv.has(m.nr) ? '' : ' data-ej-skriv'}><button class="ov-kort" data-oppna="${m.nr}" aria-label="Öppna ${etikett(m).toLowerCase()}: ${esc(m.namn)}"><div class="papper-ram">${ritaPapper(m.nr)}</div><div class="ov-text"><i>${etikett(m)}${m.valfri ? ' · valfritt' : ''} <span class="ov-marke" data-ov-marke="${m.nr}"></span></i><b>${esc(m.namn)}</b><span>${esc(m.om)}</span></div></button><label class="ov-skriv"><input type="checkbox" data-skriv="${m.nr}"${st.skriv.has(m.nr) ? ' checked' : ''}> Skriv ut</label></div>`).join('')}</div>`;
       skalaOversikt();
       R.passaBilagor(scen); R.jamnaSpalter(scen);
     } else {
       const m = R.mallar[st.mall - 1];
       scen.innerHTML = `<div class="scen-rubrik"><span><b>${etikett(m)} · ${esc(m.namn)}</b> — ${esc(m.om)}</span><span data-skala-text></span></div><div class="papper-ram" id="ram">${ritaPapper(st.mall, { anim })}</div>`;
-      scen.setAttribute('aria-labelledby', 'flik-' + m.nr);
+      scen.setAttribute('aria-labelledby', m.kortv ? 'ver-kort' : 'flik-' + m.nr);
       skala();
       R.passaBilagor(scen); R.jamnaSpalter(scen);
       gorFokuserbara($('#ram'));
@@ -334,11 +348,22 @@
   function lasHash() {
     const h = location.hash.replace('#', '');
     if (h === 'alla') { st.alla = true; return; }
+    // utan hash startar sidan i Kort + Avatar (2026-12-14, användaren: "roger och dale ska alltid starta i denna setup")
+    if (!h && KORT()) { st.alla = false; st.mall = KORT().nr; R.kortBild = 'avatar'; return; }
+    if ((h === 'kort' || h === 'kort-avatar') && KORT()) { st.alla = false; st.mall = KORT().nr; R.kortBild = h === 'kort-avatar' ? 'avatar' : 'spindel'; return; }
     const n = parseInt(h.replace('m', ''), 10);
     st.alla = false; st.mall = n >= 1 && n <= R.mallar.length ? n : 1;
+    if (!arKort()) st.fullMall = st.mall;
+  }
+  // Fullständig | Kort: den korta är ett eget blad, den fullständiga går tillbaka till mallen man var på
+  function bytVersion(v) {
+    const k = KORT(); if (!k) return;
+    if (v === 'kort') { if (!arKort()) ga('kort'); } else if (arKort()) ga(st.fullMall || 1);
+    if (st.data) visaBesked(arKort() ? '<b>Kort version</b> – en sida med det viktigaste. Skriv ut ger en A4.' : '<b>Fullständig rapport</b> – fem mallar med alla värden.', '', 2600);
   }
   function ga(till) {
-    const ny = till === 'alla' ? '#alla' : `#m${till}`;
+    const kn = KORT() && String(till) === String(KORT().nr) ? 'kort' : till;
+    const ny = kn === 'alla' ? '#alla' : kn === 'kort' ? (R.kortBild === 'avatar' ? '#kort-avatar' : '#kort') : `#m${kn}`;
     if (location.hash !== ny) history.replaceState(null, '', ny);
     lasHash(); rendera();
   }
@@ -347,6 +372,8 @@
   function koppla() {
     document.addEventListener('click', (e) => {
       const fl = e.target.closest('.seg button[data-mall]'); if (fl) { ga(fl.dataset.mall); return; }
+      const bb = e.target.closest('.vk-bild button[data-bild]'); if (bb) { R.kortBild = bb.dataset.bild; history.replaceState(null, '', location.pathname + location.search + (R.kortBild === 'avatar' ? '#kort-avatar' : '#kort')); rendera({ anim: false }); { const sc = document.querySelector('#scen'); sc.removeAttribute('data-byt'); void sc.offsetWidth; sc.setAttribute('data-byt', ''); } return; }
+      const vb = e.target.closest('.vk-ver button[data-ver]'); if (vb) { const iMeny = document.body.hasAttribute('data-mer'); bytVersion(vb.dataset.ver); if (iMeny) mer(false, true); if (!vb.offsetParent) $('[data-g="mer"]').focus(); return; } // telefon: växeln ligger i ⋯-panelen i fullständigt läge – panelen stängs efter valet och fokus går till ⋯ när knappen inte längre syns
       const ov = e.target.closest('[data-oppna]'); if (ov) { ga(ov.dataset.oppna); return; }
       const g = e.target.closest('[data-g]');
       // ⋯-menyn stängs vid klick utanför och efter ett val i den (zoom står kvar – den trycker man ofta flera gånger)
@@ -361,6 +388,7 @@
       else if (t === 'tom') laddaNerTom();
       else if (t === 'gamla') { if (window.UPGamla) window.UPGamla.oppna(); }
       else if (t === 'skriv') skrivUt();
+      else if (t === 'bygg') { if (window.UPBygg && st.data) { slutlage(); window.UPBygg.oppna(); } }
       else if (t === 'status') visaChecklista();
     });
     $('#filval').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) laddaFil(f); e.target.value = ''; });
@@ -394,6 +422,8 @@
       if (k.toLowerCase() === 'g' && !st.alla && st.data) { genomgang(true); e.preventDefault(); return; }
       if (k === 'Escape') { if (document.body.hasAttribute('data-mer')) { mer(false); $('[data-g="mer"]').focus(); } doljTips(); return; }
       if (/^[1-5]$/.test(k) && R.mallar[+k - 1]) { ga(+k); fokusFlik(); e.preventDefault(); return; }
+      if (k.toLowerCase() === 'v' && KORT()) { bytVersion(arKort() ? 'full' : 'kort'); e.preventDefault(); return; }
+      if ((k === 'ArrowRight' || k === 'ArrowLeft') && arKort()) return;
       if (k === 'ArrowRight' || k === 'ArrowLeft') {
         if (!e.target.closest('.seg') && e.target.closest('#scen')) return; // pilar inne i papperet byter inte mall
         const ordning = R.mallar.filter((m) => !m.valfri).map((m) => String(m.nr)).concat('alla'); const nu = st.alla ? 'alla' : String(st.mall);
@@ -404,7 +434,7 @@
       if (k === 'End' && e.target.closest('.seg')) { ga('alla'); fokusFlik(); e.preventDefault(); return; }
       if (k.toLowerCase() === 'p') { skrivUt(); return; }
       if (k.toLowerCase() === 'c') { visaChecklista(); return; }
-      const g = { o: 'alla', n: 'anon', k: 'kallor', z: 'zoom', l: 'ladda' }[k.toLowerCase()];
+      const g = { o: 'alla', n: 'anon', k: 'kallor', z: 'zoom', l: 'ladda', b: 'bygg' }[k.toLowerCase()];
       if (g === 'alla') { ga('alla'); return; }
       if (g) { $(`[data-g="${g}"]`).click(); }
     });
@@ -427,7 +457,8 @@
     // klientfilen från klient.js kontrolleras på samma sätt (utan dialog – den ligger redan bredvid mallarna)
     if (st.data) { anvand(st.data, st.kalla, { tyst: true }); if (st.typfel.length) setTimeout(() => visaBesked(`${st.typfel.length} värden i ${esc(st.kalla)} har fel typ och visas som tomma – se checklistan.`, 'fel', 6500), 400); }
     byggVerktyg(); koppla(); lasHash(); rendera();
+    try { const q = new URLSearchParams(location.search); if (q.get('gamla') === '1') { q.delete('gamla'); const t = q.toString(); history.replaceState(null, '', location.pathname + (t ? '?' + t : '') + location.hash); setTimeout(() => { if (window.UPGamla) window.UPGamla.oppna(); }, 500); } } catch { /* ingen fråga */ }
   }
-  R.skal = { rendera, slutlage, kontrollera, checklista, skrivUt, lasLiteral, tomMall: (d) => tomMall(d, null, ''), st, ga, anvand };
+  R.skal = { rendera, slutlage, kontrollera, checklista, skrivUt, bytVersion, ritaPapper, kopt, lasLiteral, tomMall: (d) => tomMall(d, null, ''), st, ga, anvand };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

@@ -542,11 +542,19 @@
       const val = (dela) => { if (dela) { hojd.forEach((h, d) => { if (h < dela) d.setAttribute('data-hel', ''); else d.removeAttribute('data-hel'); }); el.setAttribute('data-dela', dela === 1 ? 'alla' : ''); }
         else { el.removeAttribute('data-dela'); el.querySelectorAll(':scope > .del[data-hel]').forEach((d) => d.removeAttribute('data-hel')); } };
       const STRAFF = { 0: 0, 190: 25, 130: 40, 100: 55, 1: 120 };
-      let bast = null;
-      for (const dela of [0, 190, 130, 100, 1]) {
+      // Valet minns per innehåll och bredd (2026-12-14, användaren: "det laggar när man byter"): sökningen lägger ut bilagan upp till 45 gånger
+      // (0,7 s per blad) – samma text i samma bredd med samma typsnitt ger samma val, så det räknas bara en gång.
+      const pp = el.closest('.papper'); const tx = el.textContent; let hs = 0; for (let n = 0; n < tx.length; n++) hs = (hs * 31 + tx.charCodeAt(n)) | 0;
+      const nyckel = [pp ? pp.className : '', pp && pp.hasAttribute('data-kallor') ? 1 : 0, el.className, el.offsetWidth, el.clientHeight, tx.length, hs, document.fonts ? document.fonts.status : ''].join('|');
+      // minnet följer fliken (sessionStorage: bara nyckelns kontrollsumma och valet – ingen klientdata), så att bytet mellan exemplen också går fort
+      if (!R.passaMinne) { R.passaMinne = new Map(); try { JSON.parse(sessionStorage.getItem('up-passa-1') || '[]').forEach((x) => R.passaMinne.set(x[0], x[1])); } catch { /* ingen lagring */ } }
+      const minne = R.passaMinne;
+      let bast = minne.get(nyckel) || null;
+      if (!bast) for (const dela of [0, 190, 130, 100, 1]) {
         val(dela);
         for (const [fyll, tat] of lagen) { satt(fyll, tat); if (spiller()) continue; const p = ojamn() + STRAFF[dela]; if (!bast || p < bast.p - 6) bast = { dela, fyll, tat, p }; }
       }
+      if (bast && !minne.has(nyckel)) { minne.set(nyckel, bast); try { sessionStorage.setItem('up-passa-1', JSON.stringify([...minne].slice(-60))); } catch { /* ingen lagring */ } }
       if (bast) {
         val(bast.dela); satt(bast.fyll, bast.tat);
         // plats över nertill: raderna och delarna får jämnt mer luft (--luft-x) tills spalterna fyller ut höjden – ingen tom yta under bilagan

@@ -19,10 +19,14 @@
     } else if (st.lage === 'klar') {
       const R = st.resultat; const K = R.klienter || [];
       kropp = (K.length ? `<ul class="gm-klara">${K.map((k) => {
-        const pdf = `klienter/${encodeURIComponent(k.kod)}/${encodeURIComponent('UP Personal Best - testrapport.pdf')}`;
+        // en klient som inte gick att göra om: felet i klartext, de andra är klara ändå
+        if (k.fel) return `<li class="gm-klar-fel"><div class="gm-klar-text"><b>${esc(k.kod)}</b><span>Kunde inte göras om: ${esc(k.fel)}</span></div></li>`;
+        const mapp = `klienter/${encodeURIComponent(k.kod)}/`;
+        const pdf = mapp + encodeURIComponent(k.full || 'UP Personal Best - testrapport.pdf');
+        const kort = k.kort ? mapp + encodeURIComponent(k.kort) : '';
         const att = [k.saknas ? `${k.saknas} fält gick inte att läsa` : '', k.lasIgenom ? `${k.lasIgenom} att läsa igenom` : '', k.anmarkningar ? `${k.anmarkningar} anmärkningar från mallarna` : ''].filter(Boolean);
         return `<li><div class="gm-klar-text"><b>${esc(k.kod)}</b><span>${k.kinetikiq ? 'UP-test + Kinetikiq' : 'UP-test (ingen Kinetikiq-fil)'}${att.length ? ' · ' + esc(att.join(' · ')) : ' · inget att anmärka'}</span></div>
-          <div class="gm-klar-knappar"><a class="vk vk-primar" href="${pdf}" download="${esc(k.kod)} - UP Personal Best.pdf">${ik('i-ladda-ner')}<span>PDF</span></a><a class="vk" href="?klient=${encodeURIComponent(k.kod)}">Öppna</a><a class="vk" href="klienter/${encodeURIComponent(k.kod)}/granska.txt" target="_blank" rel="noopener">Granska</a></div></li>`;
+          <div class="gm-klar-knappar"><a class="vk vk-primar" href="${pdf}" download="${esc(k.kod)} - UP Personal Best.pdf" title="Den fullständiga rapporten${k.sidor ? ' (' + k.sidor + ' sidor)' : ''}">${ik('i-ladda-ner')}<span>Fullständig</span></a>${kort ? `<a class="vk vk-primar" href="${kort}" download="${esc(k.kod)} - UP Personal Best - kort.pdf" title="Den korta versionen (1 sida)">${ik('i-ladda-ner')}<span>Kort</span></a>` : ''}<a class="vk" href="?klient=${encodeURIComponent(k.kod)}" title="Öppna rapporten här – växla Fullständig | Kort i verktygsraden">Öppna</a><a class="vk" href="klienter/${encodeURIComponent(k.kod)}/granska.txt" target="_blank" rel="noopener">Granska</a></div></li>`;
       }).join('')}</ul>` : '<p class="gm-fel">Ingen UP-testrapport kändes igen bland filerna.</p>')
         + ((R.utanUp || []).length ? `<p class="gm-not"><b>Kinetikiq utan UP-rapport</b> (samma namn och testdag saknas): ${R.utanUp.map(esc).join(', ')}</p>` : '')
         + ((R.okanda || []).length ? `<p class="gm-not"><b>Hoppade över</b> (känns inte igen): ${R.okanda.map(esc).join(', ')}</p>` : '')
@@ -34,7 +38,7 @@
         + `<label class="gm-val"><input type="checkbox" data-gm="forklaring"${st.forklaring ? ' checked' : ''}> Ta med förklaringsbladet (blad 6) i PDF:en</label>`
         + (st.fel ? `<p class="gm-fel" role="alert">${esc(st.fel)}</p>` : '');
     }
-    const antal = st.lage === 'klar' ? ((st.resultat || {}).klienter || []).length : 0;
+    const antal = st.lage === 'klar' ? ((st.resultat || {}).klienter || []).filter((k) => !k.fel).length : 0;
     const knappar = st.lage === 'kor' ? '' : st.lage === 'klar'
       ? '<button type="button" class="vk" data-gm="fler">Gör om fler</button><button class="vk vk-primar" value="stang">Klar</button>'
       : `<button class="vk" value="avbryt">Avbryt</button><button type="button" class="vk vk-primar" data-gm="kor"${st.filer.length && kan ? '' : ' disabled'}>Gör om ${st.filer.length ? st.filer.length + (st.filer.length === 1 ? ' fil' : ' filer') : ''}</button>`;

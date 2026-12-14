@@ -502,3 +502,28 @@ dialog.gm .vk { width: auto !important; flex: none; padding: 0 14px !important; 
   .verktyg > .vk-grupp { flex: 1 0 100%; flex-wrap: wrap; gap: 8px; }
   .vk-grupp > .vk-status { margin-left: auto; }
 }
+
+/* generatorn: en klient som inte gick att göra om (gamla.js) */
+.gm-klar-fel .gm-klar-text span { color: var(--risk); }
+
+/* ---------- växeln Exempel i verktygsraden (2026-12-14): Dale Reese = UP Personal Best-mallarna (index.html),
+   Roger Melin = Personlig hälsoprofil (roger.html). Två länkar i en kapsel – samma i båda sidorna. ---------- */
+.vk-ex { flex: none; display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(47, 98, 112, .09); box-shadow: inset 0 0 0 .5px rgba(47, 98, 112, .1); }
+.vk-ex-et { padding: 0 6px 0 10px; font-size: 10.5px; font-weight: 600; color: var(--guld-text); white-space: nowrap; }
+.vk-ex a { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--text-2); text-decoration: none; white-space: nowrap; transition: background .25s, color .25s; }
+.vk-ex a:hover { color: var(--teal-djup); }
+.vk-ex a[aria-current="page"] { background: #fff; color: var(--teal-djup); font-weight: 600; box-shadow: 0 0 0 .5px rgba(19, 44, 51, .08), 0 1px 2px rgba(19, 44, 51, .1), 0 4px 10px -6px rgba(19, 44, 51, .35); }
+.vk-ex a:focus-visible { outline: 2px solid var(--guld-djup); outline-offset: 2px; }
+@media (max-width: 900px) { .vk-ex-et { display: none; } .vk-ex a { height: 28px; padding: 0 10px; font-size: 11.5px; } }
+@media print { .vk-ex { display: none !important; } }
+/* växeln tar plats: mallväljaren visar bara den valda mallens namn upp till 1760 px, och etiketten Exempel döljs under 1400 px */
+@media (min-width: 1181px) and (max-width: 1760px) { .vk-seg .seg button:not([aria-selected="true"]) .seg-namn { display: none; } .vk-seg .seg button:not([aria-selected="true"]) { padding: 0 10px; } }
+@media (max-width: 1400px) { .vk-ex-et { display: none; } .vk-ex a { padding: 0 10px; } }
+@media (min-width: 901px) and (max-width: 1340px) { .vk-ver button small, .vk-ver button .ik { display: none; } .vk-ver button { padding: 0 11px; } .vk-klient-fil { display: none; } .vk-ex a { padding: 0 9px; font-size: 12px; } }
+@media (max-width: 600px) { .vk-ex { padding: 2px; } .vk-ex a { height: 28px; padding: 0 8px; font-size: 11px; } }
+@media (min-width: 901px) and (max-width: 1100px) { .vk-logo span { display: none; } }
+.vk-ex button { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: none; font-size: 12.5px; font-weight: 500; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.vk-ex button[aria-pressed="true"] { background: #fff; color: var(--teal-djup); font-weight: 600; box-shadow: 0 0 0 .5px rgba(19, 44, 51, .08), 0 1px 2px rgba(19, 44, 51, .1), 0 4px 10px -6px rgba(19, 44, 51, .35); }
+.vk-ex button:focus-visible { outline: 2px solid var(--guld-djup); outline-offset: 2px; }
+@media (max-width: 900px) { .vk-ex button { height: 28px; padding: 0 9px; font-size: 11.5px; } }
+@media (max-width: 600px) { .vk-ex a, .vk-ex button { position: relative; } .vk-ex a::after, .vk-ex button::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); } }
