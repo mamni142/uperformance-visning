@@ -8,5 +8,5 @@
   try { const q = new URLSearchParams(location.search).get('klient'); if (q && /^[a-z0-9-]{1,40}$/.test(q)) kod = q; } catch (e) { /* standardfilen */ }
   const fil = 'data-' + kod + '.js';
   window.UPRapportKalla = fil;
-  document.write('<script src="' + fil + '?v=20261214d"><\/script>');
+  document.write('<script src="' + fil + '?v=20261214e"><\/script>');
 })();

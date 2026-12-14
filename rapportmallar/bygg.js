@@ -94,7 +94,7 @@
       <label class="bp-brytare"><input type="checkbox" data-bp-val><i aria-hidden="true"></i><span class="sr">Ta med ${namn} i PDF:en</span></label>
       ${delar}</li>`;
   }
-  const miniHtml = (m) => `<figure class="bp-blad" data-nr="${m.nr}" hidden><div class="bp-skal"></div><figcaption><i data-bp-sid></i><span>${esc(m.namn)}</span></figcaption></figure>`;
+  const miniHtml = (m) => `<figure class="bp-blad" data-nr="${m.nr}" hidden><div class="bp-skal" title="Klicka för att förstora"></div><figcaption><i data-bp-sid></i><span>${esc(m.namn)}</span></figcaption></figure>`;
 
   function rita() {
     const rullat = $('.bp-lista', dlg) ? $('.bp-lista', dlg).scrollTop : 0;
@@ -237,8 +237,11 @@
     if (sn) { st.valda = new Set(SNABB[sn.dataset.bpSnabb]()); st.rort = true; synka(); return; }
     const fl = e.target.closest('[data-bp-flytt]');
     if (fl) { const nr = +fl.closest('.bp-rad').dataset.nr; if (flytta(nr, st.ordning.indexOf(nr) + +fl.dataset.bpFlytt)) { const b = $(`.bp-rad[data-nr="${nr}"] [data-bp-flytt="${fl.dataset.bpFlytt}"]`, dlg); (b && !b.disabled ? b : $(`.bp-rad[data-nr="${nr}"] [data-bp-flytt]:not(:disabled)`, dlg)).focus(); } return; }
+    if (e.target.closest('[data-bp-stor="stang"]') || e.target.classList.contains('bp-stor') || e.target.classList.contains('bp-stor-yta')) { stangStor(); return; }
+    const sb = e.target.closest('[data-bp-stor-steg]'); if (sb) { stegaStor(+sb.dataset.bpStorSteg); return; }
+    if (e.target.closest('.bp-stor')) return;
     const mini = e.target.closest('.bp-blad');
-    if (mini) { const rad = $(`.bp-rad[data-nr="${mini.dataset.nr}"]`, dlg); if (rad) { rad.scrollIntoView({ block: 'nearest', behavior: lugn() ? 'auto' : 'smooth' }); if (!lugn()) rad.animate([{ boxShadow: '0 0 0 2px var(--guld)' }, { boxShadow: '0 0 0 2px transparent' }], { duration: 900, easing: 'ease-out' }); } return; }
+    if (mini) { visaStor(+mini.dataset.nr, mini); return; }
     if (e.target.closest('[data-bp="logga-bort"]')) { R.egenLogga = ''; minnsLogga(); omAlla(); return; }
     const ex = e.target.closest('[data-bp-ex]');
     if (ex) { const m = EXEMPEL.find((x) => x[0] === ex.dataset.bpEx); if (m && m[0] !== exempelNu) { minnsLogga(); ex.setAttribute('aria-pressed', 'true'); $$('[data-bp-ex]', dlg).forEach((b) => { if (b !== ex) b.setAttribute('aria-pressed', 'false'); }); lamna(m[2] + '?bygg=1'); } return; }
@@ -284,7 +287,35 @@
   });
   const slapp = (e) => { if (!drag || (e && e.pointerId !== drag.id)) return; const rad = $(`.bp-rad[data-nr="${drag.nr}"]`, dlg); if (rad) rad.removeAttribute('data-dras'); drag = null; };
   dlg.addEventListener('pointerup', slapp); dlg.addEventListener('pointercancel', slapp);
+  /* ---------- förstora ett blad (2026-12-14, användaren: "förstora pdf och se den i bygg pdf när man klickar på den"): bladet i läsbar
+     storlek över arket – pilar/← → bläddrar bland de valda bladen, Esc eller klick utanför stänger (arket står kvar) ---------- */
+  const PAPPER_H = 1122.5; let stor = null;
+  function ritaStor(nr) {
+    const m = bladet(nr); const L = lista(); const pos = L.indexOf(nr); const yta = $('.bp-stor-yta', stor); const ram = $('.bp-stor-ram', stor);
+    $('.bp-stor-namn', stor).textContent = (pos >= 0 ? 'Sida ' + (pos + 1) + ' av ' + L.length + ' · ' : 'Inte med i PDF:en · ') + m.namn;
+    $$('[data-bp-stor-steg]', stor).forEach((b) => { b.disabled = L.length < 2 || pos < 0; });
+    ram.style.width = PAPPER_B + 'px'; ram.style.height = ''; ram.style.setProperty('--bs', 1); ram.innerHTML = S().ritaPapper(nr); R.passaBilagor(ram); R.jamnaSpalter(ram);
+    const s = Math.min(1, (yta.clientWidth - 24) / PAPPER_B); ram.style.setProperty('--bs', s); ram.style.width = PAPPER_B * s + 'px'; ram.style.height = PAPPER_H * s + 'px';
+    yta.scrollTop = 0; stor.dataset.nr = nr;
+  }
+  function visaStor(nr, fran) {
+    if (!bladet(nr)) return;
+    if (!stor) { stor = document.createElement('div'); stor.className = 'bp-stor'; stor.setAttribute('role', 'group'); stor.setAttribute('aria-label', 'Förstorat blad');
+      stor.innerHTML = '<div class="bp-stor-topp"><button type="button" class="bp-stang" data-bp-stor-steg="-1" aria-label="Föregående blad">‹</button><b class="bp-stor-namn" aria-live="polite"></b><button type="button" class="bp-stang" data-bp-stor-steg="1" aria-label="Nästa blad">›</button><button type="button" class="vk" data-bp-stor="stang">Stäng</button></div><div class="bp-stor-yta"><div class="bp-stor-ram"></div></div>'; }
+    dlg.append(stor); ritaStor(nr);
+    const ram = $('.bp-stor-ram', stor);
+    if (!lugn()) { stor.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease' });
+      if (fran) { const a = $('.bp-skal', fran).getBoundingClientRect(), b = ram.getBoundingClientRect(); if (a.width && b.width) ram.animate([{ transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + a.width / b.width + ')', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: MJUK }); } }
+    $('[data-bp-stor="stang"]', stor).focus({ preventScroll: true });
+  }
+  function stegaStor(d) { if (!stor || !stor.isConnected) return; const L = lista(); if (L.length < 2) return; const i = L.indexOf(+stor.dataset.nr); const nr = L[(i + d + L.length) % L.length]; ritaStor(nr);
+    if (!lugn()) $('.bp-stor-ram', stor).animate([{ opacity: 0, transform: 'translateX(' + d * 28 + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: MJUK }); }
+  function stangStor() { if (!stor || !stor.isConnected) return false; const el = stor; const nr = el.dataset.nr; const klar = () => { el.remove(); $('.bp-stor-ram', el).innerHTML = ''; const m = $('.bp-blad[data-nr="' + nr + '"]', dlg); if (m) { m.setAttribute('tabindex', '-1'); m.focus({ preventScroll: true }); } };
+    if (lugn()) klar(); else el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease' }).onfinish = klar; return true; }
+  dlg.addEventListener('cancel', (e) => { if (stor && stor.isConnected) { e.preventDefault(); stangStor(); } });
+  addEventListener('resize', () => { if (stor && stor.isConnected) ritaStor(+stor.dataset.nr); });
   dlg.addEventListener('keydown', (e) => {
+    if (stor && stor.isConnected) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); stegaStor(e.key === 'ArrowLeft' ? -1 : 1); } return; }
     const g = e.target.closest('[data-bp-grepp]'); if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     const nr = +g.closest('.bp-rad').dataset.nr; e.preventDefault();
     flytta(nr, st.ordning.indexOf(nr) + (e.key === 'ArrowUp' ? -1 : 1));
