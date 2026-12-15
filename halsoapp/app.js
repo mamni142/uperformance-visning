@@ -20,9 +20,12 @@
   const halsning = () => { const h = idag().getHours(); return h < 10 ? 'God morgon' : h < 17 ? 'Hej' : 'God kväll'; };
   const app = $('#app'), skarmLager = $('#skarm'), flikrad = $('#flikrad');
   // Temat: samma app med Uperformances eller längdlandslagets presentation (?tema=landslaget). Egen data per tema.
-  const TEMA0 = new URLSearchParams(location.search).get('tema'), TEMA = TEMA0 === 'landslaget' || TEMA0 === 'imaginecare' ? TEMA0 : 'uperformance', LANDS = TEMA === 'landslaget', ICARE = TEMA === 'imaginecare';
+  const TEMA0 = new URLSearchParams(location.search).get('tema'), TEMA = TEMA0 === 'landslaget' || TEMA0 === 'imaginecare' || TEMA0 === 'scania' ? TEMA0 : 'uperformance', LANDS = TEMA === 'landslaget', ICARE = TEMA === 'imaginecare';
+  // Förarappen (2026-12-03, användaren: "appen ska vara för chaufförerna … tona ner saker som inte passar chaufförer"): ?tema=scania, forare.js + css/forare.css.
+  const FORARE = TEMA === 'scania';
   document.documentElement.dataset.tema = TEMA; document.body.dataset.tema = TEMA;
   if (LANDS) document.title = 'Längdlandslaget – Hälsoappen · koncept av Uperformance';
+  if (FORARE) document.title = 'Scania Förarhälsa · koncept av Uperformance';
   const MATCH = LANDS ? 'Tävling' : 'Match';
   // Landslagets bakgrund bakom introt, välkommen och frågorna: norrsken, stjärnor, fjäll i två djup, snöfall och skidspår som ritas med en guldprick.
   if (LANDS) {
@@ -34,15 +37,18 @@
       <svg class="ls-bg-fjall ls-bg-fjarran" viewBox="0 0 800 200" preserveAspectRatio="none"><path d="${fjall(200, 40, 10)}"/><path transform="translate(800 0)" d="${fjall(200, 40, 10)}"/></svg>
       <svg class="ls-bg-fjall ls-bg-nara" viewBox="0 0 800 200" preserveAspectRatio="none"><path d="${fjall(200, 80, 6)}"/><path transform="translate(800 0)" d="${fjall(200, 80, 6)}"/></svg>
       <svg class="ls-bg-spar" viewBox="0 0 400 120" preserveAspectRatio="none"><path class="ls-spar-a" pathLength="1" d="M-10 110 C80 96 150 70 220 64 C290 58 340 34 410 20"/><path class="ls-spar-b" pathLength="1" d="M-10 118 C80 104 150 78 220 72 C290 66 340 42 410 28"/></svg>
-      <span class="ls-bg-akare"><i></i></span><div class="ls-bg-sno">${sno}</div>`;
+      <div class="ls-bg-sno">${sno}</div>`;
     app.insertBefore(bg, skarmLager);
   }
 
   /* ---- 02 lagring och exempeldata ---- */
-  const NYCKEL = LANDS ? 'up-halsa-landslaget-v1' : ICARE ? 'up-halsa-imaginecare-v1' : 'up-halsa-v1';
+  const NYCKEL = LANDS ? 'up-halsa-landslaget-v1' : ICARE ? 'up-halsa-imaginecare-v1' : FORARE ? 'up-halsa-scania-v1' : 'up-halsa-v1';
+  // Vanliga besvär hos yrkesförare (användaren: "fixa avataren så det är skador som chaufförerna brukar få"): ländrygg, nacke, axlar och höft efter
+  // långt sittande och vibrationer – en allmän bild som exempel, inte en mätning. Föraren ändrar dem i frågan om kroppen.
+  const FS_ONT = [{ id: 'landrygg', niva: 5 }, { id: 'nacke', niva: 4 }, { id: 'axel-h', niva: 3 }, { id: 'hoft-v', niva: 3 }];
   // Visningspersonen (2026-11-23, användaren: "gör så det står Andreas som standard i alla tre"): förifyllt namn i alla versioner.
   const STANDARDNAMN = 'Andreas';
-  const nytt = () => ({ version: 1, standardnamn: 1, profil: null, svar: { namn: STANDARDNAMN, fodd: 1992, kon: '', pass: '', ont: [], mal: [] }, checkin: [], pass: [], skador: [], dela: { team: true, medicin: true } });
+  const nytt = () => ({ version: 1, standardnamn: 1, profil: null, svar: { namn: STANDARDNAMN, fodd: 1992, kon: '', pass: '', ont: FORARE ? FS_ONT.map((z) => ({ ...z })) : [], mal: [] }, checkin: [], pass: [], skador: [], dela: { team: true, medicin: true } });
   let st = (() => { try { const s = JSON.parse(localStorage.getItem(NYCKEL)); return s && s.version === 1 ? s : nytt(); } catch (err) { return nytt(); } })();
   // En gång: profiler som sparades före standardnamnet får Andreas (därefter står det namn man själv skriver kvar).
   if (!st.standardnamn) { st.standardnamn = 1; if (st.svar) st.svar.namn = STANDARDNAMN; if (st.profil) st.profil.namn = STANDARDNAMN; try { localStorage.setItem(NYCKEL, JSON.stringify(st)); } catch (err) { /* privat läge */ } }
@@ -57,7 +63,7 @@
   function exempeldata(p) {
     const pass = [], checkin = [];
     const typer = LANDS ? (p.niva === 'elit' ? ['Klassiskt', 'Styrka', 'Skate', 'Intervaller', 'Rullskidor', 'Återhämtning'] : ['Klassiskt', 'Skate', 'Löpning', 'Styrka', 'Klassiskt'])
-      : p.niva === 'elit' ? ['Lagträning', 'Styrka', 'Lagträning', 'Löpning', 'Match', 'Återhämtning'] : ['Promenad', 'Löpning', 'Styrka', 'Cykel', 'Promenad'];
+      : FORARE ? ['Rörlighet', 'Promenad', 'Rörlighet', 'Styrka', 'Promenad'] : p.niva === 'elit' ? ['Lagträning', 'Styrka', 'Lagträning', 'Löpning', 'Match', 'Återhämtning'] : ['Promenad', 'Löpning', 'Styrka', 'Cykel', 'Promenad'];
     let fro = 7;
     for (let d = 27; d >= 1; d--) {
       const dag = dagar(-d), vd = dag.getDay();
@@ -104,7 +110,7 @@
     try {
       if (window.UPKropp?.montera) {
         kroppForm = onskadForm();
-        kropp = window.UPKropp.montera(scen, { lage: niva(), kropp: kroppForm, interaktiv: true, autoVrid: true, etiketter: true, tillbehor: LANDS ? 'landslaget' : '' });
+        kropp = window.UPKropp.montera(scen, { lage: niva(), kropp: kroppForm, interaktiv: true, autoVrid: true, etiketter: true, tillbehor: LANDS ? 'landslaget' : FORARE ? 'scania' : '' });
         kropp.onVal?.((id, p) => kroppVald(id, p));
         return;
       }
@@ -225,24 +231,62 @@
     document.body.dataset.niva = ICARE ? 'motionar' : 'elit';
     // Partiklar som sakta stiger (bara transform/opacitet), ett norrsken som andas och loggan i fyra takter.
     const partiklar = Array.from({ length: 26 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--y:${(i * 53) % 100}%;--s:${.6 + ((i * 7) % 5) / 4};--d:${-(i * .43).toFixed(2)}s;--t:${7 + (i % 5)}s"></i>`).join('');
-    const el = visa(`<div class="intro-norrsken" aria-hidden="true"><i></i><i></i><i></i></div><div class="intro-partiklar" aria-hidden="true">${partiklar}</div><div class="intro-golv" aria-hidden="true"></div>
+    const el = visa(`${FORARE && window.UPScania ? UPScania.scen('sc-scen-bak fs-intro-scen') : ''}<div class="intro-norrsken" aria-hidden="true"><i></i><i></i><i></i></div><div class="intro-partiklar" aria-hidden="true">${partiklar}</div><div class="intro-golv" aria-hidden="true"></div>
       <div class="splash-mark">
         <span class="splash-puls"></span><span class="splash-puls" style="animation-delay:1.85s"></span><span class="splash-halo"></span>
         <span class="komet" aria-hidden="true"></span>
         <svg viewBox="0 0 396 396"><path class="splash-spar" d="M198,10c103.9,0,188,84,188,187.5s-84.1,187.5-188,187.5S10,301,10,197.5,94.1,10,198,10Z"/><path class="splash-ring" d="M198,10c103.9,0,188,84,188,187.5s-84.1,187.5-188,187.5S10,301,10,197.5,94.1,10,198,10Z"/>
-        ${LANDS ? flingaSvg() : ''}${ICARE ? '<g class="ic-splash"><circle class="ic-s-fyll" cx="198" cy="197.5" r="150"/><path class="ic-s-puls" pathLength="1" d="M-30 198H96l14-30 18 74 22-128 22 112 12-28h14"/><rect class="ic-s-i" x="185" y="122" width="26" height="152" rx="13"/><circle class="ic-s-ring2" cx="198" cy="197.5" r="150"/></g>' : ''}<path class="splash-u${LANDS || ICARE ? ' ls-dold' : ''}" d="M177.5,127.8v88.6c0,7.3,1.6,13,4.7,17.3,3.3,4.1,8.4,6.2,15.5,6.2s12.4-2.1,15.8-6.2c3.4-4.3,5.1-10.1,5.1-17.3v-88.6h49.1v88.6c0,14.9-3.1,27.8-9.3,38.4-6.2,10.5-14.7,18.4-25.5,23.8-10.8,5.3-22.9,8-36.2,8s-25.2-2.7-35.5-8c-10.2-5.3-18.2-13.2-24-23.8-5.8-10.5-8.7-23.3-8.7-38.4v-88.6h49.1-.1Z"/></svg>
+        ${LANDS ? flingaSvg() : ''}${FORARE ? '<g class="fs-s-grip"><circle class="fs-s-fyll" cx="198" cy="197.5" r="150"/><image href="partner/scania/scania-symbol.svg" x="128" y="112" width="140" height="170"/></g>' : ''}${ICARE ? '<g class="ic-splash"><circle class="ic-s-fyll" cx="198" cy="197.5" r="150"/><path class="ic-s-puls" pathLength="1" d="M-30 198H96l14-30 18 74 22-128 22 112 12-28h14"/><rect class="ic-s-i" x="185" y="122" width="26" height="152" rx="13"/><circle class="ic-s-ring2" cx="198" cy="197.5" r="150"/></g>' : ''}<path class="splash-u${LANDS || ICARE || FORARE ? ' ls-dold' : ''}" d="M177.5,127.8v88.6c0,7.3,1.6,13,4.7,17.3,3.3,4.1,8.4,6.2,15.5,6.2s12.4-2.1,15.8-6.2c3.4-4.3,5.1-10.1,5.1-17.3v-88.6h49.1v88.6c0,14.9-3.1,27.8-9.3,38.4-6.2,10.5-14.7,18.4-25.5,23.8-10.8,5.3-22.9,8-36.2,8s-25.2-2.7-35.5-8c-10.2-5.3-18.2-13.2-24-23.8-5.8-10.5-8.7-23.3-8.7-38.4v-88.6h49.1-.1Z"/></svg>
       </div>
-      <div class="splash-ord">${ICARE ? '<img class="ic-s-ord" src="partner/imaginecare/imaginecare-ord.svg" alt="ImagineCare">' : LANDS ? '<img class="ic-s-ord ls-s-logga" src="partner/ssf/ssf-vit.svg" alt="Svenska Skidförbundet">' : '<svg viewBox="440 140 840 120" class="ordmarke" aria-label="Uperformance"><use href="#logo" width="1274.2" height="395"/></svg>'}<p>${(LANDS || ICARE ? 'Koncept av Uperformance' : 'Hälsa med elitstandard').split('').map((t, i) => `<span style="--k:${i}">${t === ' ' ? '&nbsp;' : t}</span>`).join('')}</p></div>
+      <div class="splash-ord">${FORARE ? fsSamarbete() : ICARE ? '<img class="ic-s-ord" src="partner/imaginecare/imaginecare-ord.svg" alt="ImagineCare">' : LANDS ? lssSamarbete() : '<svg viewBox="440 140 840 120" class="ordmarke" aria-label="Uperformance"><use href="#logo" width="1274.2" height="395"/></svg>'}<p>${(FORARE ? '' : LANDS || ICARE ? 'Koncept av Uperformance' : 'Hälsa med elitstandard').split('').map((t, i) => `<span style="--k:${i}">${t === ' ' ? '&nbsp;' : t}</span>`).join('')}</p></div>
       <div class="intro-laddar" aria-hidden="true"><i></i></div>`, { in: 'tona', klass: 'splash' });
+    if (LANDS && window.UPBuss && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const duk = el.querySelector('.lss-buss-duk'); if (duk) { const bil = UPBuss.montera(duk, { vag: false, tat: true, vand: true, fart: 9, vilar: () => !el.isConnected });
+        setTimeout(() => bil.stoppa(), 3400); } // bussen har gått upp i blixten 2,7 s
+    }
     kroppStart(); // nätet byggs medan loggan ritas
     introTakt(el);
+  }
+  // Samarbetet i landslagets intro (2026-12-03, fjärde omgången, användaren: "en annan rörelse för bussen … skistar också mergar in i
+  // krocken … deras text så man fattar att det är dem", "man ska förstå vilka de tre loggorna är"; avtal med SkiStar enligt användaren):
+  // teambussen (riktiga 3D-modellen, fronten åt vänster) kör in från höger med strålkastarna tända och bromsar i mitten, Skidförbundet
+  // rusar in från vänster och SkiStar från höger – SMÄLLEN 2,56 s: bussen går upp i blixten och Scanias grip föds ur den, loggorna
+  // studsar till sina platser, två kryss tänds mellan dem och namnen står under: Längdlandslaget · Scania · SkiStar.
+  // Stilar: landslaget.css avsnitt 11. Bussen monteras i splash() (UPBuss, vand).
+  // Samarbetet i förarversionen (2026-12-03, omgång 3 – användaren: "Scania väger mer på denna appversion", "ser billigt ut",
+  // "man ska märka i färgtemat att Ski Team är med"): Scanias märke stort i mitten, Ski Team Sweden glider in och dockar som ett
+  // mindre märke i hörnet med en gul ring (lagets färg), sedan Scanias ordmärke, "Förarhälsa", "i samarbete med Ski Team Sweden"
+  // och längst ned "Byggd av Uperformance · koncept". Ringen med märket döljs (forare.css 16).
+  function fsSamarbete() {
+    return `<div class="fsx" role="img" aria-label="Scania Förarhälsa – i samarbete med Längdlandslaget (Ski Team Sweden), byggd av Uperformance">
+      <div class="fsx-par" aria-hidden="true"><span class="fsx-glod"></span><span class="fsx-ring"></span><span class="fsx-ring fsx-ring-guld"></span>
+        <span class="fsx-sc"><span class="fsx-glans"></span><img src="partner/scania/scania-symbol.svg" alt=""></span>
+        <span class="fsx-st"><span class="fsx-st-inne"><img src="partner/skiteam/ski-team-sweden-xc.png" alt=""></span></span></div>
+      <span class="fsx-ord-ram" aria-hidden="true"><img class="fsx-ord" src="partner/scania/scania-ord-vit.svg" alt=""><span class="fsx-ord-ljus"><i></i></span></span>
+      <div class="fsx-titel" aria-hidden="true">Förarhälsa</div>
+      <div class="fsx-med" aria-hidden="true"><i></i><span>i samarbete med <b>Längdlandslaget</b></span><i></i></div>
+      <div class="fsx-lag" aria-hidden="true"><img src="partner/ssf/ssf-vit.svg" alt=""><span>Ski Team Sweden · längd</span></div></div>
+      <div class="fsx-av" aria-hidden="true"><small>Konceptet är byggt av</small><span class="fsx-av-kapsel"><svg viewBox="0 0 1274.2 395"><use href="#logo" width="1274.2" height="395"/></svg><i></i></span></div>`;
+  }
+  function lssSamarbete() {
+    // 24 gnistor i alla riktningar (avlånga streck längs riktningen), olika långt och olika snabbt
+    const gnistor = Array.from({ length: 24 }, (_, i) => `<i style="--v:${(i * 15 + (i % 3) * 5).toFixed(1)}deg;--d:${60 + (i * 29) % 70}px;--t:${(.5 + (i % 4) * .09).toFixed(2)}s"></i>`).join('');
+    const logga = (k, bild, namn) => `<span class="lss-logo lss-${k}"><span class="lss-bild">${bild}</span><small class="lss-namn">${namn}</small></span>`;
+    return `<div class="lss" role="img" aria-label="${FORARE ? 'Ski Team Sweden och Scania' : 'Längdlandslaget, Scania och SkiStar'} – partners">
+      <span class="lss-kapsel" aria-hidden="true"></span>
+      <span class="lss-buss" aria-hidden="true"><canvas class="lss-buss-duk"></canvas></span>
+      <span class="lss-x" aria-hidden="true"><b class="lss-vit"></b><b class="lss-linjer"></b><b class="lss-blixt"></b><b class="lss-stjarna"></b><b class="lss-vag"></b><b class="lss-vag lss-vag-2"></b><b class="lss-vag lss-vag-3"></b><b class="lss-gnistor">${gnistor}</b></span>
+      ${FORARE ? logga('ssf', '<img class="lss-stsx" src="partner/skiteam/ski-team-sweden-xc.png" alt="">', 'Ski Team Sweden') : logga('ssf', '<img src="partner/ssf/ssf-vit.svg" alt="">', 'Längdlandslaget')}<span class="lss-kryss" aria-hidden="true"><i></i><i></i></span>
+      ${logga('scania', '<img class="lss-sym" src="partner/scania/scania-symbol.svg" alt="">', 'Scania')}${FORARE ? '' : `<span class="lss-kryss" aria-hidden="true"><i></i><i></i></span>
+      ${logga('skistar', '<img src="partner/skistar/skistar-vit.svg" alt="">', 'SkiStar')}`}</div>
+      <div class="lss-tag" aria-hidden="true"><i></i><span>Partners</span><i></i></div>`;
   }
   // Introts takt (ms från att loggan visas, stilarna i css/intro.css avsnitt 12): loggan är färdig 2,8 s → välkommen läggs
   // färdig under loggan (inklippt till noll – kroppen hinner få sin storlek och ritas utan att något hackar i vågen)
   // → 3,15 s, eller när kroppen är ritad (högst 3,9 s): märket drar ihop sig och välkommen öppnar sig som en rund våg ur
   // logotypens ring. Ett tryck var som helst under loggan hoppar direkt till vågen. Minskad rörelse: lugn tvärtoning.
   function introTakt(el) {
-    const T = lugn ? { minst: 1200, mest: 1200 } : { fore: 2600, minst: 3150, mest: 3900 };
+    const T = lugn ? { minst: 1200, mest: 1200 } : LANDS || FORARE ? { fore: 4200, minst: 4800, mest: 5500 } : { fore: 2600, minst: 3150, mest: 3900 };
     const tider = [], efter = (ms, fn) => tider.push(setTimeout(fn, ms));
     const efterBild = (fn, n) => requestAnimationFrame(() => (n > 1 ? efterBild(fn, n - 1) : fn()));
     let vk = null, oppnad = false, obs = null;
@@ -281,12 +325,12 @@
   }
   function valkommen({ fore = false } = {}) {
     document.body.dataset.niva = ICARE ? 'motionar' : 'elit';
-    return visa(`<div class="valkommen-topp in" style="--i:0">${ICARE ? '<span class="marke ic-marke"><img src="partner/imaginecare/imaginecare.svg" alt="ImagineCare"><small>Koncept av Uperformance</small></span>' : LANDS ? '<span class="marke ic-marke ls-marke-logga"><img src="partner/ssf/ssf-vit.svg" alt="Svenska Skidförbundet"><small>Koncept av Uperformance</small></span>' : '<span class="marke"><svg viewBox="0 0 1274.2 395" aria-label="Uperformance"><use href="#logo"/></svg></span>'}<span class="exempel">${LANDS || ICARE ? 'Koncept' : 'Prototyp'}</span></div>
+    return visa(`<div class="valkommen-topp in" style="--i:0">${FORARE ? '<span class="marke ic-marke fs-marke fs-v-marke"><span class="fs-v-par"><img src="partner/scania/scania-symbol.svg" alt=""><img class="fs-v-ord" src="partner/scania/scania-ord-vit.svg" alt="Scania"><i class="fs-v-x" aria-hidden="true"></i><img class="fs-v-st" src="partner/skiteam/ski-team-sweden-xc.png" alt="Ski Team Sweden"></span></span>' : ICARE ? '<span class="marke ic-marke"><img src="partner/imaginecare/imaginecare.svg" alt="ImagineCare"><small>Koncept av Uperformance</small></span>' : LANDS ? '<span class="marke ic-marke ls-marke-logga"><img src="partner/ssf/ssf-vit.svg" alt="Svenska Skidförbundet"><small>Koncept av Uperformance</small></span>' : '<span class="marke"><svg viewBox="0 0 1274.2 395" aria-label="Uperformance"><use href="#logo"/></svg></span>'}<span class="exempel">${LANDS || ICARE || FORARE ? 'Koncept' : 'Prototyp'}</span></div>
       <div class="valkommen-kropp"><div class="bana" aria-hidden="true"></div>
-        ${(ICARE ? [['hjarta', 'Blodtryck'], ['matt', 'Vikt'], ['droppe', 'Blodsocker'], ['leende', 'Mående']] : [['rorlighet', 'Rörlighet'], ['hantel', 'Styrka'], ['balans', 'Balans'], ['hjarta', 'Kondition']]).map(([i, t], n) => `<span class="bana-chip" style="--i:${n}">${ik(i)}${t}</span>`).join('')}
+        ${(FORARE ? [['klocka', 'Rasten'], ['rorlighet', 'Rygg och nacke'], ['mane', 'Sömn'], ['plats', 'Rutten']] : ICARE ? [['hjarta', 'Blodtryck'], ['matt', 'Vikt'], ['droppe', 'Blodsocker'], ['leende', 'Mående']] : [['rorlighet', 'Rörlighet'], ['hantel', 'Styrka'], ['balans', 'Balans'], ['hjarta', 'Kondition']]).map(([i, t], n) => `<span class="bana-chip" style="--i:${n}">${ik(i)}${t}</span>`).join('')}
         <div data-kropp-plats></div></div>
-      <div class="valkommen-text"><h1 class="in" style="--i:1">${ICARE ? 'Vården <span class="skimmer">hemma hos dig.</span>' : LANDS ? 'Hela säsongen. <span class="skimmer">En app.</span>' : 'Hälsa med <span class="skimmer">elitstandard.</span>'}</h1>
-        <p class="in" style="--i:2">${ICARE ? 'Mät blodtryck, vikt och blodsocker hemma, berätta hur du mår och chatta med vården. Ett koncept av Uperformance för ImagineCare, med exempeldata.' : LANDS ? 'Kroppen, passen, vallan och loppen – för längdlandslaget. Ett koncept av Uperformance med exempeldata.' : 'Din kropp, dina värden och nästa steg – i en app. Testtillfället blir en ögonblicksbild, appen gör det till ett program.'}</p></div>
+      <div class="valkommen-text"><h1 class="in" style="--i:1">${FORARE ? 'Kör långt. <span class="skimmer">Må bra.</span>' : ICARE ? 'Vården <span class="skimmer">hemma hos dig.</span>' : LANDS ? 'Hela säsongen. <span class="skimmer">En app.</span>' : 'Hälsa med <span class="skimmer">elitstandard.</span>'}</h1>
+        <p class="in" style="--i:2">${FORARE ? 'Rasterna, ryggen och sömnen – för dig som kör Scania. Landslagets tänk kring rörlighet och återhämtning, anpassat till körpasset.</p><p class="in fs-v-av" style="--i:3"><span>Längdlandslaget <i>×</i> Scania</span><small>Konceptförslag byggt av</small><svg viewBox="0 0 1274.2 395" aria-label="Uperformance"><use href="#logo" width="1274.2" height="395"/></svg>' : ICARE ? 'Mät blodtryck, vikt och blodsocker hemma, berätta hur du mår och chatta med vården. Ett koncept av Uperformance för ImagineCare, med exempeldata.' : LANDS ? 'Kroppen, passen, vallan och loppen – för längdlandslaget. Ett koncept av Uperformance med exempeldata.' : 'Din kropp, dina värden och nästa steg – i en app. Testtillfället blir en ögonblicksbild, appen gör det till ett program.'}</p></div>
       <div class="valkommen-fot in" style="--i:3"><button class="knapp knapp-primar knapp-bred" data-g="borja">Skapa din profil ${ik('pil')}</button>
         <span class="liten">5 frågor · ungefär en minut</span></div>`, { in: fore ? 'avslojning' : 'tona', kvar: fore ? 60000 : 1300, klass: 'valkommen',
       // fore: läggs under loggan och väntar inklippt (data-avsloj = vantar) tills introVag öppnar den; splashen tas bort av introVag
@@ -314,7 +358,7 @@
         <div class="segment in" style="--i:5" role="group" aria-label="Kön"><span class="segment-markor"></span>${[['kvinna', 'Kvinna'], ['man', 'Man'], ['annat', 'Vill inte ange']].map(([v, t]) => `<button type="button" data-g="kon" data-v="${v}" aria-pressed="${s.kon === v}">${t}</button>`).join('')}</div></div>`;
       klar = !!s.kon;
     } else if (n === 3) {
-      inre = `<span class="ogon in" style="--i:1">Vardag</span><h2 class="in" style="--i:2">Hur rör du dig en vanlig vecka?</h2><p class="under in" style="--i:3">Allt räknas – promenader, gym, matcher.</p>
+      inre = `<span class="ogon in" style="--i:1">Vardag</span><h2 class="in" style="--i:2">Hur rör du dig en vanlig vecka?</h2><p class="under in" style="--i:3">${FORARE ? 'Allt räknas – promenader, gym, ett varv runt bilen.' : 'Allt räknas – promenader, gym, matcher.'}</p>
         <div class="fraga-svar val-lista">${PASS.map(([v, t, u, i], k) => `<button type="button" class="val in" style="--i:${k + 4}" data-g="pass" data-v="${v}" aria-pressed="${s.pass === v}"><span class="ikonruta">${ik(i)}</span><span><b>${t}</b><small>${u}</small></span><span class="bock">${ik('bock')}</span></button>`).join('')}</div>`;
       klar = !!s.pass;
     } else if (n === 4) {
@@ -360,11 +404,11 @@
           <p>${text}</p><ul>${punkter.map((p) => `<li>${p}</li>`).join('')}</ul></button>`;
     visa(`<div class="fraga niva-fraga"><div class="fraga-topp in" style="--i:0"><button class="ikonknapp" data-g="niva-bak" aria-label="Tillbaka">${ik('bak')}</button>
       <div class="steg-rad" aria-hidden="true">${[1, 2, 3, 4, 5].map(() => '<i data-klar></i>').join('')}</div><span class="steg-tal steg-klar" aria-hidden="true">${ik('bock')}</span></div>
-      <span class="ogon in" style="--i:1">Sista steget</span><h2 class="in" style="--i:2">${ICARE ? 'Hur följer vården dig' : 'Hur tränar du'}, ${e((st.svar.namn.trim() || STANDARDNAMN).replace(/^./, (x) => x.toUpperCase()))}?</h2>
+      <span class="ogon in" style="--i:1">Sista steget</span><h2 class="in" style="--i:2">${FORARE ? 'Hur kör du' : ICARE ? 'Hur följer vården dig' : 'Hur tränar du'}, ${e((st.svar.namn.trim() || STANDARDNAMN).replace(/^./, (x) => x.toUpperCase()))}?</h2>
       <p class="under in" style="--i:3">Appen byter design och upplägg efter ditt val. Du kan ändra det när du vill.</p>
       <div class="niva-val" role="group" aria-label="Nivå">
-        ${ICARE ? kort('motionar', 'hjarta', 'Egenmonitorering', 'Mät hemma', 'Du mäter i din egen takt – vården ser dina värden och hör av sig när något avviker.', ['Blodtryck', 'Vikt', 'Blodsocker', 'Mående'], 4) : kort('motionar', 'sol', 'Motionär', 'Ljust och lugnt', 'Hälsa, vanor och rörelse i din takt – med tydliga råd när kroppen säger ifrån.', ['Dagsform', 'Veckans rörelse', 'Kroppskarta', 'Hälsokartläggning'], 4)}
-        ${ICARE ? kort('elit', 'puls', 'Distansmonitorering', 'Vård i hemmet', 'Tätare mätningar med syremättnad och EKG – när vården följer dig hemma före eller efter sjukhuset.', ['Syremättnad', 'EKG', 'Symtom', 'Chatt med vården'], 5) : kort('elit', 'blixt', 'Elit', 'Instrumentpanel', 'Belastning, tillgänglighet, skaderegister och medicinsk kontroll – som i elitlaget.', ['Beredskap', 'Belastningskvot', 'Skaderegister', 'PCME'], 5)}
+        ${FORARE ? kort('motionar', 'plats', 'Lokalt och regionalt', 'Hemma varje kväll', 'Många stopp, i och ur hytten – rörelse, rygg och regelbundna raster.', ['Rasten', 'Ryggen', 'Lyft', 'Sömn'], 4) : ICARE ? kort('motionar', 'hjarta', 'Egenmonitorering', 'Mät hemma', 'Du mäter i din egen takt – vården ser dina värden och hör av sig när något avviker.', ['Blodtryck', 'Vikt', 'Blodsocker', 'Mående'], 4) : kort('motionar', 'sol', 'Motionär', 'Ljust och lugnt', 'Hälsa, vanor och rörelse i din takt – med tydliga råd när kroppen säger ifrån.', ['Dagsform', 'Veckans rörelse', 'Kroppskarta', 'Hälsokartläggning'], 4)}
+        ${FORARE ? kort('elit', 'klocka', 'Fjärrtrafik', 'Långa pass', 'Timmar bakom ratten och nätter i hytten – kör- och vilotider, rutten och sömnen i en panel.', ['Kör- och vilotider', 'Rutten', 'Sömn', 'Kroppen'], 5) : ICARE ? kort('elit', 'puls', 'Distansmonitorering', 'Vård i hemmet', 'Tätare mätningar med syremättnad och EKG – när vården följer dig hemma före eller efter sjukhuset.', ['Syremättnad', 'EKG', 'Symtom', 'Chatt med vården'], 5) : kort('elit', 'blixt', 'Elit', 'Instrumentpanel', 'Belastning, tillgänglighet, skaderegister och medicinsk kontroll – som i elitlaget.', ['Beredskap', 'Belastningskvot', 'Skaderegister', 'PCME'], 5)}
       </div></div>
       <div class="fraga-fot"><button class="knapp knapp-primar knapp-bred knapp-glitter" data-g="skapa" ${v ? '' : 'disabled'}><span class="kg-ram" aria-hidden="true"><i></i></span><span class="kg-svep" aria-hidden="true"></span>${Array.from({ length: 7 }, (_, i) => `<i class="kg-gnista" aria-hidden="true" style="--x:${[12, 26, 41, 58, 70, 84, 93][i]}%;--y:${[30, 72, 22, 78, 34, 66, 40][i]}%;--d:${(i * .43).toFixed(2)}s"></i>`).join('')}<span class="kg-text">Skapa min profil ${ik('gnista')}</span></button></div>`, { in: riktning, klass: `fraga-skarm${fortsatt ? ' fraga-fortsatt' : ''}` });
   }
@@ -375,7 +419,7 @@
     const s = st.svar, p = { namn: s.namn.trim() || STANDARDNAMN, fodd: s.fodd, kon: s.kon || 'annat', pass: s.pass || '1-2', ont: s.ont.slice(), mal: s.mal.slice(), niva: s.niva || 'motionar', skapad: dagStr(idag()) };
     const rader = [`Normvärden för ${idag().getFullYear() - p.fodd} år${p.kon === 'annat' ? '' : ` · ${p.kon === 'kvinna' ? 'kvinnor' : 'män'}`}`,
       p.ont.length ? `${p.ont.length} ${p.ont.length === 1 ? 'område' : 'områden'} på kroppskartan` : 'Kroppskartan – inga besvär',
-      `Upplägg för ${p.niva === 'elit' ? 'elit' : 'motionär'}`, 'Din dagsform och veckans rörelse'];
+      `Upplägg för ${FORARE ? (p.niva === 'elit' ? 'fjärrtrafik' : 'lokal trafik') : p.niva === 'elit' ? 'elit' : 'motionär'}`, 'Din dagsform och veckans rörelse'];
     const el = visa(`<div class="skapar-kropp"><div data-kropp-plats></div></div>
       <div class="skapar-procent in" style="--i:0"><svg class="skapar-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="sk-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a7d2ff"/><stop offset="1" stop-color="#7ee0c3"/></linearGradient></defs><circle class="sk-spar" cx="60" cy="60" r="50"/><circle class="sk-bage" cx="60" cy="60" r="50" pathLength="1" data-sk-bage/></svg><span class="skapar-tal"><b class="tal" data-procent>0</b><small>%</small></span></div><h2 class="in" style="--i:1">Vi skapar din profil</h2>
       <div class="skapar-matare in" style="--i:1" aria-hidden="true"><i></i></div>
@@ -621,20 +665,21 @@
     const hej = morgon ? 'God morgon' : h < 17 && !natt ? 'Hej' : 'God kväll';
     const veckaPass = Array.from({ length: 7 }, (_, i) => st.pass.filter((x) => x.datum === dagStr(dagar(-i))).length).reduce((a, b) => a + b, 0);
     const c = senasteCheckin(), df = dagsform(c), hp = halsopoang();
-    const rad = !c || c.datum !== dagStr(idag()) ? 'Hur känns kroppen idag? En check-in tar ett tryck.'
+    const rad = FORARE ? (() => { const l = window.UPForare?.lage(); return l?.nasta ? `Nästa rast: ${l.nasta.ort}. ${l.poang} poäng på rutten hittills.` : 'Rutten är klar – vila ordentligt i natt.'; })() : !c || c.datum !== dagStr(idag()) ? 'Hur känns kroppen idag? En check-in tar ett tryck.'
       : df >= 75 ? `Starkt läge idag – ${veckaPass} pass senaste veckan.` : df >= 60 ? `Bra läge – ${veckaPass} pass senaste veckan.` : 'Ta det lugnt idag – återhämtning räknas också.';
     const R = 25, L = 2 * Math.PI * R;
     const hm = himmelLage();
-    return `<header class="valkomst in" style="--i:0">${LANDS ? lsHero() : himmelHtml()}
-      <div class="valkomst-text">${ICARE ? '<img class="ic-huvud-logga" src="partner/imaginecare/imaginecare.svg" alt="ImagineCare">' : LANDS ? '<img class="ic-huvud-logga ls-huvud-logga" src="partner/ssf/ssf-bla.svg" alt="Svenska Skidförbundet">' : '<span class="ic-huvud-logga up-huvud-logga"><svg viewBox="0 0 1274.2 395" aria-label="Uperformance"><use href="#logo" width="1274.2" height="395"/></svg></span>'}
+    return `<header class="valkomst in" style="--i:0">${LANDS ? lsHero() : FORARE ? fsHero() : himmelHtml()}
+      <div class="valkomst-text">${FORARE ? '<span class="ic-huvud-logga fs-huvud-logga" aria-label="Scania i samarbete med Längdlandslaget (Ski Team Sweden)"><img src="partner/scania/scania-symbol.svg" alt=""><img src="partner/scania/scania-ord.svg" alt=""><i class="fs-hl-x" aria-hidden="true"></i><img class="fs-hl-st" src="partner/skiteam/ski-team-sweden-xc.png" alt=""></span><span class="fs-hl-lag"><i class="fs-hl-flagga" aria-hidden="true"></i><span>I samarbete med</span><b>Längdlandslaget</b></span>' : ICARE ? '<img class="ic-huvud-logga" src="partner/imaginecare/imaginecare.svg" alt="ImagineCare">' : LANDS ? '<img class="ic-huvud-logga ls-huvud-logga" src="partner/ssf/ssf-bla.svg" alt="Svenska Skidförbundet">' : '<span class="ic-huvud-logga up-huvud-logga"><svg viewBox="0 0 1274.2 395" aria-label="Uperformance"><use href="#logo" width="1274.2" height="395"/></svg></span>'}
         <span class="ios-datum">${ik(natt || h >= 17 ? 'mane' : 'sol')}${e(datumText())}${hm.halsning ? ` · ${e(hm.halsning)}` : ''}</span>
         <h1 class="ios-titel"><span class="ios-titel-text">${e(hej)}, ${e(visNamn())}</span></h1>
         <p class="ios-under">${e(rad)}</p>
         ${(() => { const sv = svit(), p0 = planFor(idag()), gj = passPa(dagStr(idag())).length, ci = c && c.datum === dagStr(idag());
-          const del = [sv > 1 ? ['flamma', 'glod', sv, sv === 1 ? 'dag i rad' : 'dagar i rad'] : ['flamma', 'gra', 0, 'dagar i rad'],
+          const fl = FORARE && window.UPForare?.lage();
+          const del = fl ? [['plats', 'glod', fl.poang, 'poäng'], ['klocka', 'is', '1 h 40', 'till rast'], ci ? ['puls', df >= 60 ? 'ok' : 'gul', df, 'dagsform'] : ['puls', 'gra', 'Check-in', 'väntar']] : [sv > 1 ? ['flamma', 'glod', sv, sv === 1 ? 'dag i rad' : 'dagar i rad'] : ['flamma', 'gra', 0, 'dagar i rad'],
             p0 ? [gj ? 'bock' : typIkon(p0.typ), gj ? 'ok' : 'is', gj ? 'Klar' : p0.tid, p0.typ] : ['mane', 'is', 'Vila', 'idag'],
             ci ? ['puls', df >= 60 ? 'ok' : 'gul', df, 'dagsform'] : ['puls', 'gra', 'Check-in', 'väntar']];
-          return `<div class="ios-glance" aria-label="Idag i korthet">${del.map(([i, t, v, x], n) => `<button type="button" class="ios-g" data-t="${t}" style="--n:${n}" data-g="${n === 2 ? 'checkin' : n === 1 && p0 ? 'ts-checka' : 'flik'}" ${n === 0 ? 'data-v="jag"' : ''}>${ik(i)}<span><b class="tal">${e(String(v))}</b><small>${e(x)}</small></span></button>`).join('')}</div>`; })()}
+          return `<div class="ios-glance" aria-label="Idag i korthet">${del.map(([i, t, v, x], n) => `<button type="button" class="ios-g" data-t="${t}" style="--n:${n}" data-g="${n === 2 ? 'checkin' : fl ? 'fs-rutt' : n === 1 && p0 ? 'ts-checka' : 'flik'}" ${n === 0 && !fl ? 'data-v="jag"' : ''}>${ik(i)}<span><b class="tal">${e(String(v))}</b><small>${e(x)}</small></span></button>`).join('')}</div>`; })()}
       </div>
       <button class="valkomst-profil" data-g="flik" data-v="jag" aria-label="Din profil · hälsopoäng ${hp}">
         <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="${R}" class="vp-spar"/><circle cx="30" cy="30" r="${R}" class="vp-bage" style="stroke-dasharray:${L};stroke-dashoffset:${L * (1 - hp / 100)}"/></svg>
@@ -741,8 +786,21 @@
           <h3>Fyll i förscreeningen</h3><p class="liten">12 frågor inför din hälsokartläggning</p></div>${ik('hoger')}</div><div class="nasta-framsteg"><div class="matare"><i style="--v:42%"></i></div><small class="tal">5 av 12</small></div></button>`;
     }
     if (ICARE) return icIdag();
-    return `<div class="idag-vy">${idagTopp()}${veckoRemsa()}${hjalte}${LANDS ? sasongKort(2) : ''}${elit() ? matchKort(2) : ''}${snabbcheck(elit() ? 3 : 2)}${schemaKort(elit() ? 3 : 2)}${LANDS ? vallaKort(elit() ? 3 : 2) : ''}${fokusKort(elit() ? 4 : 3)}${loppKort(elit() ? 4 : 3)}${verktygKort(elit() ? 4 : 3)}${bento}${efter}
+    if (FORARE) return fsIdag();
+    return `<div class="idag-vy">${idagTopp()}${veckoRemsa()}${hjalte}${LANDS ? sasongKort(2) : ''}${elit() ? matchKort(2) : ''}${snabbcheck(elit() ? 3 : 2)}${schemaKort(elit() ? 3 : 2)}${LANDS ? vallaKort(elit() ? 3 : 2) : ''}${LANDS && window.UPScania ? UPScania.kort(elit() ? 3 : 2) : ''}${fokusKort(elit() ? 4 : 3)}${loppKort(elit() ? 4 : 3)}${verktygKort(elit() ? 4 : 3)}${bento}${efter}
       <p class="exempel in" style="--i:8">Exempeldata i prototypen</p></div>`;
+  }
+  // Förarens Idag: kör- och vilotider, rutten med poäng per rastplats, rasten (Scanias förarhälsa och spelet), check-in och tips.
+  function fsIdag() {
+    const F = window.UPForare; if (!F) return `<div class="idag-vy">${idagTopp()}</div>`;
+    return `<div class="idag-vy fs-vy">${idagTopp()}${F.korKort(1)}${F.ruttKort(2)}${window.UPScania ? UPScania.kort(2) : ''}${snabbcheck(3)}${F.tipsKort(3)}${verktygKort(4)}
+      <p class="exempel in" style="--i:8">Exempeldata i prototypen</p></div>`;
+  }
+  // Bakgrunden i förarens sidhuvud: skymning i Scania-blått, åsar, en motorväg där lastbilar kör åt båda hållen, vägljus och vägskylt.
+  // Teambussen i 3D (buss3d.js + vagscen.js via UPScania.scen, monteras av scania.js) kör genom vinterlandskapet bakom hälsningen –
+  // samma scen som i Scanias kort (användaren: "lägg in 3d scania som vi byggt istället så det blir rätt").
+  function fsHero() {
+    return `<div class="fs-hero" aria-hidden="true">${window.UPScania ? UPScania.scen('sc-scen-bak fs-hero-scen') : ''}</div>`;
   }
   function skadeKort(s, i) {
     const d = Math.round((idag() - new Date(s.start)) / 864e5);
@@ -957,7 +1015,7 @@
           <span class="kv-sammanfattning" data-ton="${sumTon}"><i></i>${e(sammanfattning)}</span></div>
       </section>
       ${innehall}
-      ${LANDS && kroppLage === 'ont' ? sparKort(7) : ''}
+      ${LANDS && kroppLage === 'ont' ? sparKort(7) : ''}${FORARE && kroppLage === 'ont' ? fsKroppKort(7) : ''}
       <div class="sektion-rubrik kv-rubrik in" style="--i:8"><h3>Snart i appen</h3><span class="chip" data-ton="is">Kommer</span></div>
       <div class="kopplingar kv-snart in" style="--i:8">${(LANDS ? [['puls', 'Rösten', '"Det hugger i vänster knä"'], ['skidor', 'Teknikanalys', 'Kameran jämför vänster och höger i spåret'], ['hjarta', 'Klockan', 'Återhämtning efter passen']] : [['puls', 'Rösten', '"Det hugger i vänster knä"'], ['rorlighet', 'Rörelseanalys', 'Kameran mäter rörligheten'], ['hjarta', 'Klockan', 'Återhämtning per dag']]).map(([i, t, u]) => `<div class="koppling"><span class="ikonruta" data-ton="is">${ik(i)}</span><b>${t}</b><small>${e(u)}</small></div>`).join('')}</div>
       <div class="notis kv-notis in" style="--i:9">${ik('info')}<span>Kroppskartan är ingen diagnos. Vid ihållande eller ökande besvär hänvisar vi dig vidare till rätt specialist eller vården.</span></div>`;
@@ -993,6 +1051,12 @@
     ['klassiskt', 'Klassiskt', 'Diagonalgång – frånskjutet kommer från benet, stavarna hjälper till.', [['hoft-v', 'Höft och säte', 3], ['vad-v', 'Vader', 3], ['lar-v', 'Lår', 2], ['axel-v', 'Axlar och armar', 2], ['mage', 'Bål', 2]]],
     ['skate', 'Skate', 'Frånskjut snett åt sidan – höfterna och insidan av låren jobbar mest.', [['ljumske-v', 'Ljumske och insida lår', 3], ['hoft-v', 'Höft och säte', 3], ['lar-v', 'Lår', 3], ['axel-v', 'Axlar och armar', 2], ['fotled-v', 'Fotleder', 2]]],
     ['stakning', 'Stakning', 'Båda stavarna samtidigt – överkroppen och bålen bär farten.', [['axel-v', 'Axlar och armar', 3], ['ovre-rygg', 'Övre rygg', 3], ['mage', 'Bål', 3], ['landrygg', 'Ländrygg', 2], ['armbage-v', 'Armbågar', 2]]]];
+  function fsKroppKort(i) {
+    const R = [['landrygg', 'Ländryggen', 'Långt sittande och vibrationer från vägen'], ['nacke', 'Nacken', 'Blicken framåt i timmar, speglarna åt sidan'], ['axel-h', 'Axlarna', 'Armarna mot ratten, lyft vid lastning'], ['hoft-v', 'Höften', 'Böjd höft hela passet, kliv i och ur hytten']];
+    return `<section class="kort fs-kropp in" style="--i:${i}"><div class="kort-rubrik"><div><span class="ogon utan">Förarens kropp</span><h3>Där det brukar kännas</h3></div><span class="chip">Allmän bild</span></div>
+      <ul class="lista">${R.map(([id, t, x]) => `<li><button type="button" class="fs-kropp-rad" data-g="snabbval" data-k="${id.split('-')[0] === 'axel' ? 'axel' : id.split('-')[0] === 'hoft' ? 'hoft' : id}"><span class="ikonruta" data-ton="rod">${ik('plaster')}</span><div><b>${t}</b><small>${x}</small></div>${ik('hoger')}</button></li>`).join('')}</ul>
+      <p class="liten">Vanliga besvär hos yrkesförare – markerade på kroppen som exempel. Ändra dem i check-in eller tryck på kroppen. Rasten med övningar finns på Idag.</p></section>`;
+  }
   function sparKort(i) {
     const v = TEKNIK.find((t) => t[0] === st.teknik) || TEKNIK[0], bas = (id) => id.replace(/-[vh]$/, '');
     const ont = (id) => (st.profil.ont || []).filter((z) => bas(z.id) === bas(id)).sort((a, b) => b.niva - a.niva)[0];
@@ -1110,8 +1174,17 @@
   /* ---- 11 Screening ---- */
   // Screening, version 2: testdagen med nedräkning och förberedelser, resan, förscreeningen, stationerna, normvärden, grundformen, medicinskt.
   const FORBERED = [['somn', 'Sov ordentligt natten innan', 'mane'], ['mat', 'Ät lätt 2 timmar innan', 'droppe'], ['klader', 'Ta med träningskläder och skor', 'sko'], ['vila', 'Ingen hård träning dagen innan', 'hjarta']];
-  const FRAGOR = [['Hälsohistorik', 4, 4], ['Läkemedel och allergier', 2, 2], ['Träning och vardag', 3, 3], ['Smärta och skador', 0, 2], ['Sömn och stress', 0, 1]];
-  const SC = () => LANDS ? {
+  const FRAGOR_ALLA = [['Hälsohistorik', 4, 4], ['Läkemedel och allergier', 2, 2], ['Träning och vardag', 3, 3], ['Smärta och skador', 0, 2], ['Sömn och stress', 0, 1]];
+  // Förarens formulär (2026-12-03, användaren: "screening ska vara anpassad för chaufförerna"): arbetstider, kroppen i hytten, sömn i hytten.
+  const FRAGOR = FORARE ? [['Hälsohistorik', 4, 4], ['Läkemedel och allergier', 2, 2], ['Körpass och arbetstider', 3, 3], ['Rygg, nacke och axlar', 0, 3], ['Sömn, trötthet och vila i hytten', 0, 2]] : FRAGOR_ALLA;
+  const SC = () => FORARE ? {
+    titel: 'Hälsokoll', ogon: 'Din hälsokoll', tid: '07:30', langd: 'ca 2 h', plats: 'Plats meddelas', stnRubrik: 'Hälsokollens stationer', stnUnder: 'Tre stationer i tur och ordning',
+    forbered: [['somn', 'Planera dygnsvilan så att du är utvilad', 'mane'], ['mat', 'Lätt frukost två timmar före', 'droppe'], ['klader', 'Bekväma kläder och skor', 'sko'], ['vila', 'Ta med läkemedelslistan om du har en', 'dokument']],
+    stn: [['A', 'Medicinska tester', ['Blodtryck', 'EKG', 'Blod', 'Midjemått'], 'puls', 'is', '25 min'], ['B', 'Rygg och rörlighet', ['Ländrygg', 'Nacke och axlar', 'Höft'], 'rorlighet', 'ok', '40 min'], ['C', 'Styrka och kondition', ['Greppstyrka', 'Kondition'], 'hantel', 'gul', '30 min']],
+    res: [['Rörlighet ländrygg', 54, 'rorlighet'], ['Nacke och axlar', 61, 'rorlighet'], ['Greppstyrka', 72, 'hantel'], ['Kondition (beräknad)', elit() ? 58 : 66, 'hjarta']],
+    resa: [['Förscreening', 'Klar', 'klar', 'dokument'], ['Hälsokoll', 'Om 14 dagar', 'nu', 'kalender'], ['Rapport', 'Granskas', '', 'screen'], ['Uppföljning', 'Rasten och ryggen', '', 'trend']],
+    form: 'Förscreening', paket: false, norm: true, trappa: true
+  } : LANDS ? {
     titel: 'Tester', ogon: 'Ditt fystest', tid: '08:00', langd: 'ca 3 h', plats: 'Plats meddelas', stnRubrik: 'Testdagens stationer', stnUnder: 'Tre stationer i tur och ordning',
     forbered: [['somn', 'Sov åtta timmar natten innan', 'mane'], ['mat', 'Lätt frukost tre timmar före testet', 'droppe'], ['klader', 'Ta med löparskor och tights', 'sko'], ['vila', 'Bara lugn distans dagen innan', 'skidor']],
     stn: [['A', 'Medicinska tester', ['EKG', 'Blod', 'Spirometri'], 'puls', 'is', '30 min'], ['B', 'Laktattröskel', ['Stegtest på rullskidor', 'Laktat'], 'skidor', 'ok', '50 min'], ['C', 'Maxtester', ['VO₂max', 'Stakergometer'], 'blixt', 'gul', '40 min']],
@@ -1140,7 +1213,8 @@
     const STN = T.stn, RES = T.res;
     const TRAPPA = [['Rörlighet', 'grund för teknik', .72], ['Styrka', 'grund för säker träning', .78], ['Koordination', 'grund för funktionella rörelser', .6], ['Aerob bas', 'återhämtning och spelintelligens', .7],
       ['Uthållighet', 'mjölksyratålighet', .55], ['Snabbhet', 'kräver rörlighet, styrka, koordination', .5], ['Agility / plyometri', 'kräver allt ovan + snabbhet', .42]];
-    const steg = elit() ? TRAPPA : TRAPPA.slice(0, 4);
+    const FS_TRAPPA = [['Rörlighet', 'efter timmar i sätet', .58], ['Bålstyrka', 'bär ryggen i hytten', .64], ['Lyft och kliv', 'i och ur hytten, lastning', .7], ['Kondition', 'orka hela passet', .62], ['Återhämtning', 'sömn och dygnsvila', .55]];
+    const steg = FORARE ? FS_TRAPPA : elit() ? TRAPPA : TRAPPA.slice(0, 4);
     const RESA = T.resa;
     const datum = testdag.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (x) => x.toUpperCase());
     return `${topp(T.titel)}
@@ -1161,7 +1235,7 @@
         <div><span class="ogon utan">${T.form}</span><b>${ICARE ? 'Frågor före samtalet' : 'Hälsoformuläret'}</b><small>${fragorAlla - fragorKlara} frågor kvar · ca 3 min · sparas automatiskt</small></div>${ik('hoger')}</button>
 
       <div class="sektion-rubrik in" style="--i:4"><div><h3>${T.stnRubrik}</h3><span class="liten">${T.stnUnder}</span></div><span class="liten tal">Ca ${STN.reduce((x, y) => x + parseInt(y[5], 10), 0)} min</span></div>
-      <div class="kort sc-schema in" style="--i:4">${(() => { const tot = STN.reduce((x, y) => x + parseInt(y[5], 10), 0); let t0 = 8 * 60 + 30; const kl = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+      <div class="kort sc-schema in" style="--i:4">${(() => { const tot = STN.reduce((x, y) => x + parseInt(y[5], 10), 0); let t0 = (([h, m]) => h * 60 + m)(T.tid.split(':').map(Number)); const kl = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
         return `<div class="sc-tidslinje" aria-hidden="true">${STN.map(([b, , , , ton, tid]) => `<i data-ton="${ton}" style="--w:${parseInt(tid, 10) / tot}"><b>${b}</b></i>`).join('')}</div>
         <ol class="sc-stationer">${STN.map(([b, t, delar, i, ton, tid]) => { const fran = t0; t0 += parseInt(tid, 10);
           return `<li class="sc-station" data-ton="${ton}"><span class="sc-tid tal">${kl(fran)}</span><span class="sc-bokstav">${b}</span>
@@ -1172,12 +1246,13 @@
       <div class="kort sc-norm in" style="--i:5"><div class="sc-norm-legend" aria-hidden="true"><span><i class="lg-band"></i>Normalt intervall</span><span><i class="lg-prick"></i>Ditt värde</span></div>${(() => { const o = RES.slice().sort((x, y) => y[1] - x[1]); return insiktHtml(`Starkast: ${o[0][0].toLowerCase()} (${o[0][1]} %) · lägst: ${o[o.length - 1][0].toLowerCase()} (${o[o.length - 1][1]} %)`, 'trend', 'sc-insikt'); })()}${RES.map(([t, v, i]) => `<div class="norm-rad"><span class="ikonruta" style="width:34px;height:34px;border-radius:11px">${ik(i)}</span><div class="norm-mitt"><div class="rad" style="justify-content:space-between"><b>${t}</b><span class="norm-tal tal" data-ton="${v >= 60 ? 'ok' : v >= 40 ? 'is' : 'gul'}">${v}</span></div>
         <div class="norm-skala"><span class="norm-band" aria-hidden="true"></span><i style="--v:${v}%"></i></div><small>Bättre än ${v} % av ${e(g)}</small></div></div>`).join('')}</div>` : ''}
 
-      ${T.trappa ? `<div class="sektion-rubrik in" style="--i:6"><div><h3>${elit() ? 'Atletiska förmågor' : 'Din grundform'}</h3><span class="liten">Bygg nerifrån – grunden först</span></div></div>
+      ${T.trappa ? `<div class="sektion-rubrik in" style="--i:6"><div><h3>${FORARE ? 'Förarens grundform' : elit() ? 'Atletiska förmågor' : 'Din grundform'}</h3><span class="liten">Bygg nerifrån – grunden först</span></div></div>
       <div class="kort sc-trappa-kort in" style="--i:6"><div class="trappa">${steg.slice().reverse().map(([t, u, s], k, a) => `<div class="trappsteg" style="--n:${a.length - 1 - k};--s:${s}"><em class="tal">${a.length - k}</em><div class="trapp-text"><b>${t}</b><small>${u}</small><span class="trapp-matare" aria-hidden="true"><i></i></span></div><strong class="tal">${Math.round(s * 100)}</strong></div>`).join('')}</div></div>` : ''}
 
       <div class="sektion-rubrik in" style="--i:7"><h3>Medicinska värden</h3><span class="chip">${ik('las')}Skyddat</span></div>
       <div class="kort sc-med in" style="--i:7"><div class="sc-med-sudd" aria-hidden="true">${['EKG', 'Spirometri', 'Blodprov', 'Blodtryck'].map((t) => `<div><b>${t}</b><span></span></div>`).join('')}</div>
         <div class="sc-med-las">${ik('las')}<b>Visas efter läkarens granskning</b><small>Ett normalt värde bevisar inte att man är frisk och ett avvikande värde är ingen diagnos.</small></div></div>
+      ${FORARE ? `<div class="notis fs-sc-notis in" style="--i:8">${ik('info')}<span>Hälsokollen är ingen körkortsbedömning och ersätter inte läkarintyg för yrkesförare. Svaren delas inte med arbetsgivaren.</span></div>` : ''}
 
       ${T.paket ? `<div class="kort in" style="--i:8;margin-top:12px"><div class="kort-rubrik"><h3>Ditt paket</h3><span class="liten">${elit() ? 'Med uppföljning online' : 'Hälsokartläggning'}</span></div>
         <div class="pk-rad" role="group" aria-label="Paket">${[['bas', 'Bas', 'Riskprofil', 0], ['plus', 'Bas+', 'Fördjupad', 1], ['plusplus', 'Bas++', 'Mest komplett', 2]].map(([k, t, u, n]) => `<button type="button" class="pk" data-g="paket" data-v="${k}" data-steg="${n}" aria-pressed="${(st.paket || (elit() ? 'plusplus' : 'bas')) === k}">
@@ -1208,10 +1283,10 @@
       ['profil', 'Profilen klar', 'Fem frågor besvarade', 'gnista', true, 1],
       ['checkin', 'Första check-in', 'Dagsformen är igång', 'puls', st.checkin.length > 0, st.checkin.length > 0 ? 1 : 0],
       ['svit', '7 dagar i rad', `${Math.min(svit(), 7)} av 7 dagar`, 'stjarna', svit() >= 7, Math.min(svit(), 7) / 7],
-      ['vecka', elit() ? '5 pass i veckan' : '150 minuter', elit() ? `${Math.min(veckoPass, 5)} av 5 pass` : `${Math.min(veckoMin(), 150)} av 150 min`, elit() ? 'boll' : 'sko', elit() ? veckoPass >= 5 : veckoMin() >= 150,
+      FORARE ? (() => { const l = window.UPForare?.lage() || { klara: 0, antal: 1 }; return ['vecka', 'Alla raster', `${l.klara} av ${l.antal} rastplatser`, 'plats', l.klara >= l.antal, l.klara / l.antal]; })() : ['vecka', elit() ? '5 pass i veckan' : '150 minuter', elit() ? `${Math.min(veckoPass, 5)} av 5 pass` : `${Math.min(veckoMin(), 150)} av 150 min`, elit() ? 'boll' : 'sko', elit() ? veckoPass >= 5 : veckoMin() >= 150,
         elit() ? Math.min(veckoPass, 5) / 5 : Math.min(veckoMin(), 150) / 150],
       ['kropp', 'Kroppskartan', (st.profil.ont || []).length ? 'Besvär följs upp' : 'Markera om något känns', 'kropp', true, 1],
-      ['testdag', 'Testdagen', 'Efter testet', 'kalender', false, 0],
+      ['testdag', FORARE ? 'Hälsokollen' : 'Testdagen', FORARE ? 'Om 14 dagar' : 'Efter testet', 'kalender', false, 0],
     ];
   }
   function malFramsteg(v) {
@@ -1237,7 +1312,7 @@
     const streck = Array.from({ length: 48 }, (_, i) => `<line x1="60" y1="1.5" x2="60" y2="${i % 4 ? 5.5 : 8}" transform="rotate(${i * 7.5} 60 60)" ${i / 48 < hp / 100 ? `class="pa" style="--n:${i}"` : ''}/>`).join('');
     const lage = hp >= 75 ? 'Stark vecka' : hp >= 60 ? 'Stabil vecka' : 'Tid för återhämtning';
     const pass = e((PASS.find((x) => x[0] === p.pass)?.[1] || '–').replace(' pass', '').replace(' eller fler', '+'));
-    const inst = [['coach', 'gnista', 'Coach', `<span class="jg-inst-varde"><span class="chip jg-tid">${e(TONER.find(([k]) => k === coach().ton)[1])}</span>${ik('hoger')}</span>`, 'is'], ['schema', 'kalender', 'Träningsschema', `<span class="jg-inst-varde"><span class="chip jg-tid tal">${schema().filter(Boolean).length} pass/v</span>${ik('hoger')}</span>`, 'ok'],
+    const inst = [['coach', 'gnista', 'Coach', `<span class="jg-inst-varde"><span class="chip jg-tid">${e(TONER.find(([k]) => k === coach().ton)[1])}</span>${ik('hoger')}</span>`, 'is'], FORARE ? ['rast', 'klocka', 'Rastpåminnelse', `<span class="jg-inst-varde"><span class="chip jg-tid tal">4 h 30</span>${ik('hoger')}</span>`, 'ok'] : ['schema', 'kalender', 'Träningsschema', `<span class="jg-inst-varde"><span class="chip jg-tid tal">${schema().filter(Boolean).length} pass/v</span>${ik('hoger')}</span>`, 'ok'],
       ['notiser', 'info', 'Notiser', `<span class="vaxel" role="switch" aria-checked="${st.notiser !== false}" aria-hidden="true"></span>`, ''],
       ['export', 'dokument', 'Exportera mina data', ik('hoger'), 'gul'], ['integritet', 'skold', 'Integritet och samtycke', ik('hoger'), '']];
     return `${topp('Jag')}
@@ -1246,7 +1321,7 @@
         <div class="jg-id">
           <div class="jg-avatar"><span class="jg-avatar-ring" aria-hidden="true"></span><span class="jg-avatar-bild">${bok}</span><span class="jg-avatar-niva">${ik(elit() ? 'blixt' : 'sol')}</span></div>
           <h2>${e(visNamn())}</h2>
-          <p class="jg-meta"><span>Medlem sedan ${e(medlem)}</span><i aria-hidden="true"></i><span>${ICARE ? (elit() ? 'Distansmonitorering' : 'Egenmonitorering') : elit() ? 'Elit' : 'Motionär'}</span></p>
+          <p class="jg-meta"><span>Medlem sedan ${e(medlem)}</span><i aria-hidden="true"></i><span>${FORARE ? (elit() ? 'Fjärrtrafik' : 'Lokalt och regionalt') : ICARE ? (elit() ? 'Distansmonitorering' : 'Egenmonitorering') : elit() ? 'Elit' : 'Motionär'}</span></p>
         </div>
         <div class="jg-poang">
           <div class="jg-matare">${ring(hp, `<b class="tal" data-rakna="${hp}">0</b><small>poäng</small>`, 'jg-poang-ring')}<svg class="jg-streck" viewBox="0 0 120 120" aria-hidden="true">${streck}</svg></div>
@@ -1260,7 +1335,7 @@
         <dl class="jg-fakta">
           <div><dt>Ålder</dt><dd class="tal" data-rakna="${alder()}">0</dd></div>
           <div><dt>Kön</dt><dd>${{ kvinna: 'Kvinna', man: 'Man', annat: '–' }[p.kon] || '–'}</dd></div>
-          <div><dt>Pass/v</dt><dd class="tal">${pass}</dd></div>
+          ${FORARE ? `<div><dt>Rutten</dt><dd class="tal">${window.UPForare?.lage().poang ?? 0}<small> p</small></dd></div>` : `<div><dt>Pass/v</dt><dd class="tal">${pass}</dd></div>`}
           <div><dt>I rad</dt><dd class="tal"><span data-rakna="${svit()}">0</span><small> d</small></dd></div>
         </dl>
       </section>
@@ -1277,7 +1352,7 @@
         : `<button class="kort jg-mal jg-mal-tom" data-g="mal-ark"><span class="ikonruta">${ik('mal')}</span><div class="jg-mal-text"><b>Välj ett mål</b><small>Appen lägger upp veckan efter det</small></div>${ik('hoger')}</button>`}</div>
 
       ${rub(3, 'Upplägg', '<span class="jg-dampad">Byter design direkt</span>')}
-      <div class="jg-upplagg in" style="--i:4">${(ICARE ? [['motionar', 'Egenmonitorering', 'Mät hemma'], ['elit', 'Distansmonitorering', 'Vård i hemmet']] : [['motionar', 'Motionär', 'Ljust och lugnt'], ['elit', 'Elit', 'Mörkt och datatätt']]).map(([v, t, u]) => `<button class="jg-lage" data-g="byt-niva" data-v="${v}" aria-pressed="${niva() === v}" data-tilt>
+      <div class="jg-upplagg in" style="--i:4">${(FORARE ? [['motionar', 'Lokalt och regionalt', 'Ljust och lugnt'], ['elit', 'Fjärrtrafik', 'Mörkt och datatätt']] : ICARE ? [['motionar', 'Egenmonitorering', 'Mät hemma'], ['elit', 'Distansmonitorering', 'Vård i hemmet']] : [['motionar', 'Motionär', 'Ljust och lugnt'], ['elit', 'Elit', 'Mörkt och datatätt']]).map(([v, t, u]) => `<button class="jg-lage" data-g="byt-niva" data-v="${v}" aria-pressed="${niva() === v}" data-tilt>
         <span class="jg-mini jg-mini-${v}" aria-hidden="true"><i class="m-topp"></i><i class="m-ring"></i><i class="m-rad"></i><i class="m-rad m-kort"></i><i class="m-ruta"></i><i class="m-ruta"></i><i class="m-flik"></i></span>
         <span class="jg-lage-text"><b>${t}</b><small>${u}</small></span><span class="jg-lage-bock">${ik('bock')}</span></button>`).join('')}</div>
 
@@ -1285,17 +1360,17 @@
       <div class="kort jg-flode in" style="--i:5">
         <div class="jg-nod"><span class="jg-nod-ikon profilbild">${bok}</span><div><b>Du</b><small>Ser allt</small></div><span class="chip" data-ton="ok">Ägare</span></div>
         <div class="jg-linje" aria-hidden="true" ${st.dela.team ? '' : 'data-av'}><i></i></div>
-        <div class="jg-nod"><span class="jg-nod-ikon ikonruta">${ik('team')}</span><div><b>${elit() ? 'Tränare' : 'Ditt team'}</b><small>Hälsodata${st.dela.team ? '' : ' · delas inte'}</small></div><button class="vaxel" role="switch" aria-checked="${st.dela.team}" data-g="dela" data-v="team" aria-label="Dela hälsodata med ${elit() ? 'tränaren' : 'ditt team'}"></button></div>
+        <div class="jg-nod"><span class="jg-nod-ikon ikonruta">${ik('team')}</span><div><b>${FORARE ? 'Förarcoach' : elit() ? 'Tränare' : 'Ditt team'}</b><small>Hälsodata${st.dela.team ? '' : ' · delas inte'}</small></div><button class="vaxel" role="switch" aria-checked="${st.dela.team}" data-g="dela" data-v="team" aria-label="Dela hälsodata med ${FORARE ? 'förarcoachen' : elit() ? 'tränaren' : 'ditt team'}"></button></div>
         <div class="jg-linje" aria-hidden="true" data-las><i></i></div>
         <div class="jg-nod"><span class="jg-nod-ikon ikonruta" data-ton="is">${ik('las')}</span><div><b>Medicinsk personal</b><small>Medicinsk data</small></div><span class="chip" data-ton="is">${ik('las')}Skyddat</span></div>
-        <p class="jg-flode-fot">${ik('skold')}Hälsodata och medicinsk data hålls isär.</p>
+        <p class="jg-flode-fot">${ik('skold')}Hälsodata och medicinsk data hålls isär.${FORARE ? ' Arbetsgivaren ser inga hälsodata.' : ''}</p>
       </div>
 
       ${rub(5, 'Kopplingar', st.halsa?.kopplad ? '<span class="chip" data-ton="ok">Apple Hälsa kopplad</span>' : '<span class="chip" data-ton="is">Prototyp</span>')}
-      <div class="jg-kopplingar in" style="--i:6">${[['hjarta', 'Apple Hälsa', st.halsa?.kopplad ? 'Kopplad · exempeldata' : 'Steg, puls, sömn, pass'], ['klocka', 'Klockor', 'Watch, Garmin, Polar'], ['matt', 'Våg', 'Vikt via Hälsa']].map(([i, t, u], n) => `<button class="jg-koppling tryck" data-g="verktyg" data-v="halsa" style="--n:${n}"><span class="ikonruta" data-ton="${n ? 'is' : 'rod'}">${ik(i)}</span><b>${t}</b><small>${u}</small></button>`).join('')}</div>
+      <div class="jg-kopplingar in" style="--i:6">${[['hjarta', 'Apple Hälsa', st.halsa?.kopplad ? 'Kopplad · exempeldata' : 'Steg, puls, sömn, pass'], ['klocka', 'Klockor', 'Watch, Garmin, Polar'], FORARE ? ['screen', 'Färdskrivare', 'Kör- och vilotider · nästa version'] : ['matt', 'Våg', 'Vikt via Hälsa']].map(([i, t, u], n) => `<button class="jg-koppling tryck" ${t === 'Färdskrivare' ? 'data-g="jag-inst" data-k="fardskrivare"' : 'data-g="verktyg" data-v="halsa"'} style="--n:${n}"><span class="ikonruta" data-ton="${n ? 'is' : 'rod'}">${ik(i)}</span><b>${t}</b><small>${u}</small></button>`).join('')}</div>
 
       ${rub(6, 'Ditt team')}
-      <div class="kort jg-team in" style="--i:7">${ICARE ? '<span class="profilbild ic-sk">SK</span><div><b>Sjuksköterska Karin</b><small>Din vårdkontakt · exempel</small></div>' : LANDS ? '<span class="profilbild">MT</span><div><b>Medicinska teamet</b><small>Landslagets stab · exempel</small></div>' : '<span class="profilbild">DR</span><div><b>Dale Reese</b><small>Testansvarig · Uperformance</small></div>'}<span class="chip" data-ton="ok"><i class="online"></i>Ditt team</span></div>
+      <div class="kort jg-team in" style="--i:7">${FORARE ? '<span class="profilbild">FH</span><div><b>Förarhälsan</b><small>Uperformance · exempel</small></div>' : ICARE ? '<span class="profilbild ic-sk">SK</span><div><b>Sjuksköterska Karin</b><small>Din vårdkontakt · exempel</small></div>' : LANDS ? '<span class="profilbild">MT</span><div><b>Medicinska teamet</b><small>Landslagets stab · exempel</small></div>' : '<span class="profilbild">DR</span><div><b>Dale Reese</b><small>Testansvarig · Uperformance</small></div>'}<span class="chip" data-ton="ok"><i class="online"></i>Ditt team</span></div>
 
       ${rub(7, 'Inställningar')}
       <div class="jg-inst in" style="--i:8">${inst.map(([k, i, t, h, ton]) => `<button class="jg-inst-rad" data-g="${k === 'notiser' ? 'notiser' : k === 'coach' ? 'coach-ark' : k === 'schema' ? 'ts-schema' : 'jag-inst'}" data-k="${k}" ${k === 'notiser' ? `role="switch" aria-checked="${st.notiser !== false}"` : ''}><span class="ikonruta" data-ton="${ton}">${ik(i)}</span><b>${t}</b>${h}</button>`).join('')}</div>
@@ -1326,6 +1401,8 @@
     const s = Array(7).fill(null), satt = (d, typ, min, tid) => { s[d] = { typ, min, tid }; };
     if (LANDS && p.niva === 'elit') { satt(2, 'Intervaller', 90, '09:00'); satt(3, 'Klassiskt', 120, '09:00'); satt(4, 'Styrka', 60, '16:00'); satt(5, 'Skate', 90, '09:00'); satt(6, 'Klassiskt', 150, '09:00'); satt(0, 'Rullskidor', 90, '10:00'); return s; }
     if (LANDS) { satt(2, 'Klassiskt', 60, '17:30'); satt(4, 'Styrka', 40, '17:30'); satt(6, 'Skate', 90, '10:00'); return s; }
+    // föraren (2026-12-03): korta pass som ryms i rasten och efter jobbet – inga lagträningar eller matcher
+    if (FORARE) { satt(1, 'Rörlighet', 15, '12:00'); satt(2, 'Promenad', 30, '18:00'); satt(3, 'Rörlighet', 15, '12:00'); satt(4, 'Styrka', 20, '18:00'); satt(5, 'Rörlighet', 15, '12:00'); satt(6, 'Promenad', 45, '10:00'); return s; }
     if (p.niva === 'elit') { satt(2, 'Lagträning', 90, '17:30'); satt(3, 'Styrka', 60, '17:00'); satt(4, 'Lagträning', 90, '17:30'); satt(5, 'Löpning', 40, '17:00'); satt(6, 'Match', 95, '15:00'); satt(0, 'Återhämtning', 35, '10:00'); return s; }
     const n = { salan: 2, '1-2': 3, '3-4': 4, '5+': 5 }[p.pass] || 3;
     const plan = [[1, 'Promenad', 30, '17:30'], [3, 'Styrka', 40, '17:30'], [6, 'Löpning', 30, '10:00'], [5, 'Cykel', 45, '17:30'], [2, 'Rörlighet', 20, '07:00']];
@@ -1366,6 +1443,8 @@
     let nasta = null; for (let i = 1; i < 8; i++) { const d = dagar(i), p = planFor(d); if (p) { nasta = { ...p, dag: i === 1 ? 'imorgon' : DAGNAMN[d.getDay()].toLowerCase() }; break; } }
     const nastaText = nasta ? `${typLiten(nasta.typ)} ${nasta.dag}` : 'nästa pass';
     const m = (ikon, ton, rub, text, regel) => ({ ikon, ton, rub, text, regel });
+    // föraren: coachen pratar om rasten och rutten, inte om träningspass
+    if (FORARE) { const l = window.UPForare?.lage(); return risk ? m('hjarta', 'gul', 'Lyssna på ryggen', `${varfor[0].toUpperCase() + varfor.slice(1)} – gör de lugna övningarna på rasten och sitt rätt i hytten.`, 'Säkerheten först') : m('klocka', 'is', l?.nasta ? `Rast i ${l.nasta.ort}` : 'Rutten är klar', l?.nasta ? 'Fem minuter vid bilen – höften, ryggen och benen. Checka in och samla poäng.' : 'Bra kört idag. Dygnsvilan är minst 11 timmar.', 'Rutten'); }
     if (gjort) return m('bock', 'ok', v([`Fint jobbat, ${namn}!`, 'Passet är avklarat', 'Ett till i boken']),
       v(['Passet är gjort. Unna dig vila och något gott att äta – det har du förtjänat.', `${klara} av ${planerade} pass den här veckan. Bra rytm – fortsätt så.`, `${klara} av ${planerade}. Ta resten också – inga genvägar.`]), 'Du har checkat in dagens pass.');
     if (!plan) return m('mane', 'is', v(['Vilodag', 'Vila är också träning', 'Ladda om']),
@@ -1522,7 +1601,7 @@
     : [[7, 'gar', 'Går', 'is'], [10, 'jogg', 'Joggar', 'ok'], [13, 'spring', 'Springer', 'gul'], [99, 'tar', 'Tar i', 'rod']];
   // Längdlandslagets lopp (schematiska banor, exempel). Partnerna enligt skidor.com/idrotter/langdakning/elit--landslag.
   const LS_PARTNER = { kalla: 'skidor.com · Längdlandslagen', rubrik: 'Längdlandslagets partners', remsaRubrik: 'Huvud- och premiumpartner', etikett: { evenemang: 'Lagpartners' },
-    huvud: [['Svenska Spel', 'Huvudpartner'], ['Adidas', 'Premiumpartner']], evenemang: ['Bauhaus', 'Elgiganten', 'Ica', 'Novo Nordisk', 'SCA', 'Sundström', 'Swedbank', 'Thermia'], media: [], leverantorer: [] };
+    huvud: [['Svenska Spel', 'Huvudpartner'], ['Adidas', 'Premiumpartner']], evenemang: ['Bauhaus', 'Elgiganten', 'Ica', 'Novo Nordisk', 'SCA', 'Scania', 'Sundström', 'Swedbank', 'Thermia'], media: [], leverantorer: [] };
   const LOPP_LANDS = [
     { id: 'vasa', namn: 'Vasaloppet', stad: 'Sälen – Mora', km: 90, nar: 'Mars', typ: 'Klassiskt 90 km', partner: LS_PARTNER,
       bana: 'M22 64 C54 52 78 92 108 98 C138 104 150 56 184 58 C218 60 214 124 246 136 C276 148 292 118 312 146 C326 166 320 196 300 212',
@@ -1608,7 +1687,7 @@
   // Loppets partners – namnen som text tills partnernas egna loggfiler finns (inga efterritade loggor). Källan visas.
   // Loggfiler från partnerna läggs i partner/ och skrivs in här (namn → fil). Saknas filen visas namnet som ordmärke.
   const PARTNER_LOGGA = { ASICS: 'partner/asics.svg', Polestar: 'partner/polestar.svg', Stadium: 'partner/stadium.svg', STC: 'partner/stc.svg', Volvokoncernen: 'partner/volvo.svg', Garmin: 'partner/garmin.svg', Chiquita: 'partner/chiquita.svg', 'Radisson Blu Scandinavia': 'partner/radisson.svg', 'Göteborg Energi': 'partner/goteborg-energi.svg', 'Vitamin Well': 'partner/vitamin-well.svg', Biotherm: 'partner/biotherm.svg', Almondy: 'partner/almondy.svg', Dannebacken: 'partner/dannebacken.png', Cramo: 'partner/cramo.svg', 'Norion Bank': 'partner/norion-bank.svg', 'Solar Sverige': 'partner/solar.svg', Skinome: 'partner/skinome.svg', 'Mix Megapol': 'partner/mix-megapol.svg', 'Göteborgs-Posten': 'partner/gp.svg', "Runner's World": 'partner/runners-world.png', ProPud: 'partner/propud.svg', Therabody: 'partner/therabody.svg', 'HLR Konsulten': 'partner/hlr-konsulten.svg', Learnifier: 'partner/learnifier.svg',
-    'Svenska Spel': 'partner/landslaget/svenska-spel.png', Adidas: 'partner/landslaget/adidas.jpg', Bauhaus: 'partner/landslaget/bauhaus.png', Elgiganten: 'partner/landslaget/elgiganten.jpg', Ica: 'partner/landslaget/ica.jpg',
+    'Svenska Spel': 'partner/landslaget/svenska-spel.png', Scania: 'partner/scania/scania-ord.svg', Adidas: 'partner/landslaget/adidas.jpg', Bauhaus: 'partner/landslaget/bauhaus.png', Elgiganten: 'partner/landslaget/elgiganten.jpg', Ica: 'partner/landslaget/ica.jpg',
     'Novo Nordisk': 'partner/landslaget/novo-nordisk.png', SCA: 'partner/landslaget/sca.jpg', Sundström: 'partner/landslaget/sundstrom.jpg', Swedbank: 'partner/landslaget/swedbank.jpg', Thermia: 'partner/landslaget/thermia.png' }; // från partnernas webbplatser och Wikimedia Commons
   const VITA_LOGGOR = new Set(['Mix Megapol', 'HLR Konsulten']); // vita loggor – mörk platta i ljust läge
   function sponsorRemsa(l) {
@@ -1691,6 +1770,7 @@
   }
   // Över hela hjälten: landslaget tävlar längs ett spår som börjar lågt till vänster (under texten), klättrar mot
   // krönet till höger och går ned bakom kanten – saktare i backen, fortare nedför. Små, men blågula och i rörelse.
+  if (window.UPForare) UPForare.init({ st: () => st, spara: () => spara(), toast: (t) => toast(t), konfetti: (x, y) => konfetti(x, y) });
   function lsBacke() {
     const spar = 'M-30 99 L60 98 C130 97 200 95 262 91 C292 89 306 80 326 64 C342 51 358 46 375 50 C395 56 410 66 440 72';
     const ryggen = 'M0 98.5 L60 98 C130 97 200 95 262 91 C292 89 306 80 326 64 C342 51 358 46 375 50 C395 56 400 60 400 61';
@@ -1969,7 +2049,7 @@
       const v = {}; $$('[data-ci]', a).forEach((x) => { v[x.dataset.ci] = +x.value; }); const d = dagsform(v); $('[data-ci-summa]', a).textContent = d; $('[data-ci-matare]', a).style.setProperty('--v', `${d}%`); })) });
   }
   const PASSTYPER = () => (LANDS ? (elit() ? ['Klassiskt', 'Skate', 'Rullskidor', 'Intervaller', 'Styrka', 'Tävling'] : ['Klassiskt', 'Skate', 'Rullskidor', 'Löpning', 'Styrka', 'Annat'])
-    : elit() ? ['Lagträning', 'Match', 'Styrka', 'Löpning', 'Återhämtning', 'Annat'] : ['Promenad', 'Löpning', 'Styrka', 'Cykel', 'Simning', 'Annat']);
+    : FORARE ? ['Rörlighet', 'Promenad', 'Styrka', 'Cykel', 'Återhämtning', 'Annat'] : elit() ? ['Lagträning', 'Match', 'Styrka', 'Löpning', 'Återhämtning', 'Annat'] : ['Promenad', 'Löpning', 'Styrka', 'Cykel', 'Simning', 'Annat']);
   function passArk({ typ = null, min = 60, plan = false, rubrik = 'Logga ett pass' } = {}) {
     const typer = typ && !PASSTYPER().includes(typ) ? [typ, ...PASSTYPER()] : PASSTYPER(), forval = typ || typer[0], rpe0 = 6;
     ark(`<div class="ark-rubrik jg-ark-rubrik"><span class="ikonruta" data-ton="is">${ik(typ ? typIkon(typ) : elit() ? 'boll' : 'sko')}</span><div><span class="ogon utan">${plan ? 'Från schemat' : elit() ? 'Aktivitetsregistrering' : 'Rörelse'}</span><h2>${rubrik}</h2></div><button class="ikonknapp" data-stang-ark aria-label="Stäng">${ik('stang')}</button></div>
@@ -1988,8 +2068,8 @@
     const ds = dagStr(idag()), ci = st.checkin.find((x) => x.datum === ds), pass = st.pass.filter((x) => x.datum === ds);
     const plan0 = planFor(idag()), visaPlan = plan0 && !pass.length && !hoppad(ds);
     const val = [...(visaPlan ? [['ts-checka', typIkon(plan0.typ), 'ok', 'Checka in dagens pass', `${plan0.typ} · ${plan0.min} min kl ${plan0.tid}`, false]] : []), ['checkin', 'puls', '', 'Check-in', ci ? `Gjord · dagsform ${dagsform(ci)}` : 'Sömn, energi, ömhet', !!ci],
-      ['pass-ny', elit() ? 'boll' : 'sko', 'is', elit() ? 'Träning eller match' : 'Träningspass', pass.length ? `${pass.length} idag · ${pass.reduce((s, x) => s + x.min, 0)} min` : 'Tid och ansträngning', pass.length > 0],
-      ['lopp-ark', 'plats', 'is', 'Lopp och rundor', `${loppNu().namn} · rundan på karta`, false], ['verktyg', 'gnista', 'is', 'Verktyg', LANDS ? 'Köldeffekt, intervaller, pulszoner' : 'Pulszoner, intervaller, andning', false], ['ont-ny', 'plaster', 'rod', elit() ? 'Ont eller skada' : 'Ont någonstans', 'Tryck på kroppen', false],
+      ['pass-ny', FORARE ? 'sko' : elit() ? 'boll' : 'sko', 'is', FORARE ? 'Rörelse eller träning' : elit() ? 'Träning eller match' : 'Träningspass', pass.length ? `${pass.length} idag · ${pass.reduce((s, x) => s + x.min, 0)} min` : 'Tid och ansträngning', pass.length > 0],
+      FORARE ? ['fs-rutt', 'plats', 'is', 'Rutten', 'Checka in på rastplatsen · samla poäng', false] : ['lopp-ark', 'plats', 'is', 'Lopp och rundor', `${loppNu().namn} · rundan på karta`, false], ['verktyg', 'gnista', 'is', 'Verktyg', LANDS ? 'Köldeffekt, intervaller, pulszoner' : 'Pulszoner, intervaller, andning', false], ['ont-ny', 'plaster', 'rod', elit() ? 'Ont eller skada' : 'Ont någonstans', 'Tryck på kroppen', false],
       ...(visaPlan ? [] : [['screening-boka', 'dokument', 'gul', 'Förscreening', 'Inför testdagen', false]])];
     ark(`<div class="ark-rubrik jg-ark-rubrik"><span class="ikonruta">${ik('plus')}</span><div><span class="ogon utan">Logga</span><h2>Vad vill du lägga in?</h2></div><button class="ikonknapp" data-stang-ark aria-label="Stäng">${ik('stang')}</button></div>
       <div class="snabbval jg-snabbval">${val.map(([g, i, ton, t, u, klar], n) => `<button data-g="${g}" style="--n:${n}" ${klar ? 'data-klar' : ''}><span class="jg-sv-topp"><span class="ikonruta" data-ton="${ton}">${ik(i)}</span><span class="jg-sv-pil">${ik(klar ? 'bock' : 'pil')}</span></span><span><b>${t}</b><small>${e(u)}</small></span></button>`).join('')}</div>`);
@@ -2153,6 +2233,10 @@
 
   /* ---- 14 händelser ---- */
   const G = {
+    // Scania × Längdlandslaget (scania.js): Förarhälsa och spelet Stanna & rör på dig
+    scania: () => { if (window.UPScania) ark(UPScania.arkHtml(), { efter: (a) => UPScania.efterArk(a) }); },
+    'fs-rutt': () => { if (window.UPForare) { stangArk(); setTimeout(() => ark(UPForare.ruttArk(), { efter: (a) => UPForare.efterRutt(a) }), arkLager.hidden ? 0 : 360); } },
+    'scania-spel': () => { if (window.UPScania) ark(UPScania.spelHtml(), { efter: (a) => UPScania.spel(a) }); },
     // Välkommen glider undan först (kroppen följer med), sedan kommer fråga 1 – inga två vyer ovanpå varandra
     borja: (b) => { const v = b.closest('.skarm'); if (!v || v.dataset.gar) return; v.dataset.gar = ''; summa(); setTimeout(() => gaFraga(1), lugn ? 0 : 340); },
     'fraga-nasta': () => gaFraga(fragaNu() + 1),
@@ -2302,7 +2386,7 @@
     'mal-klar': () => { stangArk(); hem('jag', { in: 'tona' }); },
     medalj: (b) => { const u = utmarkelser().find((x) => x[0] === b.dataset.k); if (u) toast(u[4] ? `${u[1]} – klar` : `${u[1]}: ${u[2]}`); },
     notiser: (b) => { st.notiser = st.notiser === false; const pa = st.notiser !== false; b.setAttribute('aria-checked', pa); $('.vaxel', b)?.setAttribute('aria-checked', pa); spara(); toast(pa ? 'Notiser på' : 'Notiser av'); },
-    'jag-inst': (b) => toast({ paminn: 'Tiden för påminnelsen väljs i nästa version', export: 'Exporten öppnas i nästa version', integritet: 'Samtycket visas i nästa version' }[b.dataset.k] || 'Kommer i nästa version'),
+    'jag-inst': (b) => toast({ paminn: 'Tiden för påminnelsen väljs i nästa version', fardskrivare: 'Kopplingen till färdskrivaren är en idé för nästa version – i konceptet är kör- och vilotiderna exempel', rast: 'Rastpåminnelsen följer EU 561/2006 – egen tid väljs i nästa version', export: 'Exporten öppnas i nästa version', integritet: 'Samtycket visas i nästa version' }[b.dataset.k] || 'Kommer i nästa version'),
     dela: (b) => { st.dela[b.dataset.v] = !st.dela[b.dataset.v]; b.setAttribute('aria-checked', st.dela[b.dataset.v]); spara();
       const nod = b.closest('.jg-nod'); if (nod) { nod.previousElementSibling?.toggleAttribute('data-av', !st.dela[b.dataset.v]); const s = $('small', nod); if (s) s.textContent = `Hälsodata${st.dela[b.dataset.v] ? '' : ' · delas inte'}`; } toast(st.dela[b.dataset.v] ? 'Delas med ditt team' : 'Delas inte längre'); },
     'borja-om': () => { st = nytt(); spara(); kroppForm$(); flik = null; document.body.dataset.niva = ICARE ? 'motionar' : 'elit'; kropp?.satLage?.('elit'); kroppZoner(); splash(); },

@@ -121,3 +121,121 @@ body[data-tema="landslaget"][data-niva="elit"] .flik-kapsel .flik-markor::before
 
 /* g:s nedstapel klipptes: textklippet målar bara inom elementets ruta – ge ordmärket plats under baslinjen */
 .ls-ordmarke { line-height: 1.2 !important; padding: .04em .06em .14em !important; margin-bottom: -.14em !important; }
+
+/* 11 Samarbetet i introt (lssSamarbete i app.js, 2026-12-03, fjärde omgången: "en annan rörelse för bussen … SkiStar också in i
+   krocken … deras text så man fattar att det är dem"). Tre loggor i ett rutnät 1fr | kryss | 1fr | kryss | 1fr, Scania i mitten och
+   namnen under: Längdlandslaget · Scania · SkiStar. Takt: 1,4 s teambussen (3D, buss3d.js) kör in från höger med strålkastare och
+   bromsar i mitten · 2,0 s Skidförbundet och SkiStar laddar (glöd) · 2,4 s rusar mot mitten med fartstreck · 2,56 s SMÄLLEN: bussen går
+   upp i blixten och Scanias grip föds ur den, mangalinjer, korsstjärna, tre ljusvågor, 24 gnistor, allt skakar · 2,62 s kryssen och
+   glaskapseln · 2,8 s namnen · 3,05 s Partners · 3,45 s koncepttexten. Bara transform/opacitet. */
+.lss { position: relative; display: grid; grid-template-columns: 1fr 16px 1fr 16px 1fr; align-items: center; width: min(384px, 94vw); height: 88px; padding: 0 10px; margin-top: 6px; isolation: isolate;
+  animation: lss-skak .42s linear 2.56s; }
+.lss-logo { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; opacity: 0; z-index: 1; }
+.lss-bild { display: flex; align-items: center; justify-content: center; height: 36px; max-width: 100%; }
+.lss-ssf img { height: 30px; width: auto; display: block; filter: drop-shadow(0 2px 8px rgba(0, 10, 30, .5)); }
+.lss-sym { height: 36px; width: auto; display: block; filter: drop-shadow(0 0 10px rgba(255, 255, 255, .25)); }
+.lss-skistar img { width: 86px; max-width: 100%; height: auto; display: block; filter: drop-shadow(0 2px 6px rgba(0, 10, 30, .5)); }
+.lss-namn { font: 600 10.5px/1 var(--font-brod, -apple-system, Inter, sans-serif); letter-spacing: .03em; color: rgba(255, 255, 255, .88); white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(0, 8, 24, .7); opacity: 0; transform: translate3d(0, 5px, 0); animation: lss-tag .5s cubic-bezier(.2, .8, .2, 1) var(--nd, 2.8s) forwards; }
+.lss-scania .lss-namn { --nd: 2.9s; } .lss-skistar .lss-namn { --nd: 3s; }
+.lss-ssf { animation: lss-in-v .58s linear 2s forwards, lss-studs-v .5s cubic-bezier(.3, 1.6, .5, 1) 2.56s; }
+.lss-skistar { animation: lss-in-h .58s linear 2s forwards, lss-studs-h .5s cubic-bezier(.3, 1.6, .5, 1) 2.56s; }
+.lss-scania { animation: lss-fod .62s cubic-bezier(.2, 1.5, .4, 1) 2.56s forwards; }
+@keyframes lss-fod { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; transform: scale(1.24); } 100% { opacity: 1; transform: none; } }
+/* laddning (anime): drar sig bakåt och krymper, sedan raketfart mot mitten och en liten översväng */
+@keyframes lss-in-v { 0% { opacity: 0; transform: translate3d(-150px, 0, 0) scale(.8); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  45% { opacity: 1; transform: translate3d(-120px, 0, 0) scale(.86); animation-timing-function: cubic-bezier(.7, 0, .9, .5); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.08, .94); } }
+@keyframes lss-in-h { 0% { opacity: 0; transform: translate3d(150px, 0, 0) scale(.8); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  45% { opacity: 1; transform: translate3d(120px, 0, 0) scale(.86); animation-timing-function: cubic-bezier(.7, 0, .9, .5); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.08, .94); } }
+@keyframes lss-studs-v { 0% { transform: scale(.9, 1.08); } 35% { transform: translate3d(-9px, 0, 0) scale(1.06); } 100% { transform: none; } }
+@keyframes lss-studs-h { 0% { transform: scale(.9, 1.08); } 35% { transform: translate3d(9px, 0, 0) scale(1.06); } 100% { transform: none; } }
+/* glöden som laddas bakom varje logga (Scanias tänds i smällen) */
+.lss-logo::after { content: ''; position: absolute; inset: -16px -12px; border-radius: 50%; z-index: -1; pointer-events: none; opacity: 0; animation: lss-ladda .58s ease-in 2s; }
+.lss-ssf::after { background: radial-gradient(closest-side, rgba(109, 182, 255, .55), rgba(109, 182, 255, 0)); }
+.lss-scania::after { background: radial-gradient(closest-side, rgba(255, 214, 51, .55), rgba(255, 214, 51, 0)); animation: lss-glod-ut .9s ease-out 2.56s; }
+.lss-skistar::after { background: radial-gradient(closest-side, rgba(255, 92, 120, .5), rgba(255, 92, 120, 0)); }
+@keyframes lss-ladda { 20% { opacity: .5; transform: scale(.9); } 50% { opacity: .8; transform: scale(1.08); } 70% { opacity: .55; transform: scale(.96); } 85% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: scale(1.4); } }
+@keyframes lss-glod-ut { 15% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.6); } }
+/* fartstreck bakom loggorna när de rusar in */
+.lss-logo::before { content: ''; position: absolute; top: 18px; width: 190px; height: 30px; margin-top: -15px; pointer-events: none; opacity: 0;
+  background: repeating-linear-gradient(180deg, transparent 0 5px, var(--lss-streck) 5px 6.5px, transparent 6.5px 11px); -webkit-mask-image: linear-gradient(90deg, transparent, #000); mask-image: linear-gradient(90deg, transparent, #000); }
+.lss-ssf::before { --lss-streck: rgba(170, 214, 255, .85); right: 80%; transform-origin: right center; animation: lss-streck-v .58s linear 2s; }
+.lss-skistar::before { --lss-streck: rgba(255, 170, 185, .9); left: 80%; transform-origin: left center; -webkit-mask-image: linear-gradient(270deg, transparent, #000); mask-image: linear-gradient(270deg, transparent, #000); animation: lss-streck-v .58s linear 2s; }
+.lss-scania::before { display: none; }
+@keyframes lss-streck-v { 0%, 80% { opacity: 0; transform: scaleX(.4); } 88% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(.2); } }
+/* teambussen (3D, fronten åt vänster) kör in från höger och bromsar i mitten, går upp i blixten i smällen */
+.lss-buss { position: absolute; left: 50%; top: calc(50% - 9px); width: 210px; height: 60px; margin: -30px 0 0 -105px; z-index: 1; pointer-events: none; opacity: 0;
+  animation: lss-buss-in 1.12s cubic-bezier(.12, .72, .22, 1) 1.4s forwards, lss-buss-ut .2s ease-in 2.54s forwards; }
+.lss-buss-duk { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .25s ease; }
+.lss-buss-duk[data-klar] { opacity: 1; }
+.lss-buss::before { content: ''; position: absolute; right: 90%; top: 62%; width: 170px; height: 46px; margin-top: -23px; pointer-events: none;
+  background: radial-gradient(70% 50% at 100% 50%, rgba(255, 246, 214, .8), rgba(255, 246, 214, .18) 55%, rgba(255, 246, 214, 0)); }
+.lss-buss::after { content: ''; position: absolute; left: 88%; top: 50%; width: 150px; height: 34px; margin-top: -17px; pointer-events: none; transform-origin: left center;
+  background: repeating-linear-gradient(180deg, transparent 0 5px, rgba(255, 226, 120, .8) 5px 6.5px, transparent 6.5px 9px, rgba(150, 205, 255, .7) 9px 10px, transparent 10px 13px);
+  -webkit-mask-image: linear-gradient(270deg, transparent, #000); mask-image: linear-gradient(270deg, transparent, #000); animation: lss-buss-streck 1.12s ease-out 1.4s forwards; }
+@keyframes lss-buss-in { 0% { opacity: 0; transform: translate3d(calc(50vw + 150px), 0, 0); } 10% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes lss-buss-ut { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.45, .6); } }
+@keyframes lss-buss-streck { 0% { transform: scaleX(1.4); opacity: 1; } 100% { transform: scaleX(.2); opacity: 0; } }
+@keyframes lss-skak { 0% { transform: translate3d(7px, -4px, 0); } 15% { transform: translate3d(-7px, 3px, 0); } 30% { transform: translate3d(5px, 3px, 0); } 45% { transform: translate3d(-4px, -2px, 0); } 60% { transform: translate3d(3px, 1px, 0); } 80% { transform: translate3d(-1px, 0, 0); } 100% { transform: none; } }
+/* glaskapseln */
+.lss-kapsel { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05)), rgba(8, 28, 62, .55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 0 0 .5px rgba(255, 255, 255, .22), 0 10px 30px -10px rgba(0, 8, 24, .8), 0 0 0 .5px rgba(255, 214, 51, .3), 0 0 26px -6px rgba(255, 214, 51, .35);
+  transform: scaleX(0) scaleY(.6); opacity: 0; animation: lss-kapsel .7s cubic-bezier(.2, 1.25, .35, 1) 2.62s forwards; }
+.lss-kapsel::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .3) 50%, transparent);
+  transform: translate3d(-120%, 0, 0) skewX(-18deg); animation: lss-svep 1s cubic-bezier(.4, 0, .2, 1) 3.05s forwards; }
+@keyframes lss-kapsel { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes lss-svep { to { transform: translate3d(360%, 0, 0) skewX(-18deg); } }
+/* krysset i mitten och smällens effekter, alla centrerade på krysset */
+/* smällens centrum (mitt över Scanias grip) och kryssen mellan loggorna */
+.lss-x { position: absolute; left: 50%; top: calc(50% - 9px); width: 0; height: 0; z-index: 2; pointer-events: none; }
+.lss-x > * { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.lss-kryss { position: relative; justify-self: center; width: 14px; height: 14px; margin-top: -18px; z-index: 2; }
+.lss-kryss i { position: absolute; left: 50%; top: 50%; width: 15px; height: 2.4px; margin: -1.2px 0 0 -7.5px; border-radius: 2px; background: linear-gradient(90deg, #ffe680, #ffcd00);
+  box-shadow: 0 0 10px rgba(255, 214, 51, .9), 0 0 2px #fff; opacity: 0; --r: 45deg; animation: lss-x .55s cubic-bezier(.2, 1.4, .4, 1) 2.62s forwards; }
+.lss-kryss i + i { --r: -45deg; animation-delay: 2.66s; }
+@keyframes lss-x { 0% { opacity: 0; transform: rotate(calc(var(--r) - 90deg)) scale(3.4); } 35% { opacity: 1; transform: rotate(var(--r)) scale(.82); } 65% { transform: rotate(var(--r)) scale(1.14); } 100% { opacity: 1; transform: rotate(var(--r)) scale(1); } }
+.lss-vit { width: 2400px; height: 2400px; margin: -1200px; border-radius: 50%; background: radial-gradient(closest-side, #fff 0%, rgba(255, 250, 230, .9) 12%, rgba(220, 236, 255, .55) 40%, rgba(255, 255, 255, 0) 70%);
+  opacity: 0; animation: lss-vit .38s ease-out 2.55s; }
+@keyframes lss-vit { 10% { opacity: .9; } 100% { opacity: 0; } }
+.lss-linjer { width: 1100px; height: 1100px; margin: -550px; border-radius: 50%; opacity: 0;
+  background: repeating-conic-gradient(from 2deg, rgba(255, 255, 255, 0) 0deg 4.2deg, rgba(255, 255, 255, .7) 4.2deg 4.8deg, rgba(255, 255, 255, 0) 4.8deg 7deg, rgba(255, 220, 120, .55) 7deg 7.4deg, rgba(255, 255, 255, 0) 7.4deg 11deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 9%, #000 22%, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, transparent 9%, #000 22%, #000 55%, transparent 100%);
+  animation: lss-linjer .8s cubic-bezier(.1, .8, .3, 1) 2.56s; }
+@keyframes lss-linjer { 0% { opacity: 0; transform: scale(1.6) rotate(0); } 12% { opacity: 1; transform: scale(1.05) rotate(2deg); } 100% { opacity: 0; transform: scale(.92) rotate(6deg); } }
+.lss-blixt { width: 240px; height: 240px; margin: -120px; border-radius: 50%; background: radial-gradient(closest-side, #fff, rgba(255, 236, 160, .75) 26%, rgba(255, 205, 0, .2) 58%, rgba(255, 205, 0, 0));
+  opacity: 0; transform: scale(.15); animation: lss-blixt .8s ease-out 2.55s; }
+@keyframes lss-blixt { 10% { opacity: 1; transform: scale(.8); } 100% { opacity: 0; transform: scale(2.2); } }
+.lss-stjarna { width: 0; height: 0; }
+.lss-stjarna::before, .lss-stjarna::after { content: ''; position: absolute; left: 0; top: 0; border-radius: 4px; opacity: 0; animation: lss-stjarna .65s cubic-bezier(.2, .8, .3, 1) 2.56s; }
+.lss-stjarna::before { width: 620px; height: 4px; margin: -2px 0 0 -310px; background: linear-gradient(90deg, rgba(255, 214, 51, 0), #fff6cc 46%, #fff 50%, #fff6cc 54%, rgba(255, 214, 51, 0)); box-shadow: 0 0 14px rgba(255, 224, 120, .8); }
+.lss-stjarna::after { width: 4px; height: 260px; margin: -130px 0 0 -2px; background: linear-gradient(180deg, rgba(109, 182, 255, 0), #e8f4ff 46%, #fff 50%, #e8f4ff 54%, rgba(109, 182, 255, 0)); box-shadow: 0 0 14px rgba(140, 200, 255, .8); }
+@keyframes lss-stjarna { 0% { opacity: 0; transform: scale(0, .4); } 18% { opacity: 1; transform: scale(1, 1.2); } 100% { opacity: 0; transform: scale(1.15, .2); } }
+.lss-vag { width: 120px; height: 120px; margin: -60px; border-radius: 50%; border: 2.5px solid rgba(255, 214, 51, .95); box-shadow: 0 0 20px rgba(255, 214, 51, .65), inset 0 0 14px rgba(255, 214, 51, .4);
+  opacity: 0; transform: scale(.1); animation: lss-vag 1s cubic-bezier(.12, .7, .3, 1) 2.56s; }
+.lss-vag-2 { border-color: rgba(150, 205, 255, .95); box-shadow: 0 0 18px rgba(109, 182, 255, .6); animation-delay: 2.66s; animation-duration: 1.2s; }
+.lss-vag-3 { border-width: 1.5px; border-color: rgba(255, 255, 255, .8); animation-delay: 2.78s; animation-duration: 1.3s; }
+@keyframes lss-vag { 6% { opacity: 1; } 100% { opacity: 0; transform: scale(5.2, 2.6); } }
+.lss-gnistor i { left: 0; top: 0; width: 12px; height: 2.4px; margin: -1.2px 0 0 0; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 243, 176, 0), #fff3b0); box-shadow: 0 0 6px rgba(255, 214, 51, .9);
+  opacity: 0; transform-origin: 0 50%; animation: lss-gnista var(--t) cubic-bezier(.08, .75, .3, 1) 2.56s; }
+.lss-gnistor i:nth-child(3n) { background: linear-gradient(90deg, rgba(220, 239, 255, 0), #dcefff); box-shadow: 0 0 6px rgba(109, 182, 255, .9); }
+@keyframes lss-gnista { 0% { opacity: 1; transform: rotate(var(--v)) translate3d(8px, 0, 0) scaleX(2.2); } 70% { opacity: .9; } 100% { opacity: 0; transform: rotate(var(--v)) translate3d(var(--d), 0, 0) scaleX(.4); } }
+/* strålkastarna: två lyktor med mjuk kägla och en lång strimma, kör från höger till vänster */
+.lss-tag { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
+.lss-tag i { width: 48px; height: 1px; background: linear-gradient(90deg, rgba(255, 214, 51, 0), rgba(255, 214, 51, .9)); transform: scaleX(0); transform-origin: right center; animation: lss-linje .7s cubic-bezier(.2, .8, .2, 1) 3s forwards; }
+.lss-tag i:last-child { background: linear-gradient(270deg, rgba(255, 214, 51, 0), rgba(255, 214, 51, .9)); transform-origin: left center; }
+@keyframes lss-linje { to { transform: scaleX(1); } }
+.lss-tag span { font: 700 11px/1 var(--font-brod, -apple-system, Inter, sans-serif); letter-spacing: .34em; margin-right: -.34em; text-transform: uppercase;
+  color: transparent; background: linear-gradient(100deg, #e0a800 0%, #ffd84d 35%, #fff6cc 50%, #ffd84d 65%, #e0a800 100%); background-size: 250% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text;
+  opacity: 0; transform: translate3d(0, 5px, 0); animation: lss-tag .6s cubic-bezier(.2, .8, .2, 1) 3.05s forwards, lss-glans 1.4s ease-out 3.2s forwards; }
+@keyframes lss-tag { to { opacity: 1; transform: none; } }
+@keyframes lss-glans { to { background-position: 0 0; } }
+body[data-tema="landslaget"] .splash-ord p { margin-top: 12px; font-size: 10.5px; letter-spacing: .22em; opacity: .62; text-shadow: 0 1px 8px rgba(0, 8, 24, .6); }
+body[data-tema="landslaget"] .splash-ord p span { animation-delay: calc(3.45s + var(--k) * 18ms) !important; }
+/* flingan lyser upp igen i smällen */
+body[data-tema="landslaget"] .splash .ls-fl-ljus { animation: ls-fl-ljus 1.3s ease-out 1.9s both, ls-fl-ljus 1.1s ease-out 2.56s both; }
+@media (prefers-reduced-motion: reduce) {
+  .lss, .lss *, .lss-tag, .lss-tag *, .lss-logo::before, .lss-logo::after { animation: none !important; }
+  .lss-logo, .lss-namn, .lss-kapsel, .lss-tag span, .lss-kryss i { opacity: 1 !important; transform: none !important; } .lss-tag i { transform: none; }
+  .lss-kryss i { transform: rotate(45deg) !important; } .lss-kryss i + i { transform: rotate(-45deg) !important; }
+  .lss-buss, .lss-vit, .lss-linjer, .lss-blixt, .lss-stjarna, .lss-vag, .lss-gnistor, .lss-logo::before, .lss-logo::after { display: none; } }

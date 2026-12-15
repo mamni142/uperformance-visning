@@ -1,0 +1,5 @@
+/* GENERERAD ur css/lopp.css av _underlag/halsoapp-modell/landslaget-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/lopp.css. */
+body:where([data-tema="scania"]) { --z-jogg: #4f8dff; }
+body[data-niva="motionar"]:where([data-tema="scania"]) { --z-jogg: #0b3a7a; }
+:where(body[data-tema="scania"]) .lp-kort::before { background: radial-gradient(circle, rgba(79, 141, 255, .16), transparent 65%); }
+:where(body[data-tema="scania"]) .lp-rad[aria-pressed="true"] { border-color: rgba(79, 141, 255, .55); box-shadow: inset 0 0 0 1px rgba(79, 141, 255, .35); }

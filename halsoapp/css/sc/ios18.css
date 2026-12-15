@@ -1,0 +1,5 @@
+/* GENERERAD ur css/ios18.css av _underlag/halsoapp-modell/landslaget-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/ios18.css. */
+:where(body[data-tema="scania"]) .jg-avatar-bild { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 12px 28px -14px rgba(11, 58, 122, .55) !important; }
+:where(body[data-tema="scania"]) .idag-vy .fokus-knapp { background: rgba(79, 141, 255, .18) !important; }
+body[data-niva="motionar"]:where([data-tema="scania"]) .idag-vy .fokus-knapp { background: rgba(11, 58, 122, .1) !important; }
+:where(body[data-tema="scania"]) .sc-forbered [aria-pressed="true"] .bock-ruta { background: linear-gradient(160deg, #a9c8ff, #4f8dff) !important; }

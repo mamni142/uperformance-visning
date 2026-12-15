@@ -936,7 +936,12 @@ void main(){
     bas = vUV.y > 0.93 ? vec3(0.05) : vUV.y > 0.86 ? vec3(1.0, 0.8, 0.05) : vec3(0.16, 0.18, 0.22); glans = 0.6; rund = 40.0;
   } else if (vTyp > 6.5 && vTyp < 7.5) { // skidor: gul ovansida med blå mittrand, mörk kant
     bas = abs(vUV.x - 0.5) < 0.16 ? vec3(0.08, 0.36, 0.86) : vec3(1.0, 0.8, 0.05); if (n.y < 0.5) bas = vec3(0.08, 0.1, 0.14); glans = 0.5; rund = 36.0;
-  } else { // nummerlappen: tryckt tyg med rundade hörn
+  } else if (vTyp > 7.5 && vTyp < 8.5) { // Scania-kepsen: djupblå twill med en hårfin gul söm ovanför skärmen (Ski Teams färg)
+    bas = vec3(0.03, 0.12, 0.3) * (0.94 + 0.06 * sin((vObj.x + vObj.y) * 900.0)); float h = vUV.y;
+    bas = mix(bas, vec3(1.0, 0.8, 0.05), smoothstep(0.012, 0.016, h) * (1.0 - smoothstep(0.02, 0.024, h))); glans = 0.1; rund = 20.0;
+  } else if (vTyp > 8.5 && vTyp < 9.5) { // skärmen: blå ovanpå, mörk under, en gul kant ytterst
+    bas = n.y > 0.0 ? vec3(0.04, 0.16, 0.38) : vec3(0.02, 0.05, 0.1); bas = mix(bas, vec3(1.0, 0.8, 0.05), smoothstep(0.9, 0.94, vUV.x)); glans = 0.25; rund = 28.0;
+  } else { // nummerlappen / bröstmärket: tryckt tyg med rundade hörn
     vec2 q = abs(vUV - 0.5) * 2.0; vec2 d = max(q - vec2(0.82, 0.78), 0.0); if (q.x > 1.0 || q.y > 1.0 || length(d / vec2(0.18, 0.22)) > 1.0) discard;
     bas = texture2D(uTex, vec2(vUV.x, 1.0 - vUV.y)).rgb; glans = 0.18; rund = 30.0;
   }
@@ -1415,6 +1420,10 @@ void main(){
       const p = gl.createProgram(); gl.attachShader(p, v); gl.attachShader(p, f);
       for (const [namn, i] of Object.entries(ATTR)) gl.bindAttribLocation(p, i, namn);
       gl.linkProgram(p);
+      return { _p: p, _v: v, _f: f };
+    };
+    const programKlar = (x) => {
+      if (!x) return null; const { _p: p, _v: v, _f: f } = x;
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
         if (window.UPKroppLogg) console.warn(gl.getProgramInfoLog(p), gl.getShaderInfoLog(v), gl.getShaderInfoLog(f));
         return null;
@@ -1428,10 +1437,10 @@ void main(){
       natBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, natBuf); gl.bufferData(gl.ARRAY_BUFFER, r.data, gl.STATIC_DRAW);
       natInd = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, natInd); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, r.index, gl.STATIC_DRAW);
       natAntal = r.index.length; natTyp = r.index instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT;
-      if (opts.tillbehor === 'landslaget') byggTillbehor(r);
+      if (opts.tillbehor === 'landslaget' || opts.tillbehor === 'scania') byggTillbehor(r, opts.tillbehor === 'scania');
     };
     let tbBuf = null, tbInd = null, tbAntal = 0, tbTex = null;
-    function byggTillbehor(r) {
+    function byggTillbehor(r, SC = false) { // SC = Scania Förarhälsa: keps, halsduk i landslagets färger och bröstmärket Scania × Ski Team
       try {
         const D = r.data, I = r.index, nv = D.length / 9; let topp = -9, toppI = 0;
         for (let v = 0; v < nv; v++) if (D[v * 9 + 1] > topp) { topp = D[v * 9 + 1]; toppI = v; }
@@ -1444,12 +1453,19 @@ void main(){
         // mössan: över en lutande kant (lägre bak, högre över pannan), kronan lite högre som en riktig mössa
         const kantY = (z) => topp - 0.098 + z * 0.26, hojd = (v) => D[v * 9 + 1] - kantY(D[v * 9 + 2]);
         const iHuvud = (v) => D[v * 9 + 1] > topp - 0.2 && Math.abs(D[v * 9]) < 0.13 && hojd(v) > 0;
-        skal(iHuvud, (v) => (hojd(v) < 0.03 ? 1 : 0), (v) => { const h = hojd(v); return 0.011 + (h < 0.03 ? 0.006 : 0) + Math.max(0, h - 0.07) * 0.32; }, (v) => [0, hojd(v)]);
+        if (SC) skal((v) => iHuvud(v) && hojd(v) > 0.012, () => 8, () => 0.009, (v) => [0, hojd(v)]);
+        else skal(iHuvud, (v) => (hojd(v) < 0.03 ? 1 : 0), (v) => { const h = hojd(v); return 0.011 + (h < 0.03 ? 0.006 : 0) + Math.max(0, h - 0.07) * 0.32; }, (v) => [0, hojd(v)]);
+        if (SC) { // kepsens skärm: en svagt böjd halvellips framför pannan, lite nedåtlutad
+          let zf = -9, xf = 0; for (let v = 0; v < nv; v++) if (iHuvud(v) && hojd(v) > 0.01 && hojd(v) < 0.03 && D[v * 9 + 2] > zf) { zf = D[v * 9 + 2]; xf = D[v * 9]; }
+          const y0 = kantY(zf) + 0.016, b0 = ut.length / 9, NU = 14, NV = 6, BR = 0.088, DJ = 0.075;
+          for (let i = 0; i <= NV; i++) for (let j = 0; j <= NU; j++) { const a = (j / NU - 0.5) * Math.PI, f = i / NV, x = xf + Math.sin(a) * BR * (0.75 + 0.25 * f), z = zf - 0.025 + Math.cos(a) * DJ * f + 0.02;
+            const y = y0 - f * f * 0.018 - Math.sin(a) * Math.sin(a) * 0.006 * f; ut.push(x, y, z, 0, 1, 0.15, 9, f, 0); }
+          for (let i = 0; i < NV; i++) for (let j = 0; j < NU; j++) { const a = b0 + i * (NU + 1) + j, b = a + NU + 1; ind.push(a, a + 1, b, a + 1, b + 1, b); } }
         // tofsen: ett klot ovanpå kronan
-        const T = [D[toppI * 9], topp + 0.044, D[toppI * 9 + 2] - 0.012], R0 = 0.033, bas = ut.length / 9, ST = 16, SL = 24;
+        if (!SC) { const T = [D[toppI * 9], topp + 0.044, D[toppI * 9 + 2] - 0.012], R0 = 0.033, bas = ut.length / 9, ST = 16, SL = 24;
         for (let i = 0; i <= ST; i++) for (let j = 0; j <= SL; j++) { const th = i / ST * Math.PI, ph = j / SL * Math.PI * 2, nx = Math.sin(th) * Math.cos(ph), ny = Math.cos(th), nz = Math.sin(th) * Math.sin(ph);
           ut.push(T[0] + nx * R0, T[1] + ny * R0, T[2] + nz * R0, nx, ny, nz, 2, 0, 0); }
-        for (let i = 0; i < ST; i++) for (let j = 0; j < SL; j++) { const a = bas + i * (SL + 1) + j, b = a + SL + 1; ind.push(a, a + 1, b, a + 1, b + 1, b); }
+        for (let i = 0; i < ST; i++) for (let j = 0; j < SL; j++) { const a = bas + i * (SL + 1) + j, b = a + SL + 1; ind.push(a, a + 1, b, a + 1, b + 1, b); } }
         // tubhalsduk runt halsen
         const iHals = (v) => { const y = D[v * 9 + 1]; return y > topp * 0.805 && y < topp * 0.855 && Math.abs(D[v * 9]) < 0.095; };
         skal(iHals, () => 4, () => 0.014, (v) => [0, D[v * 9 + 1]]);
@@ -1457,7 +1473,7 @@ void main(){
         const hand = { v: [0, 0, 0, 0, -9], h: [0, 0, 0, 0, -9] };
         const iHand = (v) => { const y = D[v * 9 + 1]; return y > topp * 0.4 && y < topp * 0.54 && Math.abs(D[v * 9]) > 0.215; };
         for (let v = 0; v < nv; v++) if (iHand(v)) { const sd = D[v * 9] > 0 ? 'v' : 'h', h = hand[sd]; h[0] += D[v * 9]; h[1] += D[v * 9 + 1]; h[2] += D[v * 9 + 2]; h[3]++; h[4] = Math.max(h[4], D[v * 9 + 1]); }
-        skal(iHand, () => 5, () => 0.0065, (v) => [0, hand[D[v * 9] > 0 ? 'v' : 'h'][4] - D[v * 9 + 1]]);
+        if (!SC) skal(iHand, () => 5, () => 0.0065, (v) => [0, hand[D[v * 9] > 0 ? 'v' : 'h'][4] - D[v * 9 + 1]]);
         // cylinder mellan två punkter (stavarna) – v går från 0 (spets) till 1 (handtag)
         const cyl = (a, b, ra, rb, typ, v0 = 0, v1 = 1, seg = 12) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d), t = d.map((x) => x / L);
           const u0 = Math.abs(t[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], e1 = [t[1] * u0[2] - t[2] * u0[1], t[2] * u0[0] - t[0] * u0[2], t[0] * u0[1] - t[1] * u0[0]], l1 = Math.hypot(...e1); e1[0] /= l1; e1[1] /= l1; e1[2] /= l1;
@@ -1465,13 +1481,13 @@ void main(){
           for (let k = 0; k <= 1; k++) for (let j = 0; j <= seg; j++) { const f = j / seg * Math.PI * 2, n = [0, 1, 2].map((i) => e1[i] * Math.cos(f) + e2[i] * Math.sin(f)), p = k ? b : a, rr = k ? rb : ra;
             ut.push(p[0] + n[0] * rr, p[1] + n[1] * rr, p[2] + n[2] * rr, n[0], n[1], n[2], typ, 0, k ? v1 : v0); }
           for (let j = 0; j < seg; j++) { const a0 = b0 + j, a1 = b0 + seg + 1 + j; ind.push(a0, a0 + 1, a1, a0 + 1, a1 + 1, a1); } };
-        for (const sd of ['v', 'h']) { const h = hand[sd]; if (h[3] < 5) continue; const c = [h[0] / h[3], h[1] / h[3], h[2] / h[3]], ut0 = Math.sign(c[0]);
+        for (const sd of SC ? [] : ['v', 'h']) { const h = hand[sd]; if (h[3] < 5) continue; const c = [h[0] / h[3], h[1] / h[3], h[2] / h[3]], ut0 = Math.sign(c[0]);
           const grepp = [c[0], c[1] + 0.075, c[2] + 0.01], spets = [c[0] + ut0 * 0.11, 0.0, c[2] + 0.16];
           cyl(spets, grepp, 0.006, 0.0085, 6, 0, 0.86, 10); cyl(grepp, [grepp[0], grepp[1] + 0.04, grepp[2]], 0.012, 0.011, 6, 0.93, 1, 10);
           const k0 = [spets[0] + (grepp[0] - spets[0]) * 0.09, spets[1] + (grepp[1] - spets[1]) * 0.09, spets[2] + (grepp[2] - spets[2]) * 0.09];
           cyl(k0, [k0[0], k0[1] + 0.008, k0[2]], 0.038, 0.012, 6, 0.95, 0.95, 16); }
         // nummerlappen på bröstet
-        const X0 = 0.085, Y0 = topp * 0.655, Y1 = topp * 0.74;
+        const X0 = SC ? 0.088 : 0.085, Y0 = topp * (SC ? 0.66 : 0.655), Y1 = topp * 0.74;
         const iLapp = (v) => { const x = D[v * 9], y = D[v * 9 + 1], z = D[v * 9 + 2]; return Math.abs(x) < X0 + 0.02 && y > Y0 - 0.02 && y < Y1 + 0.02 && z > 0 && D[v * 9 + 5] > 0.3; };
         skal(iLapp, () => 3, () => 0.007, (v) => [(D[v * 9] + X0) / (2 * X0), (D[v * 9 + 1] - Y0) / (Y1 - Y0)]);
         // triangelns ordning: kontrollera att tofsens trianglar vetter utåt (samma som kroppens framsidor)
@@ -1480,23 +1496,36 @@ void main(){
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, stor ? new Uint32Array(ind) : new Uint16Array(ind), gl.STATIC_DRAW); tbAntal = ind.length; tbStor = stor;
         // lappens tryck: gul med blå kant, SVERIGE och nummer 1 (ingen förbundslogga)
         const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const g = cv.getContext('2d');
-        g.fillStyle = '#ffd21a'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#0b4fae'; g.fillRect(0, 0, 256, 58); g.fillRect(0, 226, 256, 30);
+        if (!SC) { g.fillStyle = '#ffd21a'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#0b4fae'; g.fillRect(0, 0, 256, 58); g.fillRect(0, 226, 256, 30);
         g.fillStyle = '#fff'; g.font = '800 40px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SVERIGE', 128, 31);
-        g.fillStyle = '#0b2f6b'; g.font = '800 150px system-ui, sans-serif'; g.fillText('1', 128, 146);
+        g.fillStyle = '#0b2f6b'; g.font = '800 150px system-ui, sans-serif'; g.fillText('1', 128, 146); }
+        // Scania: bröstmärket – Scanias grip och Ski Team Swedens märke på vitt, en blå list med FÖRARHÄLSA och en gul rand (märkena ritas när bilderna laddat)
+        const markeSC = (bilder) => { cv.width = 512; cv.height = 512; g.fillStyle = '#f4f7fb'; g.fillRect(0, 0, 512, 512);
+          g.fillStyle = '#0b3a7a'; g.fillRect(0, 380, 512, 132); g.fillStyle = '#ffcd00'; g.fillRect(0, 372, 512, 10);
+          g.fillStyle = '#fff'; g.font = '800 54px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FÖRARHÄLSA', 256, 446);
+          g.fillStyle = 'rgba(11, 58, 122, .35)'; g.fillRect(255, 80, 2, 220);
+          if (bilder) { const [sc, st] = bilder; g.drawImage(sc, 40, 70, 190, 190 * (sc.naturalHeight / sc.naturalWidth || 1)); const h = 230, w = h * (st.naturalWidth / st.naturalHeight || .8); g.drawImage(st, 384 - w / 2, 75, w, h); } };
+        if (SC) markeSC(null);
         tbTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tbTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+        if (SC) { const ladda = (src) => new Promise((ok, fel) => { const im = new Image(); im.onload = () => ok(im); im.onerror = fel; im.src = src; });
+          Promise.all([ladda('partner/scania/scania-symbol.svg'), ladda('partner/skiteam/ski-team-sweden-xc.png')]).then((b) => { markeSC(b);
+            gl.bindTexture(gl.TEXTURE_2D, tbTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); }).catch(() => {}); }
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       } catch (err) { tbAntal = 0; }
     }
     let tbStor = false;
     const bygg = () => {
-      P = {
+      gl.getExtension('KHR_parallel_shader_compile');
+      const R = {
         fram: program(KROPP_VS, KROPP_FS(0)), bak: program(KROPP_VS, KROPP_FS(1)), spegel: program(KROPP_VS, KROPP_FS(2)),
         sken: program(KROPP_VS, KROPP_FS(3)), djup: program(KROPP_VS, KROPP_FS(4)),
         golv: program(GOLV_VS, GOLV_FS), punkt: program(PUNKT_VS, PUNKT_FS), skiva: program(SKIVA_VS, SKIVA_FS),
       };
+      const tbR = opts.tillbehor ? program(TB_VS, TB_FS) : null;
+      P = {}; for (const n in R) P[n] = programKlar(R[n]);
       if (Object.values(P).some((x) => !x)) return false;
-      if (opts.tillbehor) P.tb = program(TB_VS, TB_FS) || undefined;
+      if (opts.tillbehor) P.tb = programKlar(tbR) || undefined;
       golvBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, golvBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       P_ANTAL = Math.min(innerWidth, innerHeight) < 600 ? 26 : 40;
       const d = []; let fro = 7;

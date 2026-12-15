@@ -286,25 +286,22 @@
     const ruta = ([g, v, ic, t, u], n) => `<button type="button" class="hbv" data-g="${g}"${v ? ` data-v="${v}"` : ''} style="--n:${n}" aria-label="${t} – ${e(u)}"><span class="hb-ik">${ik(ic)}</span><b>${t}</b></button>`;
     const ci = B.c && B.c.datum === new Date().toISOString().slice(0, 10);
     const aktiv = A.st().profil.niva === 'elit';
-    return `<header class="hbh in" style="--i:0">${A.stadHtml()}
-        <div class="hbh-topp"><img class="hbh-logga" src="partner/handelsbanken/handelsbanken-vit.svg" alt="Handelsbanken"></div>
-        <div class="hbh-text"><span class="hbh-datum">${e(A.datum().replace(/^./, (x) => x.toUpperCase()))}</span><h1>${e(hej)}, ${e(A.namn())}</h1></div></header>
-      <h2 class="hbs in" style="--i:1">Din dag</h2>
-      <section class="hbk hbk-balans hbdb in" style="--i:1">
-        <div class="hbdb-topp">
-          <div class="hbdb-ringar" role="img" aria-label="Dagens balans ${B.v} av 100: pauser ${B.n} av ${MAL}, rörelse ${B.vecka} av 150 minuter, sömn ${B.somn ?? 'inte angiven'}"><svg viewBox="0 0 120 120" aria-hidden="true">${[
-            [55, Math.min(1, B.n / MAL), 'a'], [46, Math.min(1, B.vecka / 150), 'b'], [37, B.somn === null ? 0 : B.somn / 10, 'c']].map(([r, p, k], n) => { const l = 2 * Math.PI * r;
-            return `<circle class="hbdb-spar hbdb-${k}" cx="60" cy="60" r="${r}"/><circle class="hbdb-bage hbdb-${k}" cx="60" cy="60" r="${r}" style="--l:${l.toFixed(1)};--o:${(l * (1 - p)).toFixed(1)};--n:${n}" transform="rotate(-90 60 60)"/>`; }).join('')}</svg>
-            <span><b class="tal">${B.v}</b><small>av 100</small></span></div>
-          <div class="hbdb-namn"><span class="ogon utan">Dagens balans</span><b>${ord}</b><button type="button" class="hbdb-nasta" data-g="hb-paus">${ik('klocka')}${e(nasta)}${ik('hoger')}</button><small>En vägledning, ingen mätning.</small></div>
-        </div>
-        <div class="hbdb-rutor">${[
-          ['hb-paus', '', 'klocka', 'a', 'Pauser', `${B.n}`, `av ${MAL}`, Math.min(1, B.n / MAL)],
-          ['pass-ny', '', 'sko', 'b', 'Rörelse', `${B.vecka}`, 'min/vecka', Math.min(1, B.vecka / 150)],
-          ['checkin', '', 'mane', 'c', 'Sömn', `${B.somn ?? '–'}`, 'av 10', B.somn === null ? 0 : B.somn / 10],
-          ['hb-andas', '', 'vag', 'd', 'Stress', `${B.stress ?? '–'}`, B.stress === null ? 'check-in' : 'av 10', B.stress === null ? 0 : (10 - B.stress) / 10]
-        ].map(([g, v, ic, k, t, tal, u, p], n) => `<button type="button" class="hbdb-ruta" data-g="${g}"${v ? ` data-v="${v}"` : ''} data-k="${k}" style="--n:${n};--p:${p.toFixed(3)}"><span class="hbdb-ik">${ik(ic)}</span><span class="hbdb-t">${t}</span><b class="tal">${tal}</b><small>${e(u)}</small><i class="hbdb-mat" aria-hidden="true"><i></i></i></button>`).join('')}</div>
-      </section>
+    // Idag som en skärm med EN sak i fokus (2026-12-15, användaren: "fixa samma oura grej på denna med"): staden fyller skärmen, fyra små ringar,
+    // dagens balans som båge och stort tal, en rubrik, en rad och en knapp. Resten kommer när man rullar.
+    const chip = ([g, ic, t, tal, p]) => `<button type="button" class="hbo-chip" data-g="${g}" aria-label="${t}: ${tal}"><span class="hbo-skiva" style="--p:${Math.max(4, Math.round(p * 100))}">${ik(ic)}<b class="tal">${tal}</b></span><small>${t}</small></button>`;
+    const BAGE = 'M 16 84 A 210 210 0 0 1 304 84';
+    return `<section class="hbo">
+        <div class="hbo-bak" aria-hidden="true">${A.stadHtml()}<i class="hbo-ton"></i></div>
+        <div class="hbo-topp"><button type="button" class="hbo-rund" data-g="verktyg" data-v="" aria-label="Verktyg för arbetsdagen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button><img class="hbo-logga" src="partner/handelsbanken/handelsbanken-vit.svg" alt="Handelsbanken"><button type="button" class="hbo-rund" data-g="flik" data-v="jag" aria-label="Jag">${ik('jag')}</button></div>
+        <div class="hbo-chips">${[['hb-paus', 'klocka', 'Pauser', `${B.n}`, Math.min(1, B.n / MAL)], ['pass-ny', 'sko', 'Rörelse', `${B.vecka}`, Math.min(1, B.vecka / 150)], ['checkin', 'mane', 'Sömn', `${B.somn ?? '–'}`, B.somn === null ? 0 : B.somn / 10], ['hb-andas', 'vag', 'Stress', `${B.stress ?? '–'}`, B.stress === null ? 0 : (10 - B.stress) / 10]].map(chip).join('')}</div>
+        <div class="hbo-fokus">
+          <div class="hbo-bage"><svg viewBox="0 0 320 96" aria-hidden="true"><defs><linearGradient id="hbo-g" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="304" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#9fd6ff"/></linearGradient></defs><g class="hbo-prick"><circle cx="62.7" cy="37.3" r="1.6"/><circle cx="125.3" cy="17.6" r="1.6"/><circle cx="194.7" cy="17.6" r="1.6"/><circle cx="257.3" cy="37.3" r="1.6"/></g><path class="hbo-spar" d="${BAGE}" pathLength="100"/><path class="hbo-v" d="${BAGE}" pathLength="100" style="stroke-dasharray:${Math.max(0, Math.min(100, B.v))} 100"/></svg><i>0</i><i>100</i><span class="hbo-bricka">${ik('hjarta')}</span></div>
+          <b class="hbo-tal tal" role="img" aria-label="Dagens balans ${B.v} av 100">${B.v}</b><span class="hbo-etikett">Dagens balans</span>
+          <h1 class="hbo-rubrik">${ord}</h1>
+          <p class="hbo-text">${e(hej)}, ${e(A.namn())}. ${e(nasta)}.</p>
+          <button type="button" class="hbo-knapp" data-g="hb-paus">Ta en mikropaus</button>
+          <small class="hbo-not">En vägledning, ingen mätning.</small>
+        </div></section>
       ${aktiv ? traningKort(B) : ''}
       <section class="hbk hbk-paus in" style="--i:2"><div class="hbk-rubrik"><h3>Mina pauser</h3><span class="hbk-varde tal">${Math.min(B.n, MAL)} av ${MAL}</span></div>
         <div class="hbp-rad" role="img" aria-label="${B.n} av ${MAL} mikropauser idag">${Array.from({ length: MAL }, (_, k) => `<i ${k < B.n ? 'data-pa' : ''}>${k < B.n ? ik('bock') : ''}</i>`).join('')}</div>

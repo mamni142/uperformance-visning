@@ -1,0 +1,9 @@
+/* GENERERAD ur css/screening.css av _underlag/halsoapp-modell/landslaget-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/screening.css. */
+:where(body[data-tema="scania"]) .sc-steg[data-lage="nu"] .sc-steg-prick { box-shadow: 0 0 0 5px rgba(79, 141, 255, .14); }
+:where(body[data-tema="scania"]) .sc-tidslinje i { background: rgba(79, 141, 255, .18); }
+:where(body[data-tema="scania"]) .sc-trappa-kort .trappsteg:last-child em { background: linear-gradient(160deg, #a9c8ff, var(--accent)); }
+body[data-niva="elit"]:where([data-tema="scania"]) .sc-tidslinje i { border: 1px solid rgba(79, 141, 255, .28); }
+body[data-niva="elit"]:where([data-tema="scania"]) .sc-station::before { background: linear-gradient(180deg, rgba(79, 141, 255, .45), rgba(167, 210, 255, .12)); }
+body[data-niva="elit"]:where([data-tema="scania"]) .trapp-matare i { box-shadow: 0 0 8px rgba(79, 141, 255, .5); }
+body[data-niva="elit"]:where([data-tema="scania"]) .sc-trappa-kort .trappsteg strong { text-shadow: 0 0 14px rgba(79, 141, 255, .45); }
+body[data-niva="motionar"]:where([data-tema="scania"]) .sc-tidslinje i { background: rgba(11, 58, 122, .12); }

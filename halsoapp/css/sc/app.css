@@ -1,0 +1,89 @@
+/* GENERERAD ur app.css av _underlag/halsoapp-modell/landslaget-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter app.css. */
+body:where([data-tema="scania"]) { --accent: #4f8dff; --accent-djup: #0b3a7a; }
+body[data-niva="elit"]:where([data-tema="scania"]) { --accent-text: #4f8dff; --kort-glans: linear-gradient(160deg, rgba(246, 244, 239, .09), rgba(246, 244, 239, .02) 42%, rgba(79, 141, 255, .03)); }
+body[data-niva="motionar"]:where([data-tema="scania"]) { --accent-text: #0b3a7a; }
+:where(body[data-tema="scania"]) .fl-3 { background: radial-gradient(circle, rgba(79, 141, 255, .32), transparent 70%); }
+body[data-niva="motionar"]:where([data-tema="scania"]) .fl-2 { background: radial-gradient(circle, rgba(79, 141, 255, .4), transparent 70%); }
+:where(body[data-tema="scania"]) .knapp-primar { background: linear-gradient(180deg, #a9c8ff, var(--accent)); box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 12px 30px -10px rgba(79, 141, 255, .7); }
+:where(body[data-tema="scania"]) .chip[data-ton="ok"] { background: rgba(79, 141, 255, .12); border-color: rgba(79, 141, 255, .3); }
+:where(body[data-tema="scania"]) .chip-val[aria-pressed="true"] { box-shadow: 0 8px 22px -12px rgba(79, 141, 255, .9); }
+:where(body[data-tema="scania"]) .ring .bage { filter: drop-shadow(0 0 6px rgba(79, 141, 255, .35)); }
+:where(body[data-tema="scania"]) .ikonruta { background: rgba(79, 141, 255, .13); border: 1px solid rgba(79, 141, 255, .22); }
+:where(body[data-tema="scania"]) .reglage::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(79, 141, 255, .35), 0 6px 14px rgba(0, 0, 0, .3); }
+:where(body[data-tema="scania"]) .reglage::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(79, 141, 255, .35); }
+:where(body[data-tema="scania"]) .splash-ring { filter: drop-shadow(0 0 10px rgba(79, 141, 255, .55)); }
+:where(body[data-tema="scania"]) .splash-puls { border: 2px solid rgba(79, 141, 255, .6); }
+:where(body[data-tema="scania"]) .textfalt:focus { box-shadow: 0 0 0 4px rgba(79, 141, 255, .18); }
+:where(body[data-tema="scania"]) .val[aria-pressed="true"] { background: linear-gradient(135deg, rgba(79, 141, 255, .16), rgba(167, 210, 255, .06)), var(--yta); box-shadow: 0 10px 30px -18px rgba(79, 141, 255, .8); }
+:where(body[data-tema="scania"]) .hjul::after { background: rgba(79, 141, 255, .1); border: 1px solid rgba(79, 141, 255, .3); }
+:where(body[data-tema="scania"]) .segment-markor { box-shadow: 0 8px 20px -10px rgba(79, 141, 255, .9); }
+:where(body[data-tema="scania"]) .tryck-tips i { box-shadow: 0 0 0 0 rgba(79, 141, 255, .6); }
+:where(body[data-tema="scania"]) .niva-motionar { background: radial-gradient(120% 90% at 100% 0, rgba(79, 141, 255, .55), transparent 55%), radial-gradient(90% 80% at 0 100%, rgba(167, 210, 255, .5), transparent 60%), #f6f4ef; box-shadow: 0 30px 60px -30px rgba(79, 141, 255, .55); }
+:where(body[data-tema="scania"]) .niva-motionar .niva-ikon { color: #0b3a7a; }
+:where(body[data-tema="scania"]) .niva-elit { background: radial-gradient(110% 90% at 100% 0, rgba(58, 169, 201, .45), transparent 55%), radial-gradient(90% 80% at 0 100%, rgba(79, 141, 255, .28), transparent 60%), #0e1b29; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(79, 141, 255, .08) inset; }
+:where(body[data-tema="scania"]) .niva-elit .niva-ikon { background: rgba(79, 141, 255, .15); color: #4f8dff; border: 1px solid rgba(79, 141, 255, .35); }
+:where(body[data-tema="scania"]) .skapar-lista li[data-klar] { border-color: rgba(79, 141, 255, .35); }
+:where(body[data-tema="scania"]) .profilbild { box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px rgba(79, 141, 255, .5); }
+:where(body[data-tema="scania"]) .niva-markering { background: rgba(79, 141, 255, .13); border: 1px solid rgba(79, 141, 255, .28); }
+:where(body[data-tema="scania"]) .flik-markor { background: rgba(79, 141, 255, .12); border: 1px solid rgba(79, 141, 255, .18); }
+:where(body[data-tema="scania"]) .flikrad .flik-plus { background: linear-gradient(160deg, #a9c8ff, var(--accent) 55%, #4cc9a6); box-shadow: 0 14px 28px -10px rgba(79, 141, 255, .9), 0 0 0 5px var(--bg); }
+:where(body[data-tema="scania"]) .staplar span { background: linear-gradient(180deg, var(--accent), rgba(79, 141, 255, .35)); }
+:where(body[data-tema="scania"]) .tips-kort .bild { background: radial-gradient(circle, var(--t, rgba(79, 141, 255, .5)), transparent 70%); }
+:where(body[data-tema="scania"]) .paketrad span[data-vald] { background: linear-gradient(160deg, #a9c8ff, var(--accent)); box-shadow: 0 10px 22px -12px rgba(79, 141, 255, .9); }
+:where(body[data-tema="scania"]) .percentil { background: linear-gradient(90deg, rgba(229, 103, 79, .35), rgba(240, 181, 69, .35) 30%, rgba(79, 141, 255, .45) 60%, rgba(167, 210, 255, .5)); }
+:where(body[data-tema="scania"]) .trappsteg { background: linear-gradient(90deg, rgba(79, 141, 255, calc(.06 + var(--s) * .22)), rgba(167, 210, 255, .05)), var(--yta-2); }
+body[data-niva="elit"]:where([data-tema="scania"]) .ring .varde b { text-shadow: 0 0 24px rgba(79, 141, 255, .4); }
+:where(body[data-tema="scania"]) .toast { box-shadow: 0 14px 30px -12px rgba(79, 141, 255, .8); }
+:where(body[data-tema="scania"]) .kropp-reserv .silhuett { fill: rgba(79, 141, 255, .08); stroke: rgba(79, 141, 255, .7); }
+:where(body[data-tema="scania"]) .vecka-dag[data-idag] { background: linear-gradient(170deg, #a9c8ff, var(--accent)); box-shadow: 0 10px 24px -12px rgba(79, 141, 255, .9); }
+:where(body[data-tema="scania"]) .fokus-knapp { background: rgba(79, 141, 255, .14); border: 1px solid rgba(79, 141, 255, .3); }
+:where(body[data-tema="scania"]) .fokus-sken { background: radial-gradient(circle, rgba(79, 141, 255, .45), transparent 65%); }
+:where(body[data-tema="scania"]) .match-status i { box-shadow: 0 0 0 0 rgba(79, 141, 255, .6); }
+:where(body[data-tema="scania"]) .resa li[data-lage="nu"] .resa-prick { box-shadow: 0 0 0 5px rgba(79, 141, 255, .15); }
+:where(body[data-tema="scania"]) .intro-norrsken i:nth-child(2) { background: radial-gradient(circle, rgba(79, 141, 255, .4), transparent 70%); }
+:where(body[data-tema="scania"]) .splash-ring { filter: drop-shadow(0 0 12px rgba(79, 141, 255, .6)); }
+:where(body[data-tema="scania"]) .komet { background: radial-gradient(circle, #fff 0 25%, #a9c8ff 40%, rgba(79, 141, 255, 0) 70%); box-shadow: 0 0 18px 6px rgba(79, 141, 255, .55); }
+:where(body[data-tema="scania"]) .splash-halo { background: radial-gradient(circle, rgba(79, 141, 255, .32), transparent 62%); }
+:where(body[data-tema="scania"]) .jag-hjalte { background: radial-gradient(120% 70% at 50% 0, rgba(79, 141, 255, .2), transparent 60%), radial-gradient(90% 60% at 100% 100%, rgba(167, 210, 255, .16), transparent 60%), var(--yta); }
+body[data-niva="elit"]:where([data-tema="scania"]) .jag-hjalte { background: radial-gradient(120% 70% at 50% 0, rgba(58, 169, 201, .35), transparent 60%), radial-gradient(90% 60% at 100% 100%, rgba(79, 141, 255, .16), transparent 60%), linear-gradient(180deg, #13263a, #0e1b29); }
+:where(body[data-tema="scania"]) .jag-ring { background: conic-gradient(from 0deg, var(--is), var(--accent), rgba(79, 141, 255, 0) 60%, var(--is)); }
+:where(body[data-tema="scania"]) .jag-bild { box-shadow: inset 0 -6px 14px rgba(11, 58, 122, .25); }
+:where(body[data-tema="scania"]) .jag-trend { background: rgba(79, 141, 255, .12); }
+:where(body[data-tema="scania"]) .medalj[data-klar] .medalj-skiva { background: radial-gradient(circle at 32% 25%, #fff, transparent 42%), conic-gradient(from 210deg, #a7d2ff, #4f8dff, #3aa9c9, #a7d2ff); box-shadow: 0 10px 22px -10px rgba(79, 141, 255, .9), inset 0 -4px 10px rgba(11, 58, 122, .3); }
+:where(body[data-tema="scania"]) .upplagg-val[aria-pressed="true"] { box-shadow: 0 14px 30px -18px rgba(79, 141, 255, .9); }
+:where(body[data-tema="scania"]) .mini-motionar { background: radial-gradient(90% 60% at 100% 0, rgba(79, 141, 255, .45), transparent 60%), #f6f4ef; }
+:where(body[data-tema="scania"]) .mini-ring { border: 4px solid #4f8dff; }
+:where(body[data-tema="scania"]) .online { box-shadow: 0 0 0 0 rgba(79, 141, 255, .6); }
+:where(body[data-tema="scania"]) .idag-sken { background: radial-gradient(circle, rgba(79, 141, 255, .28), rgba(167, 210, 255, .12) 45%, transparent 70%); }
+body[data-niva="motionar"]:where([data-tema="scania"]) .idag-sken { background: radial-gradient(circle, rgba(79, 141, 255, .35), rgba(167, 210, 255, .2) 45%, transparent 70%); }
+body[data-niva="elit"]:where([data-tema="scania"]) .trio-bage[data-n="0"] { filter: drop-shadow(0 0 8px rgba(79, 141, 255, .55)); }
+:where(body[data-tema="scania"]) .trio-mitt .status { background: rgba(79, 141, 255, .14); }
+:where(body[data-tema="scania"]) .trio-forklaring i { background: linear-gradient(135deg, #a9c8ff, #4f8dff); }
+:where(body[data-tema="scania"]) .humor { background: var(--h, #4f8dff); box-shadow: inset 0 -4px 8px rgba(0, 0, 0, .12), 0 8px 16px -8px var(--h, #4f8dff); }
+:where(body[data-tema="scania"]) .humor[data-k="toppen"] { --h: #4f8dff; }
+:where(body[data-tema="scania"]) .minispark-yta { fill: rgba(79, 141, 255, .14); }
+body[data-niva="motionar"]:where([data-tema="scania"]) .idag-sken { background: radial-gradient(circle, rgba(79, 141, 255, .22), transparent 62%); }
+:where(body[data-tema="scania"]) .vecka-dag[data-idag] { background: linear-gradient(170deg, #a9c8ff, var(--accent) 60%, #4f8dff); box-shadow: 0 10px 22px -10px rgba(79, 141, 255, .95), inset 0 1px 0 rgba(255, 255, 255, .6); }
+:where(body[data-tema="scania"]) .hud-ram i { border: 2px solid rgba(79, 141, 255, .55); }
+:where(body[data-tema="scania"]) .hud-pa { stroke: #4f8dff; filter: drop-shadow(0 0 3px rgba(79, 141, 255, .9)); }
+:where(body[data-tema="scania"]) .hud-bage { filter: drop-shadow(0 0 8px rgba(79, 141, 255, .7)); }
+:where(body[data-tema="scania"]) .hud-svep { background: conic-gradient(from 0deg, rgba(79, 141, 255, .28), transparent 18%); }
+:where(body[data-tema="scania"]) .hud-mitt b { text-shadow: 0 0 24px rgba(79, 141, 255, .55); }
+:where(body[data-tema="scania"]) .hud-mitt .status { background: #4f8dff; box-shadow: 0 0 16px rgba(79, 141, 255, .6); }
+:where(body[data-tema="scania"]) .hud-ruta em { color: #4f8dff; }
+:where(body[data-tema="scania"]) .hud-bars i { background: linear-gradient(180deg, #4f8dff, rgba(79, 141, 255, .25)); }
+:where(body[data-tema="scania"]) .tavla-siffror span { box-shadow: inset 0 -12px 16px -12px rgba(79, 141, 255, .25); }
+:where(body[data-tema="scania"]) .tavla-siffror b { color: #4f8dff; text-shadow: 0 0 12px rgba(79, 141, 255, .6); }
+:where(body[data-tema="scania"]) .tavla-siffror i { color: rgba(79, 141, 255, .6); }
+:where(body[data-tema="scania"]) .skala [data-steg="5"] { --c: #4f8dff; }
+:where(body[data-tema="scania"]) .sc-hjalte { background: radial-gradient(110% 80% at 100% 0, rgba(167, 210, 255, .3), transparent 60%), radial-gradient(80% 70% at 0 100%, rgba(79, 141, 255, .2), transparent 60%), var(--yta); }
+body[data-niva="elit"]:where([data-tema="scania"]) .sc-hjalte { background: radial-gradient(110% 80% at 100% 0, rgba(58, 169, 201, .34), transparent 60%), radial-gradient(80% 70% at 0 100%, rgba(79, 141, 255, .14), transparent 60%), linear-gradient(180deg, #13263a, #0e1b29); }
+:where(body[data-tema="scania"]) .bock-rad[aria-pressed="true"] > span:last-child { text-decoration-color: rgba(79, 141, 255, .7); }
+:where(body[data-tema="scania"]) .sc-resa-linje i { box-shadow: 0 0 10px rgba(79, 141, 255, .7); }
+:where(body[data-tema="scania"]) .sc-steg[data-lage="nu"] .sc-steg-prick { box-shadow: 0 0 0 6px rgba(79, 141, 255, .16); }
+:where(body[data-tema="scania"]) .sc-bokstav { background: linear-gradient(160deg, #a9c8ff, var(--accent)); }
+:where(body[data-tema="scania"]) .kv-scen::before { background: radial-gradient(circle, rgba(79, 141, 255, .16), transparent 65%); }
+:where(body[data-tema="scania"]) .kv-lage button[aria-pressed="true"] { background: linear-gradient(170deg, #a9c8ff, var(--accent)); box-shadow: 0 8px 18px -10px rgba(79, 141, 255, .9); }
+:where(body[data-tema="scania"]) .kv-niva { background: rgba(79, 141, 255, .14); }
+:where(body[data-tema="scania"]) .kv-tom-ikon { background: rgba(79, 141, 255, .14); }
+:where(body[data-tema="scania"]) .ov-nr { background: linear-gradient(160deg, #a9c8ff, var(--accent)); }

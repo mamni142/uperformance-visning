@@ -1,0 +1,559 @@
+/* Förarappen – Scania (koncept, ?tema=scania, forare.js, 2026-12-03). Användaren: "mer Scania-känsla och chaufför".
+   Scania-blått (#041e42), vitt och stål; vägen, lastbilen och rastplatsskylten som bildspråk. Laddas sist. Rörelse bara transform/opacitet. */
+body[data-tema="scania"] { --fs-bla: #041e42; --fs-bla2: #0b3a7a; --fs-ljus: #9cc3ff; --fs-stal: #c9d3df; --fs-accent: #2f6fd6;
+  --fl-vald: #0b3a7a; --fl-droppe: rgba(47, 111, 214, .14); }
+body[data-tema="scania"][data-niva="elit"] { --fl-vald: #9cc3ff; --fl-droppe: rgba(47, 111, 214, .26); }
+body[data-tema="scania"][data-niva="motionar"] { --accent-text: #0b3a7a; }
+
+/* 01 Introt och de första sidorna: natt i Scania-blått med vägljus */
+body[data-tema="scania"]:not([data-sida]) .skarm { background: radial-gradient(120% 70% at 50% 0%, #123f80 0%, #072756 45%, #020d1f 100%) !important; }
+body[data-tema="scania"] .intro-norrsken { opacity: .25 !important; filter: hue-rotate(40deg) saturate(.6); }
+body[data-tema="scania"] .splash-ring { stroke: #9cc3ff !important; }
+body[data-tema="scania"] .splash-halo { background: radial-gradient(closest-side, rgba(120, 170, 255, .35), rgba(120, 170, 255, 0)) !important; }
+.fs-s-fyll { fill: #041e42; opacity: 0; transform-origin: 198px 197.5px; transform: scale(.6); animation: fs-s-fyll .8s cubic-bezier(.2, 1.3, .4, 1) .9s forwards; }
+.fs-s-grip image { opacity: 0; transform-origin: 198px 197px; transform: scale(.7) rotate(-8deg); animation: fs-s-grip .9s cubic-bezier(.2, 1.4, .4, 1) 1.2s forwards; }
+@keyframes fs-s-fyll { to { opacity: 1; transform: none; } }
+@keyframes fs-s-grip { 60% { opacity: 1; transform: scale(1.06) rotate(1deg); } to { opacity: 1; transform: none; } }
+.fs-s-ord { display: grid; justify-items: center; gap: 8px; }
+.fs-s-ord img { width: min(220px, 60vw); height: auto; opacity: 0; transform: translate3d(0, 10px, 0); animation: fs-upp .7s cubic-bezier(.2, .8, .2, 1) 1.6s forwards; }
+.fs-s-ord span { font: 700 12px/1 var(--font-brod, -apple-system, Inter, sans-serif); letter-spacing: .42em; margin-right: -.42em; text-transform: uppercase; color: #9cc3ff;
+  opacity: 0; animation: fs-upp .6s cubic-bezier(.2, .8, .2, 1) 1.95s forwards; }
+@keyframes fs-upp { to { opacity: 1; transform: none; } }
+.fs-marke { display: inline-flex !important; align-items: center; gap: 8px; }
+.fs-marke img { height: 26px; width: auto; } .fs-marke img + img { height: 13px; }
+body[data-tema="scania"] .skimmer { background: linear-gradient(100deg, #9cc3ff, #ffffff 45%, #c9d3df 60%, #9cc3ff) !important; background-size: 300% 100% !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; }
+
+/* 02 Knappar, flikraden och plus i Scania-blått */
+body[data-tema="scania"] .knapp-primar:not([disabled]), body[data-tema="scania"] .app .flikrad .flik-plus { background: linear-gradient(180deg, #2f6fd6, #0b3a7a) !important; color: #fff !important; }
+body[data-tema="scania"] .flikrad .flik-plus::before { background: radial-gradient(circle, rgba(47, 111, 214, .45), rgba(47, 111, 214, 0) 68%) !important; }
+body[data-tema="scania"] .bana-chip svg, body[data-tema="scania"] .niva-kort .niva-ikon { color: #9cc3ff; }
+
+/* 03 Idag: sidhuvudet med motorvägen bakom hälsningen */
+body[data-tema="scania"] .idag-vy > .valkomst::before, body[data-tema="scania"] .idag-vy > .valkomst::after { display: none !important; }
+.fs-huvud-logga { display: inline-flex !important; align-items: center; gap: 8px; width: auto !important; background: rgba(255, 255, 255, .92); box-shadow: 0 4px 16px -6px rgba(0, 10, 30, .4), inset 0 0 0 .5px rgba(4, 30, 66, .12); }
+.fs-huvud-logga img { height: 24px; width: auto; display: block; } .fs-huvud-logga img + img { height: 12px; }
+.fs-hero { position: absolute; z-index: 0; left: calc(var(--sida, 20px) * -1); right: calc(var(--sida, 20px) * -1); top: calc((var(--topp, 54px) + 16px) * -1); bottom: -18px; overflow: hidden; pointer-events: none;
+  background: linear-gradient(180deg, #031634 0%, #0b3a7a 55%, #2a5da8 78%, rgba(42, 93, 168, 0) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); }
+body[data-niva="motionar"] .fs-hero { background: linear-gradient(180deg, #7fb2ff 0%, #c4dcff 55%, #eef4fb 80%, rgba(242, 246, 251, 0) 100%); }
+.fs-hj-sol { position: absolute; right: 14%; top: 34%; width: 120px; height: 120px; margin: -60px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 150, .75), rgba(255, 170, 90, .25) 55%, rgba(255, 170, 90, 0)); }
+body[data-niva="motionar"] .fs-hj-sol { background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(255, 244, 200, .4) 50%, rgba(255, 244, 200, 0)); }
+.fs-hj-stj i { position: absolute; left: var(--x); top: var(--y); width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .5; animation: fs-blink 4s ease-in-out var(--d) infinite; }
+body[data-niva="motionar"] .fs-hj-stj { display: none; }
+@keyframes fs-blink { 50% { opacity: .1; } }
+.fs-hj-as { position: absolute; left: 0; width: 100%; }
+.fs-hj-as1 { bottom: 70px; height: 70px; fill: #0a2d5c; } .fs-hj-as2 { bottom: 52px; height: 56px; fill: #072247; }
+body[data-niva="motionar"] .fs-hj-as1 { fill: #9bbde8; } body[data-niva="motionar"] .fs-hj-as2 { fill: #7ea6d8; }
+.fs-hj-vag { position: absolute; left: 0; right: 0; bottom: 18px; height: 40px; background: linear-gradient(180deg, #1b2533, #121a25); box-shadow: 0 -2px 0 #3a4757, 0 2px 0 #3a4757; overflow: hidden; }
+body[data-niva="motionar"] .fs-hj-vag { background: linear-gradient(180deg, #5d6877, #4b5563); box-shadow: 0 -2px 0 #c9d3df, 0 2px 0 #c9d3df; }
+.fs-hj-linjer { position: absolute; left: 0; top: 50%; width: 200%; height: 2px; margin-top: -1px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .85) 0 22px, transparent 22px 52px); animation: fs-linjer 1.6s linear infinite; }
+@keyframes fs-linjer { to { transform: translate3d(-52px, 0, 0); } }
+.fs-hj-lampor { position: absolute; left: 0; top: -2px; width: 200%; height: 3px; background: repeating-linear-gradient(90deg, rgba(255, 214, 150, .9) 0 3px, transparent 3px 90px); filter: blur(.4px); animation: fs-lampor 3s linear infinite; }
+@keyframes fs-lampor { to { transform: translate3d(-90px, 0, 0); } }
+.fs-hj-skylt { position: absolute; right: 8%; bottom: 60px; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border-radius: 6px; background: #0b4fa8; color: #fff; box-shadow: 0 0 0 1.5px #fff inset, 0 6px 14px -6px rgba(0, 0, 0, .5); }
+.fs-hj-skylt b { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; background: #fff; color: #0b4fa8; font: 800 13px/1 var(--font-brod, Inter, sans-serif); }
+.fs-hj-skylt small { font: 600 9.5px/1 var(--font-brod, Inter, sans-serif); letter-spacing: .02em; }
+.fs-hj-bil { position: absolute; left: 0; bottom: 30px; width: 110px; will-change: transform; animation: fs-kor 14s linear calc(var(--n) * -5.2s) infinite; }
+.fs-hj-bil[data-rikt="mot"] { bottom: 41px; width: 92px; animation: fs-kor-mot 9s linear -3s infinite; }
+.fs-hj-bil[data-rikt="mot"] svg { transform: scaleX(-1); }
+.fs-hj-bil svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fs-hj-slap { fill: #f2f5f9; } .fs-hj-bil text { font: 800 6.6px/1 var(--font-brod, Inter, sans-serif); letter-spacing: .7px; fill: #041e42; } .fs-hj-rand { fill: #ffcd00; }
+.fs-hj-hytt { fill: #0b3a7a; } .fs-hj-ruta { fill: #9cc3ff; opacity: .8; } .fs-hj-bil circle { fill: #0d1218; stroke: #8d99a6; stroke-width: 1.6; }
+.fs-hj-ljus { fill: rgba(255, 240, 200, .35); }
+body[data-niva="motionar"] .fs-hj-ljus { display: none; }
+@keyframes fs-kor { from { transform: translate3d(-130px, 0, 0); } to { transform: translate3d(calc(100vw + 40px), 0, 0); } }
+@keyframes fs-kor-mot { from { transform: translate3d(calc(100vw + 20px), 0, 0); } to { transform: translate3d(-120px, 0, 0); } }
+.fs-vy > .valkomst > .valkomst-text, .fs-vy > .valkomst > .valkomst-profil { position: relative; z-index: 1; }
+body[data-tema="scania"][data-niva="elit"] .fs-vy .ios-titel, body[data-tema="scania"][data-niva="elit"] .fs-vy .ios-titel-text { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+
+/* 04 Korten: kör- och vilotider, rutten, tips */
+.fs-kort-topp { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.fs-ogon { font: 700 11px/1.2 var(--font-brod, Inter, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--fs-accent); }
+body[data-niva="elit"] .fs-ogon { color: var(--fs-ljus); }
+.fs-chip { font: 600 11px/1 var(--font-brod, Inter, sans-serif); padding: 5px 9px; border-radius: 999px; background: rgba(47, 111, 214, .12); color: var(--fs-accent); }
+body[data-niva="elit"] .fs-chip { color: var(--fs-ljus); background: rgba(156, 195, 255, .14); }
+.fs-kor-rad { display: flex; align-items: center; gap: 16px; margin: 6px 0 12px; }
+.fs-ratt { width: 84px; height: 84px; flex: none; }
+.fs-ratt svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.fs-ratt-bas { fill: none; stroke: rgba(127, 140, 160, .22); stroke-width: 7; }
+.fs-ratt-bage { fill: none; stroke: var(--fs-accent); stroke-width: 7; stroke-linecap: round; }
+body[data-niva="elit"] .fs-ratt-bage { stroke: var(--fs-ljus); }
+.fs-ratt-ekrar { transform: rotate(90deg); transform-origin: 40px 40px; }
+.fs-ratt-ekrar circle { fill: none; stroke: currentColor; stroke-width: 3; opacity: .6; } .fs-ratt-ekrar path { stroke: currentColor; stroke-width: 3; stroke-linecap: round; opacity: .45; }
+.fs-kor-text { display: grid; gap: 2px; min-width: 0; }
+.fs-kor-text small { font-size: 12px; opacity: .7; } .fs-kor-text b { font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; } .fs-kor-text span { font-size: 12.5px; opacity: .72; }
+.fs-kor-staplar { display: grid; gap: 8px; }
+.fs-kor-staplar > div { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 10px; font-size: 12.5px; }
+.fs-kor-staplar span { opacity: .7; }
+.fs-stapel { height: 7px; border-radius: 99px; background: rgba(127, 140, 160, .2); overflow: hidden; }
+.fs-stapel i { display: block; height: 100%; width: var(--v); border-radius: inherit; background: linear-gradient(90deg, #2f6fd6, #9cc3ff); }
+.fs-not { font-size: 12px; opacity: .65; margin: 12px 0 0; }
+
+.fs-rutt-kort { display: block; text-align: left; width: 100%; }
+.fs-rutt-kort h3 { margin: 2px 0 2px; } .fs-under { font-size: 12.5px; opacity: .7; margin: 0 0 6px; }
+.fs-poang { display: inline-flex; align-items: baseline; gap: 4px; padding: 5px 10px; border-radius: 999px; background: linear-gradient(180deg, #2f6fd6, #0b3a7a); color: #fff; }
+.fs-poang b { font-size: 15px; } .fs-poang small { font-size: 11px; opacity: .85; }
+.fs-karta { display: block; width: 100%; height: auto; overflow: visible; margin: 4px 0 10px; }
+.fs-vag-kant { fill: none; stroke: rgba(4, 30, 66, .18); stroke-width: 11; stroke-linecap: round; }
+.fs-vag { fill: none; stroke: #3b4656; stroke-width: 8; stroke-linecap: round; }
+.fs-vag-mitt { fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: .9; stroke-dasharray: 4 5; }
+.fs-vag-klar { fill: none; stroke: #2f6fd6; stroke-width: 3; stroke-linecap: round; }
+body[data-niva="elit"] .fs-vag-kant { stroke: rgba(156, 195, 255, .14); }
+.fs-nal circle:not(.fs-nal-puls) { fill: #fff; stroke: #0b3a7a; stroke-width: 2; }
+.fs-nal[data-klar] circle:not(.fs-nal-puls) { fill: #2f6fd6; stroke: #fff; }
+.fs-nal path { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.fs-nal text { font: 600 8.5px/1 var(--font-brod, Inter, sans-serif); fill: currentColor; opacity: .8; }
+.fs-nal[data-nu] text { font-weight: 800; opacity: 1; }
+.fs-nal-puls { fill: rgba(47, 111, 214, .3); transform-box: fill-box; transform-origin: center; animation: fs-puls 1.8s ease-out infinite; }
+@keyframes fs-puls { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+.fs-bil rect, .fs-bil path { fill: #0b3a7a; } .fs-bil rect { fill: #fff; stroke: #0b3a7a; stroke-width: 1; } .fs-bil circle { fill: #0d1218; }
+body[data-niva="elit"] .fs-bil path { fill: #9cc3ff; }
+.fs-nasta { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(47, 111, 214, .08); }
+body[data-niva="elit"] .fs-nasta { background: rgba(156, 195, 255, .1); }
+.fs-nasta div { flex: 1; min-width: 0; display: grid; gap: 2px; } .fs-nasta small { font-size: 12px; opacity: .72; }
+.fs-skylt { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 7px; background: #0b4fa8; color: #fff; font: 800 16px/1 var(--font-brod, Inter, sans-serif); box-shadow: inset 0 0 0 2px #fff, 0 0 0 1px #0b4fa8; }
+.fs-skylt-klar { background: #1f9d63; box-shadow: inset 0 0 0 2px #fff, 0 0 0 1px #1f9d63; }
+.fs-pil { font-size: 22px; opacity: .45; }
+.fs-tips h3 { margin: 2px 0 8px; } .fs-tips ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fs-tips li { display: flex; gap: 12px; align-items: flex-start; } .fs-tips li div { display: grid; gap: 2px; } .fs-tips small { font-size: 12.5px; opacity: .72; }
+.fs-tips-ik { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(180deg, #2f6fd6, #0b3a7a); color: #fff; }
+.fs-tips-ik svg { width: 18px; height: 18px; }
+.fs-kropp-rad { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; padding: 4px 0; color: inherit; font: inherit; cursor: pointer; }
+.fs-kropp-rad div { flex: 1; display: grid; gap: 2px; } .fs-kropp-rad small { font-size: 12px; opacity: .7; }
+
+/* 05 Ruttarket */
+.fs-ark-hjalte { margin: -4px -4px 14px; padding: 18px 16px 16px; border-radius: 22px; color: #fff; background: radial-gradient(120% 90% at 90% 0%, #2f6fd6 0%, #0b3a7a 40%, #041e42 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); }
+.fs-ark-hjalte h2 { margin: 4px 0 4px; color: #fff; } .fs-ark-hjalte p { margin: 0 0 6px; font-size: 13.5px; opacity: .85; }
+.fs-ark-hjalte .fs-ogon { color: #9cc3ff; } .fs-ark-hjalte .fs-nal text { fill: #fff; }
+.fs-ark-hjalte .fs-vag-kant { stroke: rgba(156, 195, 255, .18); }
+.fs-ark-logga { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; } .fs-ark-logga img { height: 26px; width: auto; } .fs-ark-logga img + img { height: 13px; }
+.fs-tal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 10px; }
+.fs-tal > div { display: grid; gap: 2px; padding: 8px 10px; border-radius: 14px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .2); }
+.fs-tal b { font-size: 18px; } .fs-tal small { font-size: 11px; opacity: .75; }
+.fs-matare { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.fs-matare i { display: block; height: 100%; width: var(--v); background: linear-gradient(90deg, #9cc3ff, #fff); }
+.fs-regler { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.fs-regler span { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: rgba(47, 111, 214, .1); }
+.fs-regler b { color: var(--fs-accent); } body[data-niva="elit"] .fs-regler b { color: var(--fs-ljus); }
+.fs-stopp { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.fs-stopp-rad { padding: 12px; border-radius: 16px; background: rgba(127, 140, 160, .08); box-shadow: inset 0 0 0 .5px rgba(127, 140, 160, .2); }
+.fs-stopp-rad[data-nu] { box-shadow: inset 0 0 0 1.5px var(--fs-accent); background: rgba(47, 111, 214, .08); }
+.fs-stopp-huvud { display: flex; align-items: flex-start; gap: 10px; } .fs-stopp-huvud div { flex: 1; min-width: 0; display: grid; gap: 2px; } .fs-stopp-huvud small { font-size: 12px; opacity: .72; }
+.fs-stopp-rad[data-typ="start"] .fs-skylt { background: #5d6877; box-shadow: inset 0 0 0 2px #fff, 0 0 0 1px #5d6877; }
+.fs-stopp-rad[data-typ="mal"] .fs-skylt { background: #f5bf00; color: #041e42; box-shadow: inset 0 0 0 2px #fff, 0 0 0 1px #f5bf00; }
+.fs-stopp-p { font-weight: 700; color: var(--fs-accent); white-space: nowrap; } body[data-niva="elit"] .fs-stopp-p { color: var(--fs-ljus); }
+.fs-stopp-handling { margin-top: 10px; display: grid; gap: 8px; }
+.fs-checka { justify-self: start; border: 0; border-radius: 999px; padding: 9px 14px; font: 600 13px/1 var(--font-brod, Inter, sans-serif); color: #fff; background: linear-gradient(180deg, #2f6fd6, #0b3a7a); cursor: pointer; transition: transform .15s; }
+.fs-checka:active { transform: scale(.96); }
+.fs-incheckad { justify-self: start; font: 600 12px/1 var(--font-brod, Inter, sans-serif); padding: 6px 10px; border-radius: 999px; color: #1f9d63; background: rgba(31, 157, 99, .12); }
+.fs-ov-rad { display: flex; flex-wrap: wrap; gap: 6px; }
+.fs-ov { border: 0; border-radius: 999px; padding: 7px 11px; font: 500 12px/1 var(--font-brod, Inter, sans-serif); color: inherit; background: rgba(127, 140, 160, .14); cursor: pointer; transition: transform .15s; }
+.fs-ov[aria-pressed="true"] { background: #2f6fd6; color: #fff; }
+.fs-ov:disabled { opacity: .4; cursor: default; }
+.fs-ov:not(:disabled):active { transform: scale(.95); }
+.fs-ovningar-knapp { margin-bottom: 8px; }
+.fs-nollstall { display: block; margin: 0 auto 10px; border: 0; background: none; color: var(--fs-accent); font: 600 13px/1 var(--font-brod, Inter, sans-serif); cursor: pointer; }
+.fs-fot { font-size: 11.5px; opacity: .6; text-align: center; margin: 4px 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-hj-linjer, .fs-hj-lampor, .fs-hj-bil, .fs-nal-puls, .fs-hj-stj i { animation: none !important; }
+  .fs-hj-bil[data-rikt="mot"] { display: none; } .fs-hj-bil { transform: translate3d(30vw, 0, 0); }
+  .fs-s-fyll, .fs-s-grip image, .fs-s-ord img, .fs-s-ord span { animation: none !important; opacity: 1 !important; transform: none !important; } }
+
+/* 06 Samarbetet (2026-12-03, användaren: "det ska synas att … Scania samarbetar … men Scania i fokus"; SkiStar borttagen – inget samarbete med Scania):
+   introts krock (lssSamarbete, landslaget.css 11) med Scania större i mitten, partnerraden i Scanias kort och i rutten. */
+/* två loggor (SkiStar borttagen 2026-12-03): Ski Team Sweden rusar in från vänster, bussen bromsar vid Scanias plats till höger och Scania föds i smällen där */
+body[data-tema="scania"] .lss { grid-template-columns: 1fr 18px 1.2fr; height: 96px; padding: 0 18px; }
+body[data-tema="scania"] .lss-x, body[data-tema="scania"] .lss-buss { left: 71%; }
+body[data-tema="scania"] .lss-scania .lss-bild { height: 48px; } body[data-tema="scania"] .lss-sym { height: 48px; }
+body[data-tema="scania"] .lss-scania .lss-namn { font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
+body[data-tema="scania"] .lss-ssf img { height: 24px; }
+body[data-tema="scania"] .lss-ssf .lss-namn { opacity: .8; }
+body[data-tema="scania"] .lss-kapsel { background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05)), rgba(4, 30, 66, .6) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 0 0 .5px rgba(255, 255, 255, .22), 0 10px 30px -10px rgba(0, 8, 24, .8), 0 0 0 .5px rgba(120, 170, 255, .4), 0 0 26px -6px rgba(47, 111, 214, .55) !important; }
+body[data-tema="scania"] .splash-ord p { margin-top: 12px; font-size: 10.5px; letter-spacing: .22em; opacity: .7; text-shadow: 0 1px 8px rgba(0, 8, 24, .6); }
+body[data-tema="scania"] .splash-ord p span { animation-delay: calc(3.45s + var(--k) * 18ms) !important; }
+.sc-partner { display: flex; align-items: center; gap: 8px; margin: -2px 0 10px; }
+.sc-partner small { font-size: 11px; opacity: .75; } .sc-partner img { height: 16px; width: auto; } .sc-partner img + i + img { height: 11px; } .sc-partner i { font-style: normal; opacity: .6; font-size: 12px; }
+.fs-partner { display: flex; align-items: center; gap: 8px; margin: 2px 0 4px; }
+.fs-partner small { font-size: 11.5px; opacity: .7; }
+.fs-pl img { display: block; height: 15px; width: auto; } .fs-pl + .fs-pl img { height: 10px; }
+.fs-pl-mork { display: none !important; } body[data-niva="elit"] .fs-pl-mork { display: block !important; } body[data-niva="elit"] .fs-pl-ljus { display: none !important; }
+/* Ski Team Sweden X-Country (skidor.com, användaren godkände nedladdningen): egen blå platta, rundade hörn */
+.lss-stsx { height: 46px !important; width: auto; border-radius: 6px; box-shadow: 0 4px 12px -4px rgba(0, 8, 24, .7); }
+.sc-partner .sc-stsx { height: 24px; border-radius: 3px; }
+.fs-pl-stsx img { height: 22px !important; border-radius: 3px; }
+
+/* 07 Teambussen i 3D som bakgrund (2026-12-03, användaren: "lägg in 3d scania som vi byggt istället … fixa animeringar och bakgrund och ljuset"):
+   UPScania.scen() (buss3d.js + vagscen.js) som ett band längst ned i introt och i Idag-hjälten. Bandet hålls lågt (kameran ser ~8 m på
+   höjden) så att hela bussen ryms i telefonens bredd; ovankanten tonas in i bakgrunden. */
+.sc-scen.sc-scen-bak { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; margin: 0; border-radius: 0; z-index: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 34%); mask-image: linear-gradient(180deg, transparent, #000 34%); }
+.sc-scen.fs-intro-scen { bottom: 0; height: 150px; opacity: 0; animation: fs-scen-in 1.4s ease-out .2s forwards; }
+@keyframes fs-scen-in { to { opacity: 1; } }
+body[data-tema="scania"] .splash { background: radial-gradient(120% 60% at 50% 30%, #13325e, #061a36 60%, #071733); }
+body[data-tema="scania"] .splash > :not(.sc-scen) { z-index: 1; }
+body[data-tema="scania"] .splash .intro-golv { display: none; }
+.fs-hero { background: linear-gradient(180deg, #031634 0%, #0b2a55 55%, #071733 100%); -webkit-mask-image: none; mask-image: none; }
+body[data-niva="motionar"] .fs-hero { background: linear-gradient(180deg, #031634 0%, #0b2a55 55%, #071733 100%); }
+.sc-scen.fs-hero-scen { height: 140px; bottom: 80px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 30%, #000 82%, transparent); }
+body[data-tema="scania"] .valkomst .ios-glance { margin-top: 118px !important; } /* bussens plats mellan hälsningen och talen */
+.fs-hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; pointer-events: none; background: linear-gradient(180deg, rgba(7, 23, 51, 0), var(--bg, #071733)); }
+@media (prefers-reduced-motion: reduce) { .fs-intro-scen { animation: none; opacity: 1; } }
+
+/* 09 Idag-hjälten i iOS-stil (2026-12-03, användaren: "mer symmetrisk och så man ser texterna och inga buggar, iOS-känsla"):
+   hjälten är mörk (3D-scenen) i båda nivåerna → ljus text; talen spänner exakt lika brett som korten under (kolumnen bredvid
+   profilbilden är 60 + 16 px); mörkt glas på talen; datumraden på en rad. */
+body[data-tema="scania"] .valkomst .ios-glance { margin-right: -76px !important; }
+body[data-tema="scania"] .valkomst .ios-titel { color: #fff !important; text-shadow: 0 2px 14px rgba(0, 8, 24, .5); }
+body[data-tema="scania"] .valkomst .ios-under { color: rgba(235, 242, 255, .78) !important; }
+body[data-tema="scania"] .valkomst .ios-datum { color: rgba(235, 242, 255, .72) !important; white-space: nowrap; overflow: hidden; }
+body[data-tema="scania"] .valkomst .ios-g { color: #fff !important; background: rgba(10, 30, 62, .55) !important; border: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 .5px rgba(255, 255, 255, .16), 0 10px 24px -12px rgba(0, 8, 24, .8) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+body[data-tema="scania"] .valkomst .ios-g small { color: rgba(235, 242, 255, .65) !important; }
+body[data-tema="scania"] .valkomst .ios-g b { color: #fff !important; }
+
+/* 10 Ratten (2026-12-03, användaren: "sätt dit en riktig animerad Scania-ratt"): lastbilsratt med tre ekrar, lädergrepp med söm,
+   knappar på ekrarna och Scanias grip i navet. Ringen runt om = körd tid av blocket (ritas fram en gång); ratten svänger mjukt
+   som på en slingrande väg. Bara transform (och ringens streck en gång). */
+.fs-ratt { width: 96px; height: 96px; }
+.fs-ratt svg { transform: none; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0, 8, 24, .25)); }
+.fs-ratt .fs-ratt-bas { stroke-width: 4.5; }
+.fs-ratt .fs-ratt-bage { stroke-width: 4.5; stroke-dasharray: 100; stroke-dashoffset: var(--kvar); animation: fs-ratt-bage 1.4s cubic-bezier(.2, .8, .2, 1) .3s backwards; }
+@keyframes fs-ratt-bage { from { stroke-dashoffset: 100; } }
+.fs-ratt-hjul { transform-origin: 60px 60px; animation: fs-ratt-sving 7s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes fs-ratt-sving { 0%, 100% { transform: rotate(0deg); } 22% { transform: rotate(-14deg); } 40% { transform: rotate(-4deg); } 62% { transform: rotate(10deg); } 80% { transform: rotate(2deg); } }
+.fs-ratt-eker { fill: url(#fs-eker); stroke: rgba(255, 255, 255, .14); stroke-width: .6; }
+.fs-ratt-knapp { fill: #4a5664; stroke: rgba(255, 255, 255, .3); stroke-width: .5; }
+@media (prefers-reduced-motion: reduce) { .fs-ratt-hjul, .fs-ratt .fs-ratt-bage { animation: none; } }
+
+/* 11 Partnerraden i Scanias kort (användaren: "fixa bättre"): en glaskapsel med loggan på en vit platta och namnet bredvid. */
+.sc-partner { display: inline-flex !important; align-items: center; gap: 8px !important; width: fit-content; margin: 2px 0 12px !important; padding: 4px 12px 4px 4px; border-radius: 999px;
+  background: rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 .5px rgba(255, 255, 255, .18); }
+.sc-partner .sc-stsx { height: 30px !important; width: auto; padding: 2px 5px; border-radius: 999px 6px 6px 999px; background: #fff; box-sizing: content-box; }
+.sc-partner small { font: 500 11.5px/1.2 var(--font-brod, Inter, sans-serif) !important; opacity: 1 !important; color: rgba(235, 242, 255, .72); }
+.sc-partner small b { display: block; font-weight: 700; font-size: 12.5px; color: #fff; }
+
+/* 12 Rättat (2026-12-03, användaren: "fixa texterna som jag bad dig om", "snyggare, de ska passa ihop"):
+   titeln har en toningsfyllning (-webkit-text-fill-color) som color inte rår på – vit i båda nivåerna; Scania-kapseln och
+   samarbetskapseln har samma glas, höjd (44 px) och form. */
+body[data-tema="scania"] .valkomst .ios-titel, body[data-tema="scania"] .valkomst .ios-titel-text { color: #fff !important; -webkit-text-fill-color: #fff !important; background: none !important; }
+body[data-tema="scania"] .sc-kort .sc-logor, body[data-tema="scania"] .sc-ark-hjalte .sc-logor, body[data-tema="scania"] .sc-partner {
+  height: 44px; box-sizing: border-box; border-radius: 999px !important; background: rgba(255, 255, 255, .12) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .35), inset 0 0 0 .5px rgba(255, 255, 255, .16), 0 8px 20px -12px rgba(0, 8, 24, .7) !important; }
+body[data-tema="scania"] .sc-kort .sc-logor, body[data-tema="scania"] .sc-ark-hjalte .sc-logor { padding: 0 16px 0 8px !important; gap: 10px; }
+body[data-tema="scania"] .sc-kort .sc-logor .sc-sym, body[data-tema="scania"] .sc-ark-hjalte .sc-logor .sc-sym { height: 30px; }
+body[data-tema="scania"] .sc-partner { padding: 0 16px 0 6px !important; margin-top: 8px !important; }
+body[data-tema="scania"] .sc-partner .sc-stsx { height: 28px !important; padding: 1px 4px; border-radius: 999px; }
+
+/* 13 Samarbetet syns överst på Idag (användaren: "fixa så man märker samarbetet"): Scania × Ski Team Sweden i samma vita kapsel;
+   krysset tänds och Ski Team-loggan glider in en gång. Rutten: etiketterna som kapslar, lastbilen kör in längs sträckan (SMIL)
+   och gungar, partnerraden i samma kapsel som i Scanias kort. */
+.fs-huvud-logga { padding-right: 6px !important; }
+.fs-hl-x { position: relative; width: 12px; height: 12px; flex: none; margin: 0 2px; }
+.fs-hl-x::before, .fs-hl-x::after { content: ''; position: absolute; left: 0; top: 5px; width: 12px; height: 2px; border-radius: 2px; background: #ffcd00; box-shadow: 0 0 0 .5px rgba(4, 30, 66, .25); transform: rotate(45deg) scale(0); animation: fs-hl-x .5s cubic-bezier(.2, 1.5, .4, 1) .9s forwards; }
+.fs-hl-x::after { --r: -45deg; animation-delay: .98s; }
+@keyframes fs-hl-x { to { transform: rotate(var(--r, 45deg)) scale(1); } }
+.fs-huvud-logga .fs-hl-st { height: 30px !important; border-radius: 4px; opacity: 0; transform: translate3d(-8px, 0, 0) scale(.85); animation: fs-hl-in .6s cubic-bezier(.2, 1.3, .4, 1) 1.05s forwards; }
+@keyframes fs-hl-in { to { opacity: 1; transform: none; } }
+/* kartan */
+.fs-etikett rect { fill: rgba(255, 255, 255, .92); stroke: rgba(4, 30, 66, .12); stroke-width: .5; }
+.fs-etikett text { font: 600 8px/1 var(--font-brod, Inter, sans-serif); fill: #0b2347; }
+.fs-nal .fs-etikett text { opacity: 1; }
+.fs-nal[data-nu] .fs-etikett rect { fill: #0b3a7a; stroke: none; } .fs-nal[data-nu] .fs-etikett text { fill: #fff; font-weight: 800; }
+body[data-niva="elit"] .fs-etikett rect { fill: rgba(10, 30, 62, .78); stroke: rgba(255, 255, 255, .16); } body[data-niva="elit"] .fs-etikett text { fill: #e8f0ff; }
+body[data-niva="elit"] .fs-nal[data-nu] .fs-etikett rect { fill: #2f6fd6; }
+.fs-bil-gung { animation: fs-bil-gung .5s ease-in-out infinite alternate; }
+@keyframes fs-bil-gung { to { transform: translate(0, -.6px); } }
+.fs-bil .fs-bil-slap { fill: #fff; stroke: #0b3a7a; stroke-width: .8; } .fs-bil .fs-bil-rand { fill: #ffcd00; stroke: none; }
+.fs-bil .fs-bil-hytt { fill: #0b3a7a; } .fs-bil .fs-bil-ruta { fill: #9cc3ff; } .fs-bil circle { fill: #0d1218; stroke: #8d99a6; stroke-width: .6; }
+.fs-bil-ljus { fill: rgba(255, 236, 170, .55); animation: fs-bil-ljus 2.4s ease-in-out infinite; }
+@keyframes fs-bil-ljus { 50% { opacity: .45; } }
+body[data-niva="elit"] .fs-bil path.fs-bil-hytt { fill: #2f6fd6; }
+/* partnerraden i rutten */
+.fs-partner { display: inline-flex !important; align-items: center; gap: 8px !important; height: 40px; box-sizing: border-box; margin: 6px 0 6px !important; padding: 0 14px 0 5px; border-radius: 999px;
+  background: rgba(4, 30, 66, .06); box-shadow: inset 0 0 0 .5px rgba(4, 30, 66, .14); }
+body[data-niva="elit"] .fs-partner { background: rgba(255, 255, 255, .1); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .3), inset 0 0 0 .5px rgba(255, 255, 255, .16); }
+.fs-partner-logga { height: 26px; width: auto; padding: 1px 4px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(4, 30, 66, .2); }
+.fs-partner small { font: 500 11px/1.2 var(--font-brod, Inter, sans-serif) !important; opacity: .7; }
+.fs-partner small b { display: block; font-size: 12px; font-weight: 700; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .fs-hl-x::before, .fs-hl-x::after, .fs-huvud-logga .fs-hl-st { animation: none; opacity: 1; transform: rotate(var(--r, 45deg)); } .fs-huvud-logga .fs-hl-st { transform: none; } .fs-bil-gung, .fs-bil-ljus { animation: none; } }
+.fs-huvud-logga { max-width: none !important; overflow: visible !important; padding-right: 7px !important; } .fs-huvud-logga .fs-hl-st { height: 28px !important; flex: none; }
+
+/* 15 Ratten, omgång 2 (användaren: "snyggare ratt och tydligare Scania-logo"): silverplatta i navet med kromring och större grip,
+   ekrarna med ljus kromkant, fälgen med glans. */
+.fs-ratt { width: 104px !important; height: 104px !important; }
+.fs-ratt-eker { stroke: rgba(220, 228, 238, .55) !important; stroke-width: .8 !important; }
+.fs-ratt-knapp { fill: #8d99a6 !important; stroke: #fff !important; stroke-width: .4 !important; }
+
+/* 16 Introt, omgång 3 (fsSamarbete, 2026-12-03, användaren: "Scania väger mer på denna appversion", "fixa bättre, ser billigt ut",
+   "man ska märka i färgtemat att Ski Team är med"): Scanias märke stort i mitten (0,3 s), en blå ljusring; Ski Team Sweden glider in i en
+   mjuk båge och dockar som ett mindre märke i nedre hörnet (1,2–2,2 s) med en gul ring – lagets färg. Sedan Scanias ordmärke, "Förarhälsa",
+   "i samarbete med Ski Team Sweden" (gult namn) och längst ned "Byggd av Uperformance · koncept". Klart 3,5 s. Bara transform/opacitet. */
+body[data-tema="scania"] { --fs-guld: #ffcd00; --fs-guld-ljus: #ffe27a; }
+body[data-tema="scania"] .splash-mark { opacity: 0 !important; pointer-events: none; }
+body[data-tema="scania"] .splash-ord { top: calc(42% - 150px) !important; }
+body[data-tema="scania"] .splash-ord > p { display: none; }
+.fsx { display: grid; justify-items: center; }
+.fsx-par { position: relative; width: 112px; height: 112px; margin-bottom: 22px; }
+.fsx-sc { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; opacity: 0; transform: scale(.82);
+  background: radial-gradient(circle at 34% 24%, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 48%), radial-gradient(circle, #123f80, #06193a 72%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 0 0 1px rgba(255, 255, 255, .16), 0 0 0 1px rgba(156, 195, 255, .28), 0 18px 40px -14px rgba(0, 6, 20, .9);
+  animation: fsx-in .9s cubic-bezier(.22, 1, .36, 1) .3s forwards; }
+.fsx-sc img { width: 70px; height: auto; filter: drop-shadow(0 3px 8px rgba(0, 6, 20, .5)); }
+.fsx-st { position: absolute; right: -14px; bottom: -6px; z-index: 2; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px;
+  background: #0a2f6b; box-shadow: 0 0 0 2px #071a38, 0 0 0 3.5px var(--fs-guld), 0 8px 18px -6px rgba(0, 6, 20, .9);
+  opacity: 0; transform: translate3d(-150px, -30px, 0) scale(.7); animation: fsx-dock 1s cubic-bezier(.22, 1, .36, 1) 1.2s forwards; }
+.fsx-st img { width: 40px; height: 40px; object-fit: contain; border-radius: 9px; }
+@keyframes fsx-in { to { opacity: 1; transform: none; } }
+@keyframes fsx-dock { 0% { opacity: 0; transform: translate3d(-150px, -30px, 0) scale(.7); } 30% { opacity: 1; } 55% { transform: translate3d(-40px, -26px, 0) scale(.95); } 100% { opacity: 1; transform: none; } }
+.fsx-glod { position: absolute; left: 50%; top: 50%; width: 260px; height: 260px; margin: -130px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(70, 130, 240, .42), rgba(70, 130, 240, 0)); animation: fsx-glod 1.4s ease-out .3s forwards; }
+.fsx-glod::after { content: ''; position: absolute; inset: 22%; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side at 70% 72%, rgba(255, 205, 0, .4), rgba(255, 205, 0, 0));
+  animation: fsx-tona 1.2s ease-out 1.95s forwards; }
+@keyframes fsx-glod { to { opacity: 1; } }
+@keyframes fsx-tona { 40% { opacity: 1; } to { opacity: .55; } }
+.fsx-ring { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0; box-shadow: 0 0 0 1.5px rgba(156, 195, 255, .7);
+  animation: fsx-ring 1.6s cubic-bezier(.2, .7, .3, 1) .75s; }
+.fsx-ring-guld { left: auto; top: auto; right: -14px; bottom: -6px; width: 46px; height: 46px; border-radius: 13px; box-shadow: 0 0 0 1.5px var(--fs-guld-ljus);
+  animation-delay: 2s; animation-duration: 1.2s; }
+@keyframes fsx-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+.fsx-ord { width: 168px; height: auto; opacity: 0; transform: translate3d(0, 10px, 0); animation: fsx-in .8s cubic-bezier(.22, 1, .36, 1) 2.15s forwards; }
+.fsx-titel { margin-top: 10px; font: 600 15px/1 var(--font-rubrik, -apple-system, Inter, sans-serif); letter-spacing: .34em; margin-right: -.34em; text-transform: uppercase; color: #c9dcff;
+  opacity: 0; transform: translate3d(0, 8px, 0); animation: fsx-in .8s cubic-bezier(.22, 1, .36, 1) 2.35s forwards; }
+.fsx-med { display: flex; align-items: center; gap: 10px; margin-top: 18px; opacity: 0; transform: translate3d(0, 8px, 0); animation: fsx-in .8s cubic-bezier(.22, 1, .36, 1) 2.6s forwards; }
+.fsx-med span { font: 500 12.5px/1 var(--font-brod, -apple-system, Inter, sans-serif); color: rgba(225, 235, 255, .72); white-space: nowrap; }
+.fsx-med b { font-weight: 700; color: var(--fs-guld-ljus); }
+.fsx-med i { width: 22px; height: 1px; background: linear-gradient(90deg, rgba(255, 226, 122, 0), rgba(255, 226, 122, .7)); } .fsx-med i:last-child { transform: scaleX(-1); }
+.fsx-av { position: fixed; left: 0; right: 0; bottom: 172px; display: flex; align-items: center; justify-content: center; gap: 7px; z-index: 2;
+  opacity: 0; animation: fsx-tona2 .9s ease-out 2.95s forwards; }
+.fsx-av small { font: 500 11px/1 var(--font-brod, -apple-system, Inter, sans-serif); color: rgba(225, 235, 255, .55); }
+.fsx-av svg { width: 92px; height: 20px; color: rgba(255, 255, 255, .85); }
+@keyframes fsx-tona2 { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fsx-sc, .fsx-st, .fsx-ord, .fsx-titel, .fsx-med, .fsx-av, .fsx-glod { animation: none !important; opacity: 1; transform: none; } .fsx-ring { display: none; } }
+
+/* 17 Ski Team Swedens gula färg som accent i Scanias tema (användaren: "man ska märka i färgtemat att Ski Team är med" – men Scania väger
+   mest): en tunn blå–gul linje under Idag-hjälten, rutten markerar nästa stopp och lastbilen i gult, partnernamnen i guld på mörkt. */
+body[data-tema="scania"] .fs-hero::before { content: ''; position: absolute; left: 20px; right: 20px; bottom: 0; height: 2px; z-index: 2; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(47, 111, 214, 0), #2f6fd6 30%, var(--fs-guld) 70%, rgba(255, 205, 0, 0)); opacity: .8; }
+body[data-tema="scania"] .fs-nal[data-nu] .fs-etikett rect { stroke: var(--fs-guld); stroke-width: 1.2; }
+body[data-tema="scania"] .fs-nal-puls { fill: rgba(255, 205, 0, .35); }
+body[data-niva="elit"] .fs-partner small b, body[data-tema="scania"] .valkomst .fs-partner small b { color: var(--fs-guld-ljus); }
+.splash-ord .fsx-av svg { clip-path: none !important; animation: none !important; opacity: 1 !important; width: 92px; height: 20px; }
+
+/* 18 "Byggt av Uperformance" i introt (användaren: "man ska se Uperformance-loggan mera och snyggare animeringar"): loggan i full
+   storlek i en glaskapsel med mintkant, glider upp och skalas in (3,0 s), ett ljussvep drar över den (3,6 s). */
+.fsx-av { bottom: 168px; flex-direction: column; gap: 10px; opacity: 1; animation: none; }
+.fsx-av > small { font: 600 10.5px/1 var(--font-brod, -apple-system, Inter, sans-serif); letter-spacing: .22em; margin-right: -.22em; text-transform: uppercase; color: rgba(214, 228, 255, .6);
+  opacity: 0; transform: translate3d(0, 6px, 0); animation: fsx-in .7s cubic-bezier(.22, 1, .36, 1) 2.9s forwards; }
+.fsx-av-kapsel { position: relative; display: grid; place-items: center; padding: 11px 22px; border-radius: 999px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .04)), rgba(4, 22, 50, .55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 0 0 1px rgba(126, 224, 195, .3), 0 12px 30px -12px rgba(0, 6, 20, .9), 0 0 30px -8px rgba(126, 224, 195, .45);
+  opacity: 0; transform: translate3d(0, 12px, 0) scale(.92); animation: fsx-in .9s cubic-bezier(.22, 1, .36, 1) 3.05s forwards; }
+.splash-ord .fsx-av-kapsel svg { width: 176px !important; height: 38px !important; color: #fff; filter: drop-shadow(0 0 10px rgba(126, 224, 195, .35)); }
+.fsx-av-kapsel i { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent); transform: translate3d(-120%, 0, 0) skewX(-18deg);
+  animation: fsx-svep 1.1s cubic-bezier(.45, 0, .2, 1) 3.6s forwards; }
+@keyframes fsx-svep { to { transform: translate3d(320%, 0, 0) skewX(-18deg); } }
+@media (prefers-reduced-motion: reduce) { .fsx-av > small, .fsx-av-kapsel { animation: none !important; opacity: 1; transform: none; } .fsx-av-kapsel i { display: none; } }
+
+/* 19 Välkommen (användaren: "fixa om bättre"): överst Scania × Ski Team Sweden i en glaskapsel (Scania först och störst), raden
+   "Koncept" till höger; under texten en egen rad: Ski Team Sweden × Scania · konceptförslag byggt av Uperformance (loggan). */
+.fs-v-marke { padding: 0 !important; background: none !important; box-shadow: none !important; }
+.fs-v-par { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 7px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05)), rgba(4, 22, 50, .5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .12), 0 10px 24px -12px rgba(0, 6, 20, .8); }
+.fs-v-par img { height: 26px !important; width: auto; } .fs-v-par .fs-v-ord { height: 13px !important; }
+.fs-v-par .fs-v-st { height: 26px !important; border-radius: 5px; box-shadow: 0 0 0 1.5px rgba(255, 205, 0, .8); }
+.fs-v-x { position: relative; width: 9px; height: 9px; flex: none; margin: 0 1px; }
+.fs-v-x::before, .fs-v-x::after { content: ''; position: absolute; left: 0; top: 3.6px; width: 9px; height: 1.8px; border-radius: 2px; background: #ffcd00; transform: rotate(45deg); }
+.fs-v-x::after { transform: rotate(-45deg); }
+.fs-v-av { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 18px !important; }
+.fs-v-av span { font: 700 11px/1 var(--font-brod, -apple-system, Inter, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #ffe27a; }
+.fs-v-av span i { font-style: normal; color: rgba(255, 255, 255, .55); margin: 0 3px; }
+.fs-v-av small { font: 500 11px/1 var(--font-brod, -apple-system, Inter, sans-serif); color: rgba(214, 228, 255, .6); }
+.fs-v-av svg { width: 132px; height: 28px; color: #fff; filter: drop-shadow(0 0 8px rgba(126, 224, 195, .3)); }
+/* 20 Uperformance-loggan hel (användaren: "så Uperformance-loggan syns hel och inte kapad"): hela symbolen (viewBox 0 0 1274.2 395,
+   förhållandet 3,23) – ringen runt U:et klipptes förut upptill och nedtill. */
+.splash-ord .fsx-av-kapsel svg { width: 168px !important; height: 52px !important; }
+.fsx-av-kapsel { padding: 10px 26px; }
+.fs-v-av svg { width: 126px; height: 39px; }
+/* jämnare luft mellan paret och "byggt av", och ett lugnt andetag i Scanias sken när allt landat */
+body[data-tema="scania"] .splash-ord { top: calc(44% - 128px) !important; }
+.fsx-av { bottom: 186px; }
+.fsx-par::before { content: ''; position: absolute; inset: -18px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(110, 160, 255, .35), rgba(110, 160, 255, 0)); animation: fsx-andas 3.2s ease-in-out 1.4s infinite; }
+@keyframes fsx-andas { 0%, 100% { opacity: .2; transform: scale(.94); } 50% { opacity: .9; transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .fsx-par::before { animation: none; } }
+
+/* 21 Frågan "Har du ont?" (användaren skickade bilden där förarens fyra förifyllda besvär låg under "Klart – nästa"): brickorna
+   står på EN rad som rullar i sidled (tonas i kanterna), tätare brickor, och luft ovanför knappen. */
+body[data-tema="scania"] .fraga[data-fraga="4"] .ont-lista { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none;
+  margin: 10px calc(var(--sida, 20px) * -1) 14px; padding: 2px var(--sida, 20px) 4px; scroll-padding: 0 var(--sida, 20px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent); }
+body[data-tema="scania"] .fraga[data-fraga="4"] .ont-lista::-webkit-scrollbar { display: none; }
+body[data-tema="scania"] .fraga[data-fraga="4"] .ont-chip { flex: none; min-height: 32px; font-size: .78rem; }
+body[data-tema="scania"] .fraga-skarm .fraga-fot { padding-top: 12px !important; }
+
+/* 22 Ruttarket i iOS-stil (2026-12-03, användaren: "gör den lite snyggare och inga buggar"): talen som iOS-widgetar (etiketten överst,
+   siffran stor, nivån på en rad), mätaren "Mot Rastmästare 150 / 300 p", stoppen som en grupperad lista med en linje mellan skyltarna. */
+.fs-tal2 { gap: 8px !important; margin: 8px 0 12px !important; }
+.fs-tal2 > div { display: flex !important; flex-direction: column; justify-content: space-between; gap: 6px !important; min-height: 64px; padding: 10px 12px !important; border-radius: 16px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .06)) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 .5px rgba(255, 255, 255, .16) !important; }
+.fs-tal2 small { order: 0; font: 600 11px/1 var(--font-brod, -apple-system, Inter, sans-serif) !important; letter-spacing: .02em; opacity: .7 !important; }
+.fs-tal2 b { order: 1; font: 700 24px/1 var(--font-siffror, ui-rounded, -apple-system, sans-serif) !important; letter-spacing: -.02em; }
+.fs-tal2 b i { font-style: normal; font-size: 15px; opacity: .55; margin-left: 1px; }
+.fs-tal2 .fs-tal-ord { font: 700 14px/1.15 var(--font-brod, -apple-system, Inter, sans-serif) !important; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.fs-niva-rad { display: grid; gap: 7px; }
+.fs-niva-rad > div:first-child { display: flex; justify-content: space-between; font: 600 12px/1 var(--font-brod, -apple-system, Inter, sans-serif); }
+.fs-niva-rad > div:first-child span:first-child { opacity: .75; }
+.fs-niva-rad .fs-matare { height: 5px; background: rgba(255, 255, 255, .14); }
+.fs-niva-rad .fs-matare i { background: linear-gradient(90deg, #4f8dff, #a9c8ff); border-radius: inherit; transform-origin: left; animation: fs-matare-in .9s cubic-bezier(.22, 1, .36, 1) .2s both; }
+@keyframes fs-matare-in { from { transform: scaleX(0); } }
+/* regler: iOS-kapslar med grå fyllnad */
+.fs-regler span { font: 500 12.5px/1 var(--font-brod, -apple-system, Inter, sans-serif) !important; padding: 8px 12px !important; background: rgba(127, 140, 160, .14) !important; }
+/* stoppen: EN grupperad lista, tunna avdelare, linje mellan skyltarna */
+.fs-stopp { gap: 0 !important; border-radius: 18px; overflow: hidden; background: rgba(127, 140, 160, .1); box-shadow: inset 0 0 0 .5px rgba(127, 140, 160, .22); }
+.fs-stopp-rad { position: relative; padding: 14px 14px 14px 14px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+.fs-stopp-rad + .fs-stopp-rad::before { content: ''; position: absolute; left: 58px; right: 0; top: 0; height: .5px; background: rgba(127, 140, 160, .3); }
+.fs-stopp-rad::after { content: ''; position: absolute; left: 29px; top: 46px; bottom: -14px; width: 2px; border-radius: 2px; background: rgba(127, 140, 160, .3); z-index: 0; }
+.fs-stopp-rad:last-child::after { display: none; }
+.fs-stopp-rad[data-klar]::after { background: linear-gradient(180deg, #4f8dff, rgba(79, 141, 255, .35)); }
+.fs-stopp-rad[data-nu] { background: rgba(79, 141, 255, .1) !important; }
+.fs-stopp-rad[data-nu] .fs-skylt { box-shadow: inset 0 0 0 2px #fff, 0 0 0 1px #0b4fa8, 0 0 0 5px rgba(79, 141, 255, .3) !important; }
+.fs-skylt { position: relative; z-index: 1; width: 32px !important; height: 32px !important; border-radius: 9px !important; }
+.fs-stopp-huvud { gap: 12px !important; align-items: center !important; }
+.fs-stopp-huvud b { font: 600 16px/1.2 var(--font-rubrik, -apple-system, Inter, sans-serif); }
+.fs-stopp-huvud small { font-size: 12.5px !important; line-height: 1.35; opacity: .65 !important; }
+.fs-stopp-p { align-self: flex-start; font: 600 13px/1 var(--font-siffror, ui-rounded, sans-serif) !important; padding: 5px 9px; border-radius: 999px; background: rgba(79, 141, 255, .14); }
+.fs-stopp-handling { margin: 12px 0 0 44px !important; }
+.fs-checka { padding: 10px 16px !important; font-size: 13.5px !important; background: linear-gradient(180deg, #4f8dff, #1f5fd0) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 6px 16px -8px rgba(31, 95, 208, .9); }
+.fs-incheckad { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px 6px 8px !important; color: #34c759 !important; background: rgba(52, 199, 89, .14) !important; }
+.fs-incheckad svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.fs-ov { padding: 8px 12px !important; font-size: 12.5px !important; }
+.fs-ov[aria-pressed="true"] { background: #2f6fd6 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); }
+@media (prefers-reduced-motion: reduce) { .fs-niva-rad .fs-matare i { animation: none; } }
+
+/* 23 Introt, omgång 4 (2026-12-03, användaren: "lyxigare, mjukare, logorna ska röra sig mjukt och fint och inte stanna upp"):
+   längre och mjukare entréer, Ski Team dockar i en rund båge; när allt landat slutar inget röra sig – paret svävar (6 s), en tunn
+   ljusbåge glider runt Scanias märke (7 s), Ski Team-märket vaggar i otakt (5 s), ljussvep över ordmärket och Uperformance-kapseln
+   med jämna mellanrum. Bara transform/opacitet; reducerad rörelse = stilla. */
+.fsx-sc { transform: scale(.88); animation: fsx-in 1.3s cubic-bezier(.16, 1, .3, 1) .25s forwards; overflow: hidden; }
+.fsx-st { animation: fsx-dock2 1.6s cubic-bezier(.45, 0, .15, 1) 1s forwards; }
+@keyframes fsx-dock2 {
+  0% { opacity: 0; transform: translate3d(-170px, -70px, 0) scale(.6) rotate(-12deg); }
+  20% { opacity: 1; }
+  45% { transform: translate3d(-110px, 10px, 0) scale(.82) rotate(-6deg); }
+  72% { transform: translate3d(-30px, 18px, 0) scale(.98) rotate(2deg); }
+  88% { transform: translate3d(2px, 2px, 0) scale(1.03) rotate(0deg); }
+  100% { opacity: 1; transform: none; } }
+.fsx-par { animation: fsx-svava 6s ease-in-out 2.6s infinite; }
+@keyframes fsx-svava { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -6px, 0); } }
+.fsx-st-inne { display: grid; place-items: center; width: 100%; height: 100%; animation: fsx-vagga 5s ease-in-out 2.6s infinite; }
+@keyframes fsx-vagga { 0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); } 30% { transform: rotate(-3deg) translate3d(0, 1px, 0); } 70% { transform: rotate(2.5deg) translate3d(0, -1px, 0); } }
+/* ljusbågen runt Scanias märke: målas en gång, vrids */
+.fsx-glans { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: conic-gradient(from 0deg, rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, 0) 250deg, rgba(169, 200, 255, .55) 320deg, #fff 352deg, rgba(255, 255, 255, 0) 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  animation: fsx-tona2 1.2s ease-out 1.1s forwards, fsx-varv 7s linear 1.1s infinite; }
+@keyframes fsx-varv { to { transform: rotate(360deg); } }
+/* glöden andas långsamt */
+.fsx-glod { animation: fsx-glod 1.6s ease-out .25s forwards, fsx-glod-andas 6s ease-in-out 2.6s infinite; }
+@keyframes fsx-glod-andas { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+/* Scanias ordmärke med ljussvep (masken är ordmärket självt) */
+.fsx-ord-ram { position: relative; display: block; width: 168px; }
+.fsx-ord-ram .fsx-ord { display: block; animation: fsx-in 1.1s cubic-bezier(.16, 1, .3, 1) 2.05s forwards; }
+.fsx-ord-ljus { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask: url(../partner/scania/scania-ord-vit.svg) center / 100% 100% no-repeat; mask: url(../partner/scania/scania-ord-vit.svg) center / 100% 100% no-repeat; }
+.fsx-ord-ljus i { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(100deg, transparent, rgba(169, 200, 255, .95), #fff, rgba(169, 200, 255, .95), transparent);
+  transform: translate3d(-110%, 0, 0); animation: fsx-ordsvep 4.8s cubic-bezier(.45, 0, .2, 1) 2.7s infinite; }
+@keyframes fsx-ordsvep { 0% { transform: translate3d(-110%, 0, 0); } 32%, 100% { transform: translate3d(260%, 0, 0); } }
+.fsx-titel { animation-duration: 1.1s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+.fsx-med { animation-duration: 1.1s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+/* Uperformance-kapseln: svepet återkommer, kanten andas, loggan svävar lätt */
+.fsx-av-kapsel { animation: fsx-in 1.2s cubic-bezier(.16, 1, .3, 1) 3s forwards; }
+.fsx-av-kapsel::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .3;
+  box-shadow: inset 0 0 0 1px rgba(126, 224, 195, .7), 0 0 24px -4px rgba(126, 224, 195, .6); animation: fsx-kant 4s ease-in-out 3.6s infinite; }
+@keyframes fsx-kant { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
+.fsx-av-kapsel i { animation: fsx-ordsvep 5.2s cubic-bezier(.45, 0, .2, 1) 3.6s infinite; }
+.splash-ord .fsx-av-kapsel svg { animation: fsx-svava 5s ease-in-out 3.8s infinite !important; }
+@media (prefers-reduced-motion: reduce) { .fsx-par, .fsx-st-inne, .fsx-glans, .fsx-ord-ljus i, .fsx-av-kapsel::after, .fsx-av-kapsel i, .fsx-glod { animation: none !important; }
+  .splash-ord .fsx-av-kapsel svg { animation: none !important; } .fsx-glans { opacity: 0; } .fsx-ord-ram .fsx-ord { animation: none; opacity: 1; transform: none; } }
+
+/* 25 Ski Team-märket stannade upp (användaren: "Ski Team-loggan stannar upp ibland"): dockningen var keyframes i fyra steg, och varje
+   steg bromsade till noll – nu en rörelse per egenskap (translate i sidled på .fsx-st, i höjdled på .fsx-st-inne, rotate, scale) med var
+   sin mjuka kurva = en jämn båge utan stopp. Efteråt pendlar vaggningen (rotate) och svävandet (bilden) fram och tillbaka (alternate). */
+html body[data-tema="scania"] .fsx-st { transform: none !important; opacity: 0;
+  animation: fsx-st-op .6s ease-out 1s forwards, fsx-st-x 1.8s cubic-bezier(.25, 1, .5, 1) 1s both, fsx-st-r 1.8s cubic-bezier(.34, 1.35, .64, 1) 1s both, fsx-st-s 1.8s cubic-bezier(.34, 1.45, .64, 1) 1s both !important; }
+@keyframes fsx-st-op { to { opacity: 1; } }
+@keyframes fsx-st-x { from { translate: -170px 0; } to { translate: 0 0; } }
+@keyframes fsx-st-r { from { rotate: -16deg; } to { rotate: 0deg; } }
+@keyframes fsx-st-s { from { scale: .55; } to { scale: 1; } }
+html body[data-tema="scania"] .fsx-st-inne { animation: fsx-st-y 1.8s cubic-bezier(.45, 0, .2, 1) 1s both, fsx-vagga2 3.8s ease-in-out 2.8s infinite alternate both !important; }
+@keyframes fsx-st-y { from { translate: 0 -80px; } to { translate: 0 0; } }
+@keyframes fsx-vagga2 { from { rotate: 0deg; } to { rotate: 5deg; } }
+html body[data-tema="scania"] .fsx-st-inne img { animation: fsx-flyt 2.6s ease-in-out 2.8s infinite alternate; }
+@keyframes fsx-flyt { from { translate: 0 0; } to { translate: 0 -5px; } }
+@media (prefers-reduced-motion: reduce) { html body[data-tema="scania"] .fsx-st, html body[data-tema="scania"] .fsx-st-inne, html body[data-tema="scania"] .fsx-st-inne img { animation: none !important; opacity: 1; } }
+
+/* 24 Plusknappen som Scanias emblem (användaren: "knappen ska kännas som Scania", sedan "fixa designbuggen och så knappen ser ut som
+   deras logotyp"): en mörkblå platta med en tunn silverkant och Scanias symbol (griffen) i mitten; pluset är en liten vit bricka i
+   nedre hörnet. Flikradens egen ring och snurrande glans är avstängda här – de gav en grå skära i kanten. */
+html body[data-tema="scania"] .app .flikrad .flik-plus { border: 0 !important; color: #0b3a7a !important;
+  background: url(../partner/scania/scania-symbol.svg) center 46% / 34px auto no-repeat, radial-gradient(circle at 50% 30%, #1b4a99 0%, #0b2a5e 55%, #041a3d 100%) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(214, 222, 232, .75), inset 0 1px 0 2px rgba(255, 255, 255, .12), inset 0 -6px 12px rgba(0, 8, 24, .45), 0 0 0 4px var(--lg-yta-tat, rgba(8, 18, 38, .7)), 0 12px 24px -10px rgba(2, 14, 36, .9) !important; }
+html body[data-tema="scania"] .app .flikrad .flik-plus::after { display: none !important; }
+html body[data-tema="scania"] .app .flikrad .flik-plus::before { background: radial-gradient(circle, rgba(79, 141, 255, .35), rgba(79, 141, 255, 0) 66%) !important; }
+html body[data-tema="scania"] .app .flikrad .flik-plus svg { position: absolute !important; right: -3px; bottom: -3px; width: 20px !important; height: 20px !important; padding: 3px; box-sizing: border-box;
+  border-radius: 50%; background: #fff; color: #0b3a7a; filter: none !important; box-shadow: 0 0 0 2px #0b2a5e, 0 2px 6px rgba(0, 8, 24, .5); }
+html body[data-tema="scania"] .app .flikrad .flik-plus svg use { stroke-width: 3.4 !important; }
+
+/* 26 Längdlandslaget med namn (användaren: "lägg med längdlandslaget i animeringen i introt och i appen"): i introt "i samarbete med
+   Längdlandslaget" och en rad med Skidförbundets logga + "Ski Team Sweden · längd"; på Idag en rad under loggkapseln. */
+.fsx-lag { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; opacity: 0; transform: translate3d(0, 8px, 0);
+  animation: fsx-in 1.1s cubic-bezier(.16, 1, .3, 1) 2.85s forwards; }
+.fsx-lag img { height: 20px; width: auto; opacity: .9; }
+.fsx-lag span { font: 600 10.5px/1 var(--font-brod, -apple-system, Inter, sans-serif); letter-spacing: .16em; text-transform: uppercase; color: rgba(214, 228, 255, .62); }
+body[data-tema="scania"] .valkomst-text .fs-hl-lag { display: flex; align-items: center; gap: 7px; width: fit-content; margin: 8px 0 2px; padding: 5px 11px 5px 7px; border-radius: 999px;
+  font: 500 12px/1 var(--font-brod, -apple-system, Inter, sans-serif); color: rgba(235, 242, 255, .82);
+  background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 .5px rgba(255, 205, 0, .45); animation: fsx-in .9s cubic-bezier(.16, 1, .3, 1) .4s both; }
+body[data-tema="scania"] .valkomst-text .fs-hl-lag img { height: 16px; width: auto; }
+body[data-tema="scania"] .valkomst-text .fs-hl-lag b { font-weight: 700; color: #ffe27a; }
+@keyframes fsx-in-fran { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
+@media (prefers-reduced-motion: reduce) { .fsx-lag, .fs-hl-lag { animation: none !important; opacity: 1; transform: none; } }
+
+/* 27 Plusknappen, omgång 3 (användaren: "snyggare, smartare, inga buggar"): en silvervit platta som Scanias emblem på grillen, symbolen
+   i mitten (hög kontrast mot den mörka flikraden), pluset som en liten Scania-blå bricka med vit kant utanför griffen. Tryck: plattan
+   trycks ned och pluset vrids. */
+html body[data-tema="scania"] .app .flikrad .flik-plus {
+  background: url(../partner/scania/scania-symbol.svg) center 47% / 31px auto no-repeat, radial-gradient(circle at 50% 28%, #ffffff 0%, #eef2f6 45%, #c9d3df 100%) !important;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -3px 6px rgba(80, 96, 116, .35), inset 0 0 0 1px rgba(150, 162, 178, .6), 0 0 0 4px var(--lg-yta-tat, rgba(8, 18, 38, .7)), 0 10px 22px -8px rgba(2, 14, 36, .85) !important; }
+html body[data-tema="scania"] .app .flikrad .flik-plus svg { right: -4px; bottom: -4px; width: 21px !important; height: 21px !important; padding: 4px;
+  background: linear-gradient(180deg, #2f6fd6, #0b3a7a); color: #fff; box-shadow: 0 0 0 2px #fff, 0 3px 8px rgba(0, 8, 24, .45); transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+html body[data-tema="scania"] .app .flikrad .flik-plus svg use { stroke-width: 3 !important; }
+html body[data-tema="scania"] .app .flikrad .flik-plus:active svg { transform: rotate(90deg) scale(.9); }
+/* Skidförbundets logga syns för smått på Idag (Ski Team-loggan står redan i kapseln) – bara texten där, större logga i introt */
+body[data-tema="scania"] .valkomst-text .fs-hl-lag img { display: none; }
+body[data-tema="scania"] .valkomst-text .fs-hl-lag { padding: 6px 12px; }
+.fsx-lag img { height: 26px; }
+
+/* 28 Samarbetsraden på Idag, omgång 2 (användaren: "fixa bättre"): luft mot datumet, en blågul prick som andas, dämpad inledning och
+   namnet i vitt – guldet bara i pricken och en hårfin kant. Höjden 26 px, vänsterkanten i linje med datumet och titeln. */
+body[data-tema="scania"] .valkomst-text .fs-hl-lag { display: inline-flex; align-items: center; gap: 6px; height: 26px; margin: 10px 0 14px; padding: 0 12px 0 8px;
+  font: 500 12px/1 var(--font-brod, -apple-system, Inter, sans-serif); letter-spacing: -.005em; color: rgba(225, 234, 250, .66);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .05)); border-radius: 999px;
+  box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .22), inset 0 0 0 .5px rgba(255, 255, 255, .12), 0 4px 14px -6px rgba(0, 0, 0, .5);
+  -webkit-font-smoothing: antialiased; }
+body[data-tema="scania"] .valkomst-text .fs-hl-lag b { font-weight: 650; color: #fff; letter-spacing: -.01em; }
+body[data-tema="scania"] .fs-hl-flagga { position: relative; width: 12px; height: 12px; flex: none; border-radius: 50%; margin-right: 1px;
+  background: linear-gradient(135deg, #1f6fe0 0 48%, #ffcd00 52% 100%); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .18); }
+body[data-tema="scania"] .fs-hl-flagga::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 205, 0, .55);
+  opacity: 0; animation: fs-hl-puls 3.2s cubic-bezier(.2, .7, .3, 1) 1.4s infinite; }
+@keyframes fs-hl-puls { 0% { opacity: .9; transform: scale(.7); } 70%, 100% { opacity: 0; transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { body[data-tema="scania"] .fs-hl-flagga::after { animation: none; } }
+
+/* 29 Skärpa (användaren: "krisp 4k-känsla"): text och loggor renderas skarpt, bilder skalas med hög kvalitet */
+body[data-tema="scania"] { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+body[data-tema="scania"] img { image-rendering: auto; }

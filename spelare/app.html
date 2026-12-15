@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Spelarvyn · Hälsoutveckling · Uperformance</title>
+<meta name="theme-color" content="#0b1520">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/typsnitt/typsnitt.css?v=1">
+<link rel="stylesheet" href="kropp.css?v=1">
+<link rel="stylesheet" href="intro.css?v=1">
+<style>
+/* Spelarvyn som mobilapp (2026-12-15, användaren: "fixa den så den ser ut som de andra, den nya avataren, som en fotbollsspelare, allt ser
+   buggat ut, en ny iPhone som de andra"). Ersätter webbsidan app/ i showcasen – app/ är orörd. Samma exempeldata som app/app.js (påhittad
+   spelare, inga riktiga mätvärden). 3D-kroppen är hälsoappens avatar (kropp.js) i fotbollsställ (tillbehor: 'fotboll').
+   EN scen (.scen) ligger först i rullytan och delas av Översikt och Kropp; på Profil och Mätningar fälls den ihop och pausas.
+   Styrs av showcasen med postMessage { up: 'om' } och { up: 'flik', v }. */
+:root { --ink: #0b1520; --ink-2: #101d2b; --text: #f6f4ef; --text-2: rgba(246, 244, 239, .68); --text-3: rgba(246, 244, 239, .46);
+  --mint: #7ee0c3; --is: #a7d2ff; --gul: #f0b545; --rod: #ef7a66; --kant: rgba(246, 244, 239, .1);
+  --yta: rgba(246, 244, 239, .06); --topp: max(env(safe-area-inset-top, 0px), 54px); --botten: max(env(safe-area-inset-bottom, 0px), 18px);
+  --ios: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', sans-serif; --rubrik: 'SF Pro Display', -apple-system, BlinkMacSystemFont, Inter, Poppins, sans-serif;
+  --siffror: ui-rounded, 'SF Pro Rounded', var(--rubrik); --fjader: cubic-bezier(.32, .72, 0, 1); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color-scheme: dark; }
+body { font: 400 15px/1.45 var(--ios); color: var(--text); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+button { all: unset; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+svg { display: block; }
+.ik { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; border-radius: 12px; }
+
+.app { position: fixed; inset: 0; overflow: hidden; background:
+  radial-gradient(90% 46% at 50% 0%, rgba(58, 169, 201, .28), transparent 70%), radial-gradient(70% 40% at 100% 100%, rgba(126, 224, 195, .1), transparent 70%), var(--ink); }
+.rull { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; padding-bottom: calc(var(--botten) + 96px); }
+.rull::-webkit-scrollbar { display: none; }
+
+/* Toppraden: märket och Prototyp */
+.huvud { position: absolute; z-index: 6; left: 0; right: 0; top: 0; height: calc(var(--topp) + 44px); padding: var(--topp) 18px 0; display: flex; align-items: center; justify-content: space-between; pointer-events: none;
+  background: linear-gradient(rgba(11, 21, 32, .97) 62%, rgba(11, 21, 32, .7) 82%, transparent); opacity: var(--huvud, 0); transition: opacity .25s; }
+.huvud > * { opacity: 1; }
+.huvud-ton { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: calc(var(--topp) + 56px); pointer-events: none; opacity: 0; transition: opacity .25s; background: linear-gradient(rgba(11, 21, 32, .97) 64%, rgba(11, 21, 32, .7) 84%, transparent); }
+.app[data-rullad] .huvud-ton, .app:is([data-flik="profil"], [data-flik="matningar"]) .huvud-ton { opacity: 1; }
+.huvud svg.logga { height: 26px; width: auto; color: #fff; }
+.proto { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px; font: 600 11px/1 var(--ios); color: var(--text-2); background: rgba(246, 244, 239, .08); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .18); }
+.proto i { width: 6px; height: 6px; border-radius: 50%; background: var(--gul); }
+
+/* Scenen med 3D-spelaren */
+.scen { position: relative; height: 420px; transition: height .55s var(--fjader), opacity .35s; overflow: hidden; }
+.app[data-flik="kropp"] .scen { height: 560px; }
+.app:is([data-flik="profil"], [data-flik="matningar"]) .scen { height: calc(var(--topp) + 52px); opacity: 0; pointer-events: none; }
+.scen-kropp { position: absolute; inset: calc(var(--topp) + 26px) 0 0; }
+.scen::before { content: ''; position: absolute; left: 50%; bottom: 18px; width: 300px; height: 300px; margin-left: -150px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(126, 224, 195, .16), transparent 70%); }
+.scen::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; pointer-events: none; background: linear-gradient(transparent, var(--ink)); }
+.app[data-flik="kropp"] .scen::after { height: 40px; }
+.namn { padding: 2px 18px 10px; }
+.app:not([data-flik="oversikt"]) .namn { display: none; }
+/* på Översikt är spelaren en bild – etiketterna visas på Kropp */
+.app[data-flik="oversikt"] :is(.kr-chip, .kr-ledare, .kr-etiketter) { display: none !important; }
+.scen::after { height: 60px; }
+.ogon { font: 600 11.5px/1.2 var(--ios); color: var(--mint); letter-spacing: .02em; }
+.namn h1 { margin: 5px 0 10px; font: 700 32px/1.04 var(--rubrik); letter-spacing: -.025em; }
+.namn h1 em { font-style: normal; color: var(--mint); }
+.brickor { display: flex; flex-wrap: wrap; gap: 6px; }
+.bricka { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 99px; font: 600 11.5px/1 var(--ios); background: rgba(246, 244, 239, .07); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .2); }
+.bricka b { font: 700 12px/1 var(--siffror); color: var(--mint); }
+.tips { position: absolute; z-index: 2; left: 50%; bottom: 14px; translate: -50% 0; padding: 7px 12px; border-radius: 99px; font: 500 11.5px/1 var(--ios); color: var(--text-2); background: rgba(11, 21, 32, .6); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16); white-space: nowrap; opacity: 0; transition: opacity .4s .3s; pointer-events: none; }
+.app[data-flik="kropp"] .tips { opacity: 1; }
+
+/* Vyn */
+.vy { padding: 6px 16px 0; display: grid; gap: 12px; }
+.vy > * { opacity: 0; transform: translate3d(var(--fran, 0px), 18px, 0) scale(.985); transition: opacity .5s ease var(--vanta, 0ms), transform .65s var(--fjader) var(--vanta, 0ms); }
+.vy > [data-syns], .vy[data-tyst] > * { opacity: 1; transform: none; } .vy[data-tyst] > * { transition: none; }
+.stor { margin: 2px 2px 2px; font: 700 30px/1.08 var(--rubrik); letter-spacing: -.022em; }
+.under { margin: -6px 2px 4px; color: var(--text-2); font-size: 13.5px; }
+h2 { margin: 12px 2px 0; font: 600 13px/1.2 var(--ios); color: var(--text-2); }
+.kort { border-radius: 24px; padding: 16px; background: linear-gradient(160deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .035)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 .5px rgba(255, 255, 255, .12); }
+.kort h3 { margin: 0; font: 600 12px/1.2 var(--ios); color: var(--text-3); letter-spacing: .02em; }
+
+/* Dale Reese Index: ringen */
+.dri { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; }
+.ring { position: relative; width: 132px; height: 132px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 11; stroke-linecap: round; }
+.ring .spar { stroke: rgba(246, 244, 239, .09); }
+.ring .varde { stroke: url(#rg); stroke-dasharray: 339.3; stroke-dashoffset: 339.3; transition: stroke-dashoffset 1.3s var(--fjader) .15s; }
+.ring .p50 { stroke: var(--rod); stroke-width: 15; stroke-dasharray: 2 337.3; stroke-linecap: butt; transition: stroke-dashoffset .6s var(--fjader); }
+.ring-tal { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring-tal strong { font: 700 36px/1 var(--siffror); letter-spacing: -.02em; }
+.ring-tal small { font: 500 11px/1.3 var(--ios); color: var(--text-3); }
+.dri p { margin: 6px 0 10px; font-size: 13px; color: var(--text-2); line-height: 1.4; }
+.dri p b { color: var(--text); font-weight: 600; }
+.forkl { display: flex; gap: 12px; font: 500 11px/1 var(--ios); color: var(--text-3); }
+.forkl span { display: inline-flex; align-items: center; gap: 5px; } .forkl i { width: 10px; height: 3px; border-radius: 2px; background: var(--mint); } .forkl i.r { background: var(--rod); } .forkl i.b { background: var(--is); } .forkl i.g { background: rgba(246, 244, 239, .4); }
+
+/* Segment (säsongsfas, serier) */
+.seg { position: relative; display: flex; padding: 3px; border-radius: 99px; background: rgba(0, 0, 0, .28); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12); }
+.seg button { position: relative; z-index: 1; flex: 1; min-height: 36px; text-align: center; border-radius: 99px; font: 600 12px/1 var(--ios); color: var(--text-2); transition: color .2s, transform .2s var(--fjader); }
+.seg button:active { transform: scale(.95); } .seg button[aria-pressed="true"] { color: #0b1520; }
+.seg i { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px; width: 0; border-radius: 99px; background: linear-gradient(180deg, #fff, #dff5ee); box-shadow: 0 4px 12px -5px #000; transition: transform .36s var(--fjader), width .36s var(--fjader); }
+
+/* Rader: att följa upp, starkast */
+.rader { display: grid; margin: 8px -6px -6px; }
+.rad { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 6px; border-radius: 16px; transition: background .2s, transform .2s var(--fjader); }
+.rad + .rad { box-shadow: inset 0 1px 0 var(--kant); }
+button.rad:active { transform: scale(.98); background: rgba(255, 255, 255, .06); }
+.rad-ikon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #0b1520; background: linear-gradient(145deg, color-mix(in srgb, var(--f, var(--mint)) 70%, #fff), var(--f, var(--mint))); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
+.rad-ikon .ik { width: 19px; height: 19px; stroke-width: 2; }
+.rad b { display: block; font: 600 14px/1.25 var(--ios); } .rad small { display: block; color: var(--text-2); font-size: 12px; line-height: 1.35; }
+.rad-v { text-align: right; font: 700 15px/1.1 var(--siffror); } .rad-v small { font: 500 10.5px/1.3 var(--ios); color: var(--text-3); }
+.pil { color: var(--text-3); } .pil .ik { width: 16px; height: 16px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 99px; font: 600 10.5px/1 var(--ios); color: var(--f, var(--mint)); background: color-mix(in srgb, var(--f, var(--mint)) 14%, transparent); white-space: nowrap; }
+.chip::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+/* Diagram */
+.diagram { width: 100%; height: auto; overflow: visible; margin-top: 10px; }
+.diagram text { font: 500 10px var(--ios); fill: rgba(246, 244, 239, .5); }
+.diagram .linje { fill: none; stroke: url(#lg); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: rita 1.3s var(--fjader) .2s forwards; }
+@keyframes rita { to { stroke-dashoffset: 0; } }
+.radar .nat { fill: none; stroke: rgba(246, 244, 239, .1); stroke-width: 1; }
+.radar .serie { transition: opacity .3s; } .radar .serie[data-av] { opacity: 0; }
+.radar text.axel { font: 600 10.5px var(--ios); fill: rgba(246, 244, 239, .75); }
+.radar .yta { animation: vax .9s var(--fjader) backwards; transform-origin: 0 0; } @keyframes vax { from { transform: scale(.2); opacity: 0; } }
+.vaxlar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; justify-content: center; }
+.vaxel { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 11px; border-radius: 99px; font: 600 11.5px/1 var(--ios); color: var(--text-3); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .14); transition: color .2s, background .2s, transform .2s var(--fjader); }
+.vaxel:active { transform: scale(.94); } .vaxel i { width: 9px; height: 9px; border-radius: 50%; background: var(--f); opacity: .35; transition: opacity .2s; }
+.vaxel[aria-pressed="true"] { color: var(--text); background: rgba(255, 255, 255, .08); } .vaxel[aria-pressed="true"] i { opacity: 1; }
+/* Delarna i indexet: staplar mot P50 */
+.del { display: grid; grid-template-columns: 112px minmax(0, 1fr) 34px; gap: 10px; align-items: center; padding: 8px 0; font-size: 13px; }
+.del + .del { box-shadow: inset 0 1px 0 var(--kant); }
+.del span { color: var(--text-2); } .del b { text-align: right; font: 700 14px/1 var(--siffror); }
+.stapel { position: relative; height: 8px; border-radius: 4px; background: rgba(246, 244, 239, .08); }
+.stapel i { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 4px; background: linear-gradient(90deg, var(--is), var(--mint)); transform-origin: 0 50%; animation: fyll .9s var(--fjader) backwards; animation-delay: calc(var(--n) * 60ms + .1s); }
+.stapel i[data-under] { background: linear-gradient(90deg, #f6cf7c, var(--gul)); }
+.stapel u { position: absolute; top: -3px; bottom: -3px; left: var(--p); width: 2px; border-radius: 1px; background: var(--rod); transition: left .5s var(--fjader); }
+@keyframes fyll { from { transform: scaleX(0); } }
+
+/* Mätområden */
+.omr-huvud { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto 16px; gap: 12px; align-items: center; width: 100%; }
+.omr-huvud b { font: 600 15px/1.2 var(--ios); } .omr-huvud small { display: block; color: var(--text-3); font-size: 11.5px; }
+.omr-huvud .pil { transition: transform .35s var(--fjader); } .omr[data-oppen] .omr-huvud .pil { transform: rotate(90deg); }
+.omr-inne { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--fjader); }
+.omr[data-oppen] .omr-inne { grid-template-rows: 1fr; } .omr-inne > div { overflow: hidden; }
+.kpi { display: grid; grid-template-columns: minmax(0, 1fr) 76px auto; gap: 10px; align-items: center; padding: 11px 0; }
+.kpi:first-child { margin-top: 12px; } .kpi { box-shadow: inset 0 1px 0 var(--kant); }
+.kpi b { display: block; font: 600 13px/1.25 var(--ios); } .kpi small { color: var(--text-3); font-size: 11px; }
+.kpi svg { width: 76px; height: 26px; overflow: visible; } .kpi path { fill: none; stroke: var(--f, var(--mint)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.kpi-v { text-align: right; min-width: 62px; } .kpi-v strong { display: block; font: 700 15px/1.1 var(--siffror); } .kpi-v strong small { font: 500 10.5px var(--ios); color: var(--text-3); }
+.kpi-v .chip { margin-top: 4px; }
+.fot { margin: 6px 4px 0; color: var(--text-3); font-size: 11.5px; line-height: 1.45; text-align: center; }
+
+button.kpi { width: 100%; border-radius: 12px; transition: background .2s, transform .2s var(--fjader); } button.kpi:active { transform: scale(.98); background: rgba(255, 255, 255, .05); }
+/* Kropp: riskområdena med höger mot vänster */
+.zon { transition: box-shadow .3s, background .3s; } .zon .rad { width: 100%; padding: 0 0 12px; grid-template-columns: 38px minmax(0, 1fr) auto; }
+.zon[data-vald] { background: linear-gradient(160deg, color-mix(in srgb, var(--f) 16%, rgba(255, 255, 255, .08)), rgba(255, 255, 255, .04)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 1px color-mix(in srgb, var(--f) 60%, transparent), 0 14px 34px -22px var(--f); }
+.hv { display: grid; gap: 8px; padding-top: 12px; box-shadow: inset 0 1px 0 var(--kant); }
+.hv-rad { display: grid; grid-template-columns: 62px minmax(0, 1fr) 64px; gap: 10px; align-items: center; font-size: 12.5px; color: var(--text-2); } .hv-rad b { text-align: right; font: 700 14px/1 var(--siffror); color: var(--text); }
+.zon-rad { margin: 12px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
+.del span em { display: block; font: 600 10.5px/1.2 var(--ios); font-style: normal; color: var(--mint); }
+/* Mätningar: läget i ett kort */
+.lage-tal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .lage-tal span { display: grid; gap: 3px; } .lage-tal span + span { padding-left: 14px; box-shadow: inset 1px 0 0 var(--kant); }
+.lage-tal strong { font: 700 30px/1 var(--siffror); letter-spacing: -.02em; color: var(--f, var(--mint)); } .lage-tal small { font-size: 11.5px; color: var(--text-2); }
+.lage-rad { display: flex; gap: 4px; height: 8px; margin-top: 14px; } .lage-rad i { border-radius: 4px; background: var(--f, var(--mint)); transform-origin: 0 50%; animation: fyll .9s var(--fjader) .15s backwards; }
+.widget { --f: var(--mint); } .widget .rad-ikon { background: linear-gradient(145deg, color-mix(in srgb, var(--f) 70%, #fff), var(--f)); }
+/* ringen andas svagt (bara opacitet) */
+.ring::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: radial-gradient(closest-side, transparent 62%, rgba(126, 224, 195, .22) 78%, transparent 96%); animation: andas 3.6s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes andas { from { opacity: .25; } to { opacity: 1; } }
+/* Veckans belastning: tre iOS-widgetar */
+.widgetar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.widget { display: grid; gap: 2px; padding: 12px; border-radius: 22px; background: linear-gradient(160deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .035)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 .5px rgba(255, 255, 255, .12); }
+.widget .rad-ikon { width: 30px; height: 30px; border-radius: 10px; margin-bottom: 8px; } .widget .rad-ikon .ik { width: 16px; height: 16px; }
+.widget strong { font: 700 24px/1 var(--siffror); letter-spacing: -.02em; } .widget b { font: 600 11.5px/1.3 var(--ios); } .widget small { font-size: 10.5px; line-height: 1.3; color: var(--text-3); }
+/* Arket */
+.ark { position: absolute; inset: 0; z-index: 12; visibility: hidden; transition: visibility 0s .45s; } .ark[data-oppen] { visibility: visible; transition: none; }
+.ark-bak { position: absolute; inset: 0; background: rgba(4, 9, 14, .55); opacity: 0; transition: opacity .35s; } .ark[data-oppen] .ark-bak { opacity: 1; }
+.ark-yta { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 10px 18px calc(var(--botten) + 8px); border-radius: 38px; background: linear-gradient(170deg, rgba(34, 52, 70, .96), rgba(16, 29, 43, .98)); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 .5px rgba(255, 255, 255, .16), 0 -20px 60px -20px #000; transform: translateY(calc(100% + 20px)); transition: transform .5s var(--fjader); touch-action: none; }
+.ark[data-oppen] .ark-yta { transform: none; }
+.ark-grepp { display: block; width: 38px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: rgba(246, 244, 239, .3); cursor: grab; }
+.ark-huvud { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 12px; align-items: center; } .ark-huvud small { display: block; font-size: 11.5px; color: var(--text-3); } .ark-huvud b { font: 600 17px/1.2 var(--ios); }
+.ark-tal { margin: 16px 0 2px; } .ark-tal strong { display: block; font: 700 44px/1 var(--siffror); letter-spacing: -.025em; } .ark-tal strong small { font: 500 16px var(--ios); color: var(--text-2); } .ark-tal span { display: block; margin-top: 6px; font-size: 12.5px; color: var(--text-2); }
+.ark-not { margin: 10px 0 14px; font-size: 12px; line-height: 1.45; color: var(--text-3); }
+.ark-klar { display: block; width: 100%; height: 50px; border-radius: 99px; text-align: center; font: 600 16px/50px var(--ios); color: #06251d; background: linear-gradient(180deg, #a2ecd6, var(--mint)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 10px 24px -12px rgba(126, 224, 195, .7); transition: transform .2s var(--fjader); } .ark-klar:active { transform: scale(.97); }
+/* vald flik: fylld symbol som i iOS */
+.flikrad button[aria-pressed="true"] .ik { fill: rgba(126, 224, 195, .28); }
+/* Flikraden: glaskapsel med glidande droppe */
+.flikrad { position: absolute; z-index: 8; left: 14px; right: 14px; bottom: calc(var(--botten) + 6px); display: flex; padding: 5px; border-radius: 99px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .06)); -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 0 0 .5px rgba(255, 255, 255, .2), 0 18px 40px -18px #000; animation: upp .8s var(--fjader) backwards; }
+@keyframes upp { from { opacity: 0; transform: translateY(30px); } }
+.flikrad button { position: relative; z-index: 1; flex: 1; height: 54px; display: grid; justify-items: center; align-content: center; gap: 3px; border-radius: 99px; font: 600 10px/1 var(--ios); color: var(--text-2); transition: color .25s, transform .25s var(--fjader); }
+.flikrad button:active { transform: scale(.92); } .flikrad button[aria-pressed="true"] { color: #fff; }
+.flikrad button .ik { transition: transform .4s var(--fjader); } .flikrad button[aria-pressed="true"] .ik { transform: scale(1.1); color: var(--mint); }
+.flikrad .droppe { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4); border-radius: 99px; background: linear-gradient(180deg, rgba(126, 224, 195, .3), rgba(126, 224, 195, .1)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 0 0 .5px rgba(255, 255, 255, .22);
+  transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .45s var(--fjader); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="g-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a7d2ff"/><stop offset=".55" stop-color="#3aa9c9"/><stop offset="1" stop-color="#7ee0c3"/></linearGradient>
+  <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a7d2ff"/><stop offset="1" stop-color="#7ee0c3"/></linearGradient>
+  <linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="330" y2="0"><stop offset="0" stop-color="#a7d2ff"/><stop offset="1" stop-color="#7ee0c3"/></linearGradient>
+  <linearGradient id="yg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ee0c3" stop-opacity=".3"/><stop offset="1" stop-color="#7ee0c3" stop-opacity="0"/></linearGradient>
+</defs><symbol id="logo" viewBox="0 0 1274.2 395">
+    <path fill="none" stroke="currentColor" stroke-width="20" d="M198,10c103.9,0,188,84,188,187.5s-84.1,187.5-188,187.5S10,301,10,197.5,94.1,10,198,10Z"/>
+    <path fill="currentColor" d="M177.5,127.8v88.6c0,7.3,1.6,13,4.7,17.3,3.3,4.1,8.4,6.2,15.5,6.2s12.4-2.1,15.8-6.2c3.4-4.3,5.1-10.1,5.1-17.3v-88.6h49.1v88.6c0,14.9-3.1,27.8-9.3,38.4-6.2,10.5-14.7,18.4-25.5,23.8-10.8,5.3-22.9,8-36.2,8s-25.2-2.7-35.5-8c-10.2-5.3-18.2-13.2-24-23.8-5.8-10.5-8.7-23.3-8.7-38.4v-88.6h49.1-.1Z"/>
+    <path fill="currentColor" d="M518.7,181.6c0,7.7-2.5,13.9-7.6,18.7-5.1,4.7-12.7,7.1-22.8,7.1h-18.2v38.4h-9v-90h27.2c10,0,17.6,2.4,22.7,7.1,5.1,4.7,7.7,11,7.7,18.8h0ZM488.3,199.6c14.1,0,21.1-6,21.1-18s-1.7-10.6-5-13.6c-3.3-3.1-8.7-4.6-16.1-4.6h-18.2v36.3h18.2ZM597.4,207c0,3.1,0,5.4-.3,7.1h-58.3c.3,5.3,1.5,9.9,3.9,13.6,2.3,3.8,5.4,6.7,9.1,8.6,3.8,1.9,7.9,2.8,12.4,2.8s10.7-1.4,14.7-4.2,6.7-6.7,8-11.5h9.5c-1.7,6.9-5.4,12.5-11.1,16.9-5.6,4.3-12.6,6.4-21.1,6.4s-12.5-1.5-17.8-4.4c-5.2-3-9.4-7.2-12.4-12.6-2.9-5.5-4.4-11.9-4.4-19.2s1.5-13.7,4.4-19.2,7-9.7,12.2-12.6c5.2-2.9,11.2-4.4,17.9-4.4s12.5,1.5,17.5,4.4c5.1,2.9,8.9,6.9,11.6,11.8,2.7,4.9,4.1,10.3,4.1,16.3v.2ZM588.3,206.7c0-5.2-1-9.7-3.2-13.4-2.1-3.7-5.1-6.5-8.9-8.4-3.8-1.9-7.9-2.8-12.4-2.8-6.7,0-12.4,2.1-17.1,6.4-4.7,4.3-7.3,10.3-7.9,18.2h49.5ZM622.9,187.9c2-4.4,5-7.8,9-10.2,4.1-2.4,9.1-3.6,15.1-3.6v9.4h-2.4c-6.5,0-11.8,1.8-15.7,5.3s-5.9,9.4-5.9,17.6v39.3h-9v-70.3h9v12.5h0ZM688.2,183h-16.3v62.7h-9v-62.7h-9.8v-7.6h9.8v-4.9c0-7.6,1.9-13.3,5.8-16.9,3.9-3.6,10.3-5.4,19.1-5.4v7.7c-5.8,0-10,1.1-12.4,3.3-2.3,2.2-3.5,6-3.5,11.2v4.9h16.3v7.6h0ZM733.2,246.7c-6.6,0-12.6-1.5-17.9-4.4-5.2-3-9.4-7.2-12.5-12.6-3-5.5-4.5-11.9-4.5-19.2s1.5-13.6,4.6-19.1,7.3-9.7,12.6-12.6c5.3-3,11.3-4.5,17.9-4.5s12.6,1.5,17.9,4.5c5.4,2.9,9.6,7.1,12.6,12.6,3.1,5.4,4.6,11.8,4.6,19.1s-1.5,13.6-4.6,19.1-7.3,9.7-12.7,12.7c-5.4,2.9-11.4,4.4-18,4.4h0ZM733.2,238.9c4.6,0,8.9-1,12.9-3.1,3.9-2.1,7.1-5.3,9.5-9.5,2.5-4.3,3.7-9.5,3.7-15.7s-1.2-11.4-3.6-15.6c-2.4-4.3-5.6-7.5-9.5-9.5-3.9-2.1-8.2-3.2-12.9-3.2s-8.9,1.1-12.9,3.2c-3.9,2.1-7.1,5.2-9.5,9.5-2.3,4.2-3.5,9.4-3.5,15.6s1.2,11.4,3.5,15.7c2.4,4.2,5.5,7.4,9.4,9.5s8.2,3.1,12.9,3.1h0ZM794,187.9c2-4.4,5-7.8,9-10.2,4.1-2.4,9.1-3.6,15.1-3.6v9.4h-2.4c-6.5,0-11.8,1.8-15.7,5.3s-5.9,9.4-5.9,17.6v39.3h-9v-70.3h9v12.5h0ZM915.3,174.1c8.2,0,14.9,2.6,20.1,7.9,5.2,5.1,7.9,12.7,7.9,22.5v41.2h-8.9v-40.2c0-7.6-1.8-13.5-5.5-17.5s-8.7-6.1-15.1-6.1-11.9,2.2-15.8,6.6c-3.9,4.4-5.9,10.7-5.9,19.1v38.1h-8.9v-40.2c0-7.6-1.8-13.5-5.5-17.5s-8.8-6.1-15.2-6.1-11.9,2.2-15.8,6.6c-3.9,4.4-5.9,10.7-5.9,19.1v38.1h-9v-70.3h9v12.1c2.2-4.4,5.4-7.7,9.5-9.9,4.1-2.3,8.7-3.5,13.8-3.5s11.4,1.5,16,4.4,8,7.2,10,12.9c1.9-5.6,5.1-9.8,9.7-12.7,4.6-3,9.9-4.5,15.7-4.5h-.2ZM959.2,210.4c0-7.2,1.4-13.5,4.2-18.9,2.9-5.5,6.9-9.7,12-12.6,5.1-3,10.9-4.5,17.4-4.5s12.4,1.5,17.3,4.6c4.9,3.1,8.4,7,10.6,11.8v-15.4h9v70.3h-9v-15.6c-2.2,4.8-5.8,8.8-10.7,12-4.8,3.1-10.6,4.6-17.3,4.6s-12.1-1.5-17.3-4.5c-5.1-3-9.1-7.3-12-12.7-2.8-5.5-4.2-11.8-4.2-19.1h0ZM1020.6,210.6c0-5.7-1.2-10.6-3.5-14.9-2.3-4.3-5.5-7.6-9.5-9.9-3.9-2.3-8.3-3.5-13.1-3.5s-9.4,1.1-13.4,3.3c-3.9,2.2-7.1,5.5-9.4,9.8-2.2,4.2-3.3,9.2-3.3,15.1s1.1,10.8,3.3,15.2c2.3,4.3,5.4,7.6,9.4,9.9,3.9,2.2,8.4,3.3,13.4,3.3s9.2-1.2,13.1-3.5c4-2.3,7.2-5.6,9.5-9.9,2.3-4.3,3.5-9.3,3.5-14.9h0ZM1083.1,174.1c8.4,0,15.3,2.6,20.6,7.9,5.3,5.1,8,12.7,8,22.5v41.2h-8.9v-40.2c0-7.6-1.9-13.5-5.8-17.5-3.8-4-9-6.1-15.6-6.1s-12.2,2.1-16.2,6.4c-4,4.3-6.1,10.6-6.1,18.9v38.4h-9v-70.3h9v12c2.2-4.3,5.4-7.6,9.7-9.8,4.2-2.3,9-3.5,14.3-3.5h0ZM1127.5,210.6c0-7.3,1.5-13.6,4.4-19.1s7-9.7,12.1-12.6c5.1-3,11-4.5,17.6-4.5s15.8,2.1,21.4,6.4c5.7,4.3,9.3,10.1,10.9,17.5h-9.7c-1.2-5.1-3.8-9-7.9-11.8-3.9-2.9-8.9-4.4-14.8-4.4s-9,1.1-12.7,3.2c-3.8,2.1-6.8,5.4-9,9.7-2.1,4.2-3.2,9.4-3.2,15.6s1.1,11.4,3.2,15.7c2.2,4.3,5.2,7.5,9,9.7,3.8,2.1,8,3.2,12.7,3.2s10.9-1.4,14.8-4.2c4-2.9,6.7-7,7.9-12.1h9.7c-1.6,7.2-5.3,13-10.9,17.4-5.7,4.4-12.8,6.6-21.4,6.6s-12.5-1.5-17.6-4.4c-5.1-3-9.2-7.2-12.1-12.6-2.9-5.5-4.4-11.9-4.4-19.2h0ZM1274.2,207c0,3.1,0,5.4-.3,7.1h-58.3c.3,5.3,1.5,9.9,3.9,13.6,2.3,3.8,5.4,6.7,9.1,8.6,3.8,1.9,7.9,2.8,12.4,2.8s10.7-1.4,14.7-4.2,6.7-6.7,8-11.5h9.5c-1.7,6.9-5.4,12.5-11.1,16.9-5.6,4.3-12.6,6.4-21.1,6.4s-12.5-1.5-17.8-4.4c-5.2-3-9.4-7.2-12.4-12.6-2.9-5.5-4.4-11.9-4.4-19.2s1.5-13.7,4.4-19.2,7-9.7,12.2-12.6c5.2-2.9,11.2-4.4,17.9-4.4s12.5,1.5,17.5,4.4c5.1,2.9,8.9,6.9,11.6,11.8,2.7,4.9,4.1,10.3,4.1,16.3v.2ZM1265,206.7c0-5.2-1-9.7-3.2-13.4-2.1-3.7-5.1-6.5-8.9-8.4s-7.9-2.8-12.4-2.8c-6.7,0-12.4,2.1-17.1,6.4-4.7,4.3-7.3,10.3-7.9,18.2h49.5Z"/>
+  </symbol></svg>
+
+<div class="app" data-flik="oversikt">
+  <header class="huvud" style="opacity:1;background:none"><svg class="logga" viewBox="0 0 1274.2 395" role="img" aria-label="Uperformance"><use href="#logo" width="1274.2" height="395"/></svg><span class="proto"><i></i>Prototyp · exempeldata</span></header>
+  <div class="huvud-ton" aria-hidden="true"></div>
+  <div class="rull">
+    <section class="scen">
+      <div class="scen-kropp" data-kropp></div>
+      <div class="tips">Dra för att vrida · tryck på en zon</div>
+    </section>
+    <div class="namn"><div class="ogon">Mittfältare · nr 13 · test 6 februari 2026</div><h1>Hälsoutveckling för <em>Gustav Svensson</em></h1>
+        <div class="brickor"><span class="bricka">Över P50 <b>5 av 7</b></span><span class="bricka">Att följa upp <b>3</b></span></div></div>
+    <main class="vy" data-vy></main>
+  </div>
+  <nav class="flikrad" aria-label="Flikar"><i class="droppe" aria-hidden="true"></i></nav>
+  <div class="splash" data-intro data-klar></div>
+</div>
+
+<script src="kropp.js?v=11"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const lugn = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (v, dec = 1) => Number(v).toLocaleString('sv-SE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const ik = (d) => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const I = { hem: 'M4 11 12 4l8 7v9h-5v-6H9v6H4Z', kropp: 'M12 6.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 9h14M12 9v5l-3 7M12 14l3 7', radar: 'M12 3l8 5v8l-8 5-8-5V8zM12 8l4 2.5v4L12 17l-4-2.5v-4z', lista: 'M4 6h16M4 12h16M4 18h10',
+    pil: 'M9 6l6 6-6 6', puls: 'M4 12h4l2-6 4 12 2-6h4', varning: 'M12 4 3 20h18zM12 10v5M12 17.5h.01', upp: 'M3 17l5-5 4 4 8-8M15 8h5v5',
+    rorlighet: 'M5 20c2-6 4-9 7-9s3 4 7-7M5 5h.01', anv: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', mal: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+    droppe: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z', blixt: 'M13 3 5 14h6l-1 7 8-11h-6z', hopp: 'M4 20h16M7 16l5-9 5 9M12 4v.01' };
+
+  /* ---- exempeldata (samma som app/app.js – påhittad spelare) ---- */
+  const DRI_P50 = 8.0;
+  const DRI = [['Rörlighet', 8.1], ['Styrka', 7.3], ['Aerob bas', 9.3], ['Koordination', 8.6], ['Uthållighet', 9.6], ['Snabbhet', 7.8], ['Agility & plyometri', 9.2]];
+  const RADAR = { axlar: ['Rörlighet', 'Styrka', 'Aerob bas', 'Koordination', 'Uthållighet', 'Snabbhet', 'Agility/plyo'], aktuellt: DRI.map((d) => d[1]), foregaende: [7.6, 6.5, 8.8, 8.1, 9.0, 7.6, 8.4], lag: [7.4, 7.0, 8.0, 7.7, 8.2, 7.5, 7.9] };
+  const HISTORIK = [['23/24', 'Försäsong', 6.1], ['23/24', 'Säsong', 6.8], ['24/25', 'Försäsong', 7.0], ['24/25', 'Säsong', 7.6], ['25/26', 'Försäsong', 8.1], ['25/26', 'Säsong', 8.6]];
+  const SASONGER = [['2023/24', 6.8, 'Baslinje etablerad'], ['2024/25', 7.6, 'Styrka +12 %'], ['2025/26', 8.6, 'Över P50 för första gången']];
+  const STATUS = { ok: ['Godkänd', 'var(--mint)'], folj: ['Följ upp', 'var(--gul)'], trend: ['Trend', 'var(--is)'], review: ['Review', 'var(--gul)'] };
+  const OMRADEN = [
+    { id: 'rom', namn: 'Rörlighet', eng: 'Range of motion', ikon: I.rorlighet, kpi: [
+      { namn: 'Höft inåtrotation', v: 34, enhet: '°', dec: 0, status: 'ok', p50: 32, serie: [27, 29, 30, 31, 33, 34] }, { namn: 'Höft utåtrotation', v: 42, enhet: '°', dec: 0, status: 'ok', p50: 40, serie: [38, 39, 39, 41, 41, 42] },
+      { namn: 'Ankel dorsalflexion', v: 10.1, enhet: 'cm', dec: 1, status: 'folj', p50: 10, serie: [11.4, 11.1, 10.8, 10.5, 10.2, 10.1] }, { namn: 'Axel inåtrotation', v: 48, enhet: '°', dec: 0, status: 'ok', p50: 47, serie: [44, 45, 46, 46, 47, 48] }] },
+    { id: 'antro', namn: 'Antropometri', eng: 'Anthropometry', ikon: I.anv, kpi: [
+      { namn: 'Fettprocent', v: 11.9, enhet: '%', dec: 1, status: 'trend', serie: [13.4, 13.0, 12.7, 12.4, 12.1, 11.9] }, { namn: 'Kroppsvikt', v: 70.1, enhet: 'kg', dec: 1, status: 'trend', serie: [62.3, 64.1, 65.8, 67.4, 69.0, 70.1] },
+      { namn: 'Fettfri massa', v: 59.3, enhet: 'kg', dec: 1, status: 'ok', p50: 57.5, serie: [52.1, 53.9, 55.4, 56.9, 58.4, 59.3] }, { namn: 'Låromkrets V/H', v: 55.4, enhet: 'cm', dec: 1, status: 'ok', p50: 54.6, serie: [51.0, 52.1, 53.0, 53.9, 54.8, 55.4] }] },
+    { id: 'rorelse', namn: 'Rörelsekvalitet', eng: 'Movement', ikon: I.mal, kpi: [
+      { namn: 'Overhead squat', v: 2.5, enhet: '/3', dec: 1, status: 'folj', p50: 2.5, serie: [2, 2, 2.5, 2, 2.5, 2.5] }, { namn: 'Hurdle step', v: 2, enhet: '/3', dec: 0, status: 'folj', p50: 2.5, serie: [2, 2, 2, 2.5, 2, 2] },
+      { namn: 'Inline lunge', v: 2.5, enhet: '/3', dec: 1, status: 'ok', p50: 2.5, serie: [2, 2, 2.5, 2.5, 2.5, 2.5] }, { namn: 'Total movement score', v: 7, enhet: '/9', dec: 0, status: 'ok', p50: 7, serie: [6, 6, 6.5, 7, 7, 7] }] },
+    { id: 'klinik', namn: 'Blod, urin & EKG', eng: 'Kliniskt', ikon: I.droppe, kpi: [
+      { namn: 'Kapillärt laktat/glukos', text: 'Godkänd', status: 'ok', serie: [1, 1, 1, 1, 1, 1] }, { namn: 'D-vitamin (25-OH-D)', text: 'Review', status: 'review', serie: [1, 1, 0.82, 1, 0.9, 0.86] },
+      { namn: 'Järnstatus', text: 'Godkänd', status: 'ok', serie: [1, 0.9, 1, 1, 1, 1] }, { namn: 'EKG-status', text: 'Godkänd', status: 'ok', serie: [1, 1, 1, 1, 1, 1] }] },
+    { id: 'fart', namn: 'Snabbhet & uthållighet', eng: 'Speed & endurance', ikon: I.blixt, kpi: [
+      { namn: 'Sprint 10 m', v: 1.72, enhet: 's', dec: 2, status: 'ok', p50: 1.75, serie: [1.84, 1.81, 1.79, 1.76, 1.74, 1.72] }, { namn: 'Sprint 30 m', v: 4.12, enhet: 's', dec: 2, status: 'ok', p50: 4.18, serie: [4.36, 4.31, 4.26, 4.2, 4.15, 4.12] },
+      { namn: 'Yo-Yo IR1', v: 2320, enhet: 'm', dec: 0, status: 'ok', p50: 2200, serie: [1840, 1960, 2080, 2160, 2240, 2320] }, { namn: 'Riktningsbyte V/H', v: 6.1, enhet: '%', dec: 1, status: 'folj', p50: 5, serie: [8.2, 7.6, 7.1, 6.6, 6.3, 6.1] }] },
+    { id: 'styrka', namn: 'Styrka & hopp', eng: 'Strength & jump', ikon: I.hopp, kpi: [
+      { namn: 'Nordic hamstring H/V', v: 91, enhet: '%', dec: 0, status: 'folj', p50: 95, serie: [88, 89, 89, 90, 90, 91] }, { namn: 'Adduktor squeeze', v: 4.6, enhet: 'N/kg', dec: 1, status: 'ok', p50: 4.4, serie: [3.9, 4.0, 4.2, 4.3, 4.5, 4.6] },
+      { namn: 'CMJ hopphöjd', v: 39, enhet: 'cm', dec: 0, status: 'ok', p50: 39, serie: [33, 34, 36, 37, 38, 39] }, { namn: 'Enbenshopp LSI', v: 93, enhet: '%', dec: 0, status: 'folj', p50: 95, serie: [90, 91, 91, 92, 92, 93] }] }];
+  const FASER = [['Försäsong', 'Försäsongsbenchmark', 0.96], ['Säsong', 'Säsongsbenchmark', 1], ['Off-season', 'Off-season-benchmark', 0.98]];
+  // Riskområdena på kroppen (samma tre som i app/: höger hamstring, vänster höft, anklarna)
+  const VECKA = [['Matchminuter', '180', 'två matcher', I.mal], ['Träningspass', '5', 'varav ett gympass', I.blixt], ['Tillgänglig', '96 %', 'av säsongens pass', I.puls]];
+  const ZONER = [
+    { id: 'baklar-h', ton: 'rod', namn: 'Höger hamstring', kort: 'Hamstring', under: 'Nordic hamstring 91 % · följ upp', f: 'var(--rod)', hv: ['Nordic hamstring', 'Höger', 91, 'Vänster', 100, ' %', 100], rad: 'Excentrisk styrka två gånger i veckan och nytt test om sex veckor.' },
+    { id: 'hoft-v', ton: 'rod', namn: 'Vänster höft', kort: 'Höft', under: 'Inåtrotation 30° mot 34° · följ upp', f: 'var(--rod)', hv: ['Inåtrotation', 'Vänster', 30, 'Höger', 34, '°', 40], rad: 'Rörlighet för höften i uppvärmningen och ny mätning vid nästa test.' },
+    { id: 'fotled-v', ton: 'gul', namn: 'Ankel dorsalflexion', kort: 'Ankel', under: '10,1 cm · följ upp', f: 'var(--gul)', aven: 'fotled-h', hv: ['Knä mot vägg', 'Vänster', 10.1, 'Höger', 10.4, ' cm', 12], rad: 'Värdet har sjunkit sex tester i rad – vadtöjning och ankelrörlighet efter passen.' }];
+  const FLIKAR = [['oversikt', 'Översikt', I.hem], ['kropp', 'Kropp', I.kropp], ['profil', 'Profil', I.radar], ['matningar', 'Mätningar', I.lista]];
+
+  const app = $('.app'), vy = $('[data-vy]'), rull = $('.rull'), flikrad = $('.flikrad');
+  let flik = 'oversikt', fas = 1, kropp = null, oppen = 'rom', sida = 'fram', valdZon = '', filter = 'alla', forra = 0;
+  const serier = { aktuellt: true, foregaende: true, lag: false, p50: true };
+  const p50 = () => DRI_P50 * FASER[fas][2], dri = () => DRI.reduce((s, d) => s + d[1], 0) / DRI.length, over = () => DRI.filter((d) => d[1] >= p50()).length;
+
+  flikrad.insertAdjacentHTML('beforeend', FLIKAR.map(([id, t, d]) => `<button type="button" data-flik="${id}" aria-pressed="${id === flik}">${ik(d)}<span>${t}</span></button>`).join(''));
+
+  /* ---- 3D-spelaren ---- */
+  const zonLista = () => ZONER.flatMap((z) => [z, ...(z.aven ? [{ ...z, id: z.aven }] : [])]).map((z) => ({ id: z.id, ton: z.ton, niva: z.ton === 'rod' ? 7 : 5, text: z.kort }));
+  function monteraKropp() { if (kropp || !window.UPKropp) return;
+    try { kropp = window.UPKropp.montera($('[data-kropp]'), { lage: 'elit', kropp: 'man', interaktiv: true, autoVrid: true, etiketter: true, tillbehor: 'fotboll', marke: 'partner/ifk/ifk-goteborg.png', tryck: { namn: 'SVENSSON', nummer: 13 } });
+      kropp.satZoner(zonLista());
+      kropp.onVal && kropp.onVal((id) => { if (!id) return; const z = ZONER.find((x) => x.id === id || x.aven === id); if (flik !== 'kropp') visa('kropp'); if (z) setTimeout(() => $$('[data-zon]').forEach((b) => b.toggleAttribute('data-vald', b.dataset.zon === z.id)), 60); });
+    } catch (e) { kropp = null; } }
+
+  /* ---- diagram ---- */
+  const kurva = (p) => { let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`; for (let i = 0; i < p.length - 1; i++) { const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+    d += ` C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`; } return d; };
+  const gnista = (s, f) => { const lo = Math.min(...s), hi = Math.max(...s), sp = hi - lo || 1; return `<svg viewBox="0 0 76 26" style="--f:${f}" aria-hidden="true"><path d="${kurva(s.map((v, i) => [2 + i * 14.4, 22 - (v - lo) / sp * 18]))}"/><circle cx="74" cy="${(22 - (s[s.length - 1] - lo) / sp * 18).toFixed(1)}" r="2.6" fill="${f}"/></svg>`; };
+  function historik() { const W = 330, H = 150, x = (i) => 26 + i * (W - 44) / 5, y = (v) => 124 - (v - 5.5) / 4 * 108, pk = HISTORIK.map((h, i) => [x(i), y(h[2])]), py = y(p50());
+    return `<svg class="diagram" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dale Reese Index över sex tester, från 6,1 till 8,6. P50 är ${fmt(p50())}.">
+      ${[6, 7, 8, 9].map((v) => `<line x1="22" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(246,244,239,.07)"/><text x="0" y="${y(v) + 3}">${v}</text>`).join('')}
+      <line x1="22" x2="${W - 6}" y1="${py}" y2="${py}" stroke="var(--rod)" stroke-width="1.4" stroke-dasharray="4 4"/><text x="${W - 6}" y="${py - 5}" text-anchor="end" style="fill:var(--rod)">P50 ${fmt(p50())}</text>
+      <path d="${kurva(pk)} L${pk[5][0]} 124 L${pk[0][0]} 124Z" fill="url(#yg)"/><path class="linje" pathLength="1" d="${kurva(pk)}"/>
+      ${pk.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === 5 ? 4.5 : 3}" fill="${i === 5 ? '#7ee0c3' : '#0b1520'}" stroke="#7ee0c3" stroke-width="2"/>`).join('')}
+      <text x="${pk[5][0]}" y="${pk[5][1] - 10}" text-anchor="end" style="fill:#f6f4ef;font-weight:700;font-size:12px">${fmt(8.6)}</text>
+      ${HISTORIK.map((h, i) => `<text x="${x(i)}" y="140" text-anchor="middle">${i % 2 ? '' : h[0]}</text>`).join('')}</svg>`; }
+  function radar() { const n = 7, R = 104, pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n, r = v / 10 * R; return [Math.cos(a) * r, Math.sin(a) * r]; }, poly = (vs) => vs.map((v, i) => pt(i, v).map((c) => c.toFixed(1)).join(',')).join(' ');
+    const S = [['lag', 'rgba(246,244,239,.5)', 'none', '3 4'], ['foregaende', '#a7d2ff', 'rgba(167,210,255,.1)', ''], ['aktuellt', '#7ee0c3', 'rgba(126,224,195,.2)', '']];
+    return `<svg class="diagram radar" viewBox="-170 -140 340 280" role="img" aria-label="Spelarprofil i sju delar: aktuellt test mot föregående, lagets snitt och P50.">
+      ${[2, 4, 6, 8, 10].map((v) => `<polygon class="nat" points="${poly(Array(n).fill(v))}"/>`).join('')}${Array.from({ length: n }, (_, i) => `<line class="nat" x1="0" y1="0" x2="${pt(i, 10)[0].toFixed(1)}" y2="${pt(i, 10)[1].toFixed(1)}"/>`).join('')}
+      <polygon class="serie" data-s="p50" ${serier.p50 ? '' : 'data-av'} points="${poly(Array(n).fill(p50()))}" fill="none" stroke="var(--rod)" stroke-width="1.4" stroke-dasharray="4 4"/>
+      ${S.map(([k, f, y, d]) => `<g class="serie" data-s="${k}" ${serier[k] ? '' : 'data-av'}><polygon class="yta" points="${poly(RADAR[k])}" fill="${y}" stroke="${f}" stroke-width="${k === 'aktuellt' ? 2.4 : 1.5}" stroke-linejoin="round" ${d ? `stroke-dasharray="${d}"` : ''}/>${k === 'aktuellt' ? RADAR[k].map((v, i) => `<circle cx="${pt(i, v)[0].toFixed(1)}" cy="${pt(i, v)[1].toFixed(1)}" r="3.2" fill="#0b1520" stroke="${f}" stroke-width="2"/>`).join('') : ''}</g>`).join('')}
+      ${RADAR.axlar.map((t, i) => { const [x, y] = pt(i, 11.9); return `<text class="axel" x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="${Math.abs(x) < 8 ? 'middle' : x > 0 ? 'start' : 'end'}">${t}</text>`; }).join('')}</svg>`; }
+
+  /* ---- vyerna ---- */
+  const segFas = () => `<div class="seg" data-seg="fas" role="group" aria-label="Säsongsfas – P50 räknas om"><i></i>${FASER.map((f, i) => `<button type="button" data-fas="${i}" aria-pressed="${i === fas}">${f[0]}</button>`).join('')}</div>`;
+  const zonRader = () => `<div class="rader">${ZONER.map((z) => `<button type="button" class="rad" data-zon="${z.id}" style="--f:${z.f}"><span class="rad-ikon">${ik(I.varning)}</span><span><b>${z.namn}</b><small>${z.under}</small></span><span class="pil">${ik(I.pil)}</span></button>`).join('')}</div>`;
+  const V = {
+    oversikt: () => { const basta = [...DRI].sort((a, b) => b[1] - a[1]).slice(0, 3);
+      return `<section class="kort dri" style="--n:0"><div class="ring"><svg viewBox="0 0 132 132" aria-hidden="true"><circle class="spar" cx="66" cy="66" r="54"/><circle class="varde" cx="66" cy="66" r="54" data-ring="${dri() / 10}"/><circle class="p50" cx="66" cy="66" r="54" style="stroke-dashoffset:${(-p50() / 10 * 339.3).toFixed(1)}"/></svg>
+          <div class="ring-tal"><strong data-rakna="${dri()}">0,0</strong><small>av 10</small></div></div>
+        <div><h3>Dale Reese Index</h3><p><b>${over()} av 7</b> områden ligger över P50 (${fmt(p50())}) och <b>två asymmetrier</b> ska följas upp.</p><div class="forkl"><span><i></i>Index</span><span><i class="r"></i>P50</span></div></div></section>
+      <div style="--n:1">${segFas()}</div>
+      <div class="widgetar" style="--n:2">${VECKA.map((w) => `<div class="widget"><span class="rad-ikon">${ik(w[3])}</span><strong>${w[1]}</strong><b>${w[0]}</b><small>${w[2]}</small></div>`).join('')}</div>
+      <section class="kort" style="--n:2"><h3>Att följa upp</h3>${zonRader()}</section>
+      <section class="kort" style="--n:3"><h3>Starkast just nu</h3><div class="rader">${basta.map((d) => `<div class="rad"><span class="rad-ikon">${ik(I.upp)}</span><span><b>${d[0]}</b><small>${fmt(d[1] / p50() * 100, 0)} % av P50</small></span><span class="rad-v">${fmt(d[1])}<small><br>av 10</small></span></div>`).join('')}</div></section>
+      <section class="kort" style="--n:4"><h3>Utveckling över tre säsonger</h3>${historik()}<div class="rader">${SASONGER.map((s) => `<div class="rad" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${s[0]}</b><small>${s[2]}</small></span><span class="rad-v">${fmt(s[1])}</span></div>`).join('')}</div></section>
+      <p class="fot" style="--n:5">Tröjan är Gustav Svenssons nr 13 i IFK Göteborg. Alla värden är exempeldata – inte hans och inte klubbens. Ingen diagnos: avvikelser hänvisas vidare.<br>Koncept av Uperformance – inte en officiell app från IFK Göteborg.</p>`; },
+    kropp: () => `<div class="seg" data-seg="sida" role="group" aria-label="Vy" style="--n:0"><i></i>${[['fram', 'Framifrån'], ['bak', 'Bakifrån']].map(([k, t]) => `<button type="button" data-sida="${k}" aria-pressed="${k === sida}">${t}</button>`).join('')}</div>
+      ${ZONER.map((z, n) => { const [m, a, av, b, bv, en, max] = z.hv, d = Math.abs(av - bv), dec = String(av).includes('.') || String(bv).includes('.') ? 1 : 0;
+        return `<section class="kort zon" data-zonkort="${z.id}" ${valdZon === z.id ? 'data-vald' : ''} style="--n:${n + 1};--f:${z.f}"><button type="button" class="rad" data-zon="${z.id}"><span class="rad-ikon">${ik(I.varning)}</span><span><b>${z.namn}</b><small>${m} · skillnad ${fmt(d, dec)}${en}</small></span><span class="chip">Följ upp</span></button>
+          <div class="hv">${[[a, av], [b, bv]].map(([t, v], i) => `<div class="hv-rad"><span>${t}</span><span class="stapel" style="--n:${n * 2 + i}"><i style="--w:${(v / max * 100).toFixed(1)}%" ${v < Math.max(av, bv) ? 'data-under' : ''}></i></span><b>${fmt(v, dec)}${en}</b></div>`).join('')}</div>
+          <p class="zon-rad">${z.rad}</p></section>`; }).join('')}
+      <section class="kort" style="--n:4"><h3>Så läser du kroppen</h3><div class="rader"><div class="rad" style="--f:var(--rod)"><span class="rad-ikon">${ik(I.varning)}</span><span><b>Rött – asymmetri</b><small>Skillnad mellan höger och vänster som ska följas upp.</small></span></div><div class="rad" style="--f:var(--gul)"><span class="rad-ikon">${ik(I.puls)}</span><span><b>Gult – följ upp</b><small>Värdet rör sig åt fel håll mellan testerna.</small></span></div></div></section>
+      <p class="fot" style="--n:5">Zonerna och råden visar exempeldata. Tryck på ett område för att se det på spelaren.</p>`,
+    profil: () => { const dl = DRI.map((d, i) => [d[0], d[1], d[1] - RADAR.foregaende[i]]), bast = [...dl].sort((a, b) => b[1] - a[1])[0], okat = [...dl].sort((a, b) => b[2] - a[2])[0], under = dl.filter((d) => d[1] < p50());
+      return `<h2 class="stor" style="--n:0">Spelarprofil</h2><p class="under" style="--n:0">Sju delar av Dale Reese Index – aktuellt test mot föregående, laget och P50.</p>
+      <div class="widgetar" style="--n:1"><div class="widget"><span class="rad-ikon">${ik(I.upp)}</span><strong data-rakna="${bast[1]}">0,0</strong><b>Starkast</b><small>${bast[0]}</small></div><div class="widget" style="--f:var(--is)"><span class="rad-ikon">${ik(I.blixt)}</span><strong>+<span data-rakna="${okat[2]}">0,0</span></strong><b>Mest förbättrad</b><small>${okat[0]}</small></div><div class="widget" style="--f:var(--gul)"><span class="rad-ikon">${ik(I.varning)}</span><strong data-rakna="${under.length}" data-dec="0">0</strong><b>Under P50</b><small>${under.map((d) => d[0]).join(', ') || 'Inga delar'}</small></div></div>
+      <section class="kort" style="--n:2">${radar()}<div class="vaxlar">${[['aktuellt', 'Aktuellt', '#7ee0c3'], ['foregaende', 'Föregående', '#a7d2ff'], ['lag', 'Laget', 'rgba(246,244,239,.6)'], ['p50', 'P50', 'var(--rod)']].map(([k, t, f]) => `<button type="button" class="vaxel" data-serie="${k}" aria-pressed="${serier[k]}" style="--f:${f}"><i></i>${t}</button>`).join('')}</div></section>
+      <div style="--n:2">${segFas()}</div>
+      <section class="kort" style="--n:3"><h3>Delarna mot P50 (${fmt(p50())})</h3><div style="margin-top:8px">${DRI.map((d, i) => `<div class="del"><span>${d[0]}<em>+${fmt(d[1] - RADAR.foregaende[i])}</em></span><span class="stapel" style="--n:${i}"><i style="--w:${d[1] * 10}%" ${d[1] < p50() ? 'data-under' : ''}></i><u style="--p:${p50() * 10}%"></u></span><b>${fmt(d[1])}</b></div>`).join('')}</div></section>
+      <p class="fot" style="--n:4">Exempeldata. P50 = medianen i jämförelsegruppen för vald säsongsfas. Den lilla siffran visar ändringen sedan förra testet.</p>`; },
+    matningar: () => { const alla = OMRADEN.flatMap((o) => o.kpi), ant = (st) => alla.filter((k) => st.includes(k.status)).length, ok = ant(['ok']), fo = ant(['folj', 'review']), tr = ant(['trend']);
+      return `<h2 class="stor" style="--n:0">Mätområden</h2><p class="under" style="--n:0">Sex områden, 24 mätvärden – tryck på ett värde för att se de senaste sex testerna.</p>
+      <section class="kort lage" style="--n:1"><div class="lage-tal"><span><strong data-rakna="${ok}" data-dec="0">0</strong><small>Godkända</small></span><span style="--f:var(--gul)"><strong data-rakna="${fo}" data-dec="0">0</strong><small>Följ upp</small></span><span style="--f:var(--is)"><strong data-rakna="${tr}" data-dec="0">0</strong><small>Trend</small></span></div>
+        <div class="lage-rad" aria-hidden="true"><i style="flex:${ok}"></i><i style="flex:${fo};--f:var(--gul)"></i><i style="flex:${tr};--f:var(--is)"></i></div></section>
+      <div class="seg" data-seg="filter" role="group" aria-label="Visa" style="--n:2"><i></i>${[['alla', 'Alla värden'], ['folj', 'Att följa upp']].map(([k, t]) => `<button type="button" data-filter="${k}" aria-pressed="${k === filter}">${t}</button>`).join('')}</div>
+      ${OMRADEN.map((o, n) => { const folj = o.kpi.filter((k) => k.status === 'folj' || k.status === 'review').length; if (filter === 'folj' && !folj) return '';
+        return `<section class="kort omr" data-omr="${o.id}" ${o.id === oppen || filter === 'folj' ? 'data-oppen' : ''} style="--n:${n + 3}"><button type="button" class="omr-huvud" data-oppna="${o.id}" aria-expanded="${o.id === oppen}"><span class="rad-ikon">${ik(o.ikon)}</span><span><b>${o.namn}</b><small>${o.eng}</small></span><span class="chip" style="--f:${folj ? 'var(--gul)' : 'var(--mint)'}">${folj ? folj + ' att följa upp' : 'Alla godkända'}</span><span class="pil">${ik(I.pil)}</span></button>
+          <div class="omr-inne"><div>${o.kpi.filter((k) => filter === 'alla' || k.status === 'folj' || k.status === 'review').map((k) => { const [st, f] = STATUS[k.status]; return `<button type="button" class="kpi" data-kpi="${o.id}:${o.kpi.indexOf(k)}"><span><b>${k.namn}</b><small>${k.p50 !== undefined ? 'P50 ' + fmt(k.p50, String(k.p50).includes('.') ? Math.max(k.dec, 1) : k.dec) + (k.enhet.startsWith('/') || k.enhet === '°' ? k.enhet : ' ' + k.enhet) : k.text ? 'Klinisk kontroll' : 'Beskrivande trend'}</small></span>${gnista(k.serie, f)}<span class="kpi-v"><strong>${k.text ? '' : fmt(k.v, k.dec) + `<small>${k.enhet.startsWith('/') || k.enhet === '°' ? k.enhet : ' ' + k.enhet}</small>`}</strong><span class="chip" style="--f:${f}">${st}</span></span></button>`; }).join('')}</div></div></section>`; }).join('')}
+      <p class="fot" style="--n:9">Exempeldata. Kliniska värden bedöms av medicinsk personal – appen ställer ingen diagnos.</p>`; } };
+
+  const platta = (seg) => { const b = $('button[aria-pressed="true"]', seg), i = $('i', seg); if (!b || !i) return; const ny = !i.dataset.klar; if (ny) i.style.transition = 'none'; // första gången: direkt på plats, sedan glider den
+    i.style.width = b.offsetWidth + 'px'; i.style.transform = `translateX(${b.offsetLeft - 3}px)`; if (ny) { void i.offsetWidth; i.style.transition = ''; i.dataset.klar = ''; } };
+  function efterRit() { $$('.seg', vy).forEach(platta);
+    const rg = $('[data-ring]', vy); if (rg) requestAnimationFrame(() => requestAnimationFrame(() => { rg.style.strokeDashoffset = (339.3 * (1 - Number(rg.dataset.ring))).toFixed(1); }));
+    $$('[data-rakna]', vy).forEach((rk) => { const till = Number(rk.dataset.rakna), dec = Number(rk.dataset.dec ?? 1), t0 = performance.now(), steg = (t) => { const p = lugn ? 1 : Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - p, 3); rk.textContent = fmt(till * e, dec); if (p < 1) requestAnimationFrame(steg); }; requestAnimationFrame(steg); });
+    // korten kommer fram ett i taget när de rullas in (bara transform/opacitet)
+    syn.disconnect(); [...vy.children].forEach((el) => { if (lugn) el.dataset.syns = ''; else syn.observe(el); }); }
+  const syn = new IntersectionObserver((poster) => { let n = 0; for (const q of poster) if (q.isIntersecting) { q.target.style.setProperty('--vanta', (n++ * 55) + 'ms'); q.target.dataset.syns = ''; syn.unobserve(q.target); } }, { root: rull, rootMargin: '0px 0px -6% 0px' });
+  function rita({ tyst = false } = {}) { vy.innerHTML = V[flik](); vy.toggleAttribute('data-tyst', tyst || lugn); efterRit(); }
+  function visa(id, { direkt = false } = {}) { if (!V[id]) return; stangArk(); const byte = id !== flik, ni = FLIKAR.findIndex((f) => f[0] === id); vy.style.setProperty('--fran', (ni >= forra ? 26 : -26) + 'px'); forra = ni; flik = id; app.dataset.flik = id;
+    const kn = $(`button[data-flik="${id}"] .ik`, flikrad); if (kn && byte && !lugn) kn.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1.1)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
+    $$('button', flikrad).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.flik === id))); $('.droppe', flikrad).style.setProperty('--i', FLIKAR.findIndex((f) => f[0] === id));
+    if (byte || direkt) { rull.scrollTo({ top: 0, behavior: direkt || lugn ? 'auto' : 'smooth' }); rita(); }
+    const medKropp = id === 'oversikt' || id === 'kropp'; if (kropp) { medKropp ? kropp.fortsatt && kropp.fortsatt() : kropp.pausa && kropp.pausa(); if (id !== 'kropp') kropp.markera && kropp.markera(null); } }
+
+  /* ---- arket: ett mätvärde i stort (iOS-ark som följer fingret) ---- */
+  const ark = document.createElement('div'); ark.className = 'ark'; ark.innerHTML = '<div class="ark-bak" data-stang></div><section class="ark-yta" role="dialog" aria-modal="true" aria-label="Mätvärde"><i class="ark-grepp" data-stang></i><div data-ark></div></section>'; app.append(ark);
+  const stangArk = () => { delete ark.dataset.oppen; ark.querySelector('.ark-yta').style.transform = ''; };
+  function oppnaArk(o, k) { const [st, f] = STATUS[k.status], en = k.enhet && (k.enhet.startsWith('/') || k.enhet === '°' ? k.enhet : ' ' + k.enhet), s = k.serie, lo = Math.min(...s, k.p50 ?? Infinity), hi = Math.max(...s, k.p50 ?? -Infinity), sp = hi - lo || 1;
+    const x = (i) => 14 + i * 60.4, y = (v) => 118 - (v - lo) / sp * 96, pk = s.map((v, i) => [x(i), y(v)]), d0 = s[5] - s[0];
+    $('[data-ark]', ark).innerHTML = `<div class="ark-huvud"><span class="rad-ikon">${ik(o.ikon)}</span><span><small>${o.namn}</small><b>${k.namn}</b></span><span class="chip" style="--f:${f}">${st}</span></div>
+      <div class="ark-tal"><strong>${k.text || fmt(k.v, k.dec)}<small>${k.text ? '' : en}</small></strong>${k.text ? '' : `<span>${d0 > 0 ? '+' : ''}${fmt(d0, k.dec)}${en} sedan första testet</span>`}</div>
+      <svg class="diagram" viewBox="0 0 330 140" style="--f:${f}" aria-hidden="true">${k.p50 !== undefined ? `<line x1="6" x2="324" y1="${y(k.p50)}" y2="${y(k.p50)}" stroke="var(--rod)" stroke-width="1.4" stroke-dasharray="4 4"/><text x="324" y="${y(k.p50) - 5}" text-anchor="end" style="fill:var(--rod)">P50 ${fmt(k.p50, k.dec)}</text>` : ''}
+        <path d="${kurva(pk)} L${pk[5][0]} 124 L${pk[0][0]} 124Z" fill="url(#yg)"/><path class="linje" pathLength="1" d="${kurva(pk)}" style="stroke:${f}"/>${pk.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="${i === 5 ? 4.5 : 3}" fill="#0b1520" stroke="${f}" stroke-width="2"/>`).join('')}
+        ${HISTORIK.map((h, i) => `<text x="${x(i)}" y="138" text-anchor="middle">${i % 2 ? '' : h[0]}</text>`).join('')}</svg>
+      <p class="ark-not">${k.text ? 'Klinisk kontroll – bedöms av medicinsk personal.' : k.p50 !== undefined ? 'Den streckade linjen är P50, medianen i jämförelsegruppen.' : 'Beskrivande trend utan jämförelsevärde.'} Exempeldata.</p><button type="button" class="ark-klar" data-stang>Klar</button>`;
+    ark.dataset.oppen = ''; $('.ark-klar', ark).focus({ preventScroll: true }); }
+  ark.addEventListener('click', (e) => { if (e.target.closest('[data-stang]')) stangArk(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') stangArk(); });
+  { const yta = $('.ark-yta', ark); let y0 = null, dy = 0; // dra ned för att stänga
+    yta.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; y0 = e.clientY; dy = 0; yta.style.transition = 'none'; });
+    addEventListener('pointermove', (e) => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); yta.style.transform = `translateY(${dy}px)`; });
+    const slapp = () => { if (y0 === null) return; y0 = null; yta.style.transition = ''; if (dy > 90) stangArk(); else yta.style.transform = ''; };
+    addEventListener('pointerup', slapp); addEventListener('pointercancel', slapp); }
+
+  /* ---- händelser ---- */
+  flikrad.addEventListener('click', (e) => { const b = e.target.closest('[data-flik]'); if (b) visa(b.dataset.flik); });
+  vy.addEventListener('click', (e) => {
+    const z = e.target.closest('[data-zon]'); if (z) { if (flik !== 'kropp') visa('kropp'); setTimeout(() => { valdZon = z.dataset.zon; kropp && kropp.markera && kropp.markera(valdZon); $$('[data-zonkort]').forEach((b) => b.toggleAttribute('data-vald', b.dataset.zonkort === valdZon)); rull.scrollTo({ top: 0, behavior: lugn ? 'auto' : 'smooth' }); }, flik === 'kropp' ? 0 : 60); return; }
+    const sd = e.target.closest('[data-sida]'); if (sd) { sida = sd.dataset.sida; $$('[data-sida]', vy).forEach((b) => b.setAttribute('aria-pressed', String(b === sd))); platta(sd.parentNode); kropp && kropp.markera && kropp.markera(null); kropp && kropp.vy && kropp.vy(sida); return; }
+    const fl = e.target.closest('[data-filter]'); if (fl) { filter = fl.dataset.filter; const y = rull.scrollTop; rita({ tyst: true }); rull.scrollTop = y; return; }
+    const f = e.target.closest('[data-fas]'); if (f) { fas = Number(f.dataset.fas); $$('.bricka b')[0].textContent = `${over()} av 7`; const y = rull.scrollTop; rita({ tyst: true }); rull.scrollTop = y; return; }
+    const s = e.target.closest('[data-serie]'); if (s) { const k = s.dataset.serie; serier[k] = !serier[k]; s.setAttribute('aria-pressed', String(serier[k])); $$(`.serie[data-s="${k}"]`, vy).forEach((g) => g.toggleAttribute('data-av', !serier[k])); return; }
+    const kp = e.target.closest('[data-kpi]'); if (kp) { const [oid, ki] = kp.dataset.kpi.split(':'), om = OMRADEN.find((q) => q.id === oid); oppnaArk(om, om.kpi[Number(ki)]); return; }
+    const o = e.target.closest('[data-oppna]'); if (o) { oppen = oppen === o.dataset.oppna ? '' : o.dataset.oppna; $$('.omr', vy).forEach((x) => { const pa = x.dataset.omr === oppen; x.toggleAttribute('data-oppen', pa); $('.omr-huvud', x).setAttribute('aria-expanded', String(pa)); }); } });
+  // Introt är hälsoappens (intro.css): norrsken, partiklar, ringen ritas med en komet, U:et, ordmärket sveps fram, devisen bokstav för bokstav.
+  const RING = 'M198,10c103.9,0,188,84,188,187.5s-84.1,187.5-188,187.5S10,301,10,197.5,94.1,10,198,10Z';
+  const U = 'M177.5,127.8v88.6c0,7.3,1.6,13,4.7,17.3,3.3,4.1,8.4,6.2,15.5,6.2s12.4-2.1,15.8-6.2c3.4-4.3,5.1-10.1,5.1-17.3v-88.6h49.1v88.6c0,14.9-3.1,27.8-9.3,38.4-6.2,10.5-14.7,18.4-25.5,23.8-10.8,5.3-22.9,8-36.2,8s-25.2-2.7-35.5-8c-10.2-5.3-18.2-13.2-24-23.8-5.8-10.5-8.7-23.3-8.7-38.4v-88.6h49.1-.1Z';
+  const intro = () => { const el = $('[data-intro]'); clearTimeout(intro.t); clearTimeout(intro.t2);
+    const partiklar = Array.from({ length: 26 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--y:${(i * 53) % 100}%;--s:${.6 + ((i * 7) % 5) / 4};--d:${-(i * .43).toFixed(2)}s;--t:${7 + (i % 5)}s"></i>`).join('');
+    el.innerHTML = `<div class="intro-norrsken" aria-hidden="true"><i></i><i></i><i></i></div><div class="intro-partiklar" aria-hidden="true">${partiklar}</div><div class="intro-golv" aria-hidden="true"></div>
+      <div class="splash-mark"><span class="splash-puls"></span><span class="splash-puls" style="animation-delay:1.85s"></span><span class="splash-halo"></span><span class="komet" aria-hidden="true"></span>
+        <svg viewBox="0 0 396 396" aria-hidden="true"><path class="splash-spar" d="${RING}"/><path class="splash-ring" d="${RING}"/><path class="splash-u" d="${U}"/></svg></div>
+      <div class="splash-ord"><svg viewBox="440 140 840 120" class="ordmarke" role="img" aria-label="Uperformance"><use href="#logo" width="1274.2" height="395"/></svg><p>${'Hälsa med elitstandard'.split('').map((t, i) => `<span style="--k:${i}">${t === ' ' ? '&nbsp;' : t}</span>`).join('')}</p></div>
+      <div class="intro-laddar" aria-hidden="true"><i></i></div>`;
+    delete el.dataset.oppnar; delete el.dataset.klar;
+    visa('oversikt', { direkt: true });
+    intro.t = setTimeout(() => { el.dataset.oppnar = lugn ? 'lugn' : 'vag'; rita(); kropp && kropp.skanna && kropp.skanna(1600);
+      intro.t2 = setTimeout(() => { el.dataset.klar = ''; el.innerHTML = ''; }, 1250); }, lugn ? 1200 : 3150); };
+  // showcasen styr appen
+  addEventListener('message', (ev) => { const m = ev.data || {}; if (ev.origin !== location.origin) return; if (m.up === 'om') intro(); else if (m.up === 'flik') { const el = $('[data-intro]'); clearTimeout(intro.t); clearTimeout(intro.t2); el.dataset.klar = ''; el.innerHTML = ''; visa(m.v); } });
+  addEventListener('resize', () => $$('.seg', vy).forEach(platta));
+  rull.addEventListener('scroll', () => app.toggleAttribute('data-rullad', rull.scrollTop > 24), { passive: true });
+
+  // prestanda: 3D-scenen vilar när den rullats ur bild eller sidan är dold
+  let scenSyns = true; const vila = () => { if (!kropp) return; const pa = scenSyns && !document.hidden && (flik === 'oversikt' || flik === 'kropp'); pa ? kropp.fortsatt && kropp.fortsatt() : kropp.pausa && kropp.pausa(); };
+  new IntersectionObserver(([q]) => { scenSyns = q.isIntersecting; vila(); }, { root: rull }).observe($('.scen')); document.addEventListener('visibilitychange', vila);
+  monteraKropp(); intro();
+})();
+</script>
+</body>
+</html>

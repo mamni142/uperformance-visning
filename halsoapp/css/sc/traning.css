@@ -1,0 +1,9 @@
+/* GENERERAD ur css/traning.css av _underlag/halsoapp-modell/landslaget-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/traning.css. */
+:where(body[data-tema="scania"]) .ts-dag[data-lage="klar"] .ts-prick { background: linear-gradient(160deg, #a9c8ff, var(--accent)); box-shadow: 0 6px 14px -8px rgba(11, 58, 122, .8); }
+:where(body[data-tema="scania"]) .ts-idag[data-lage="klar"] .ts-idag-ikon { background: linear-gradient(160deg, #a9c8ff, var(--accent)); }
+:where(body[data-tema="scania"]) .ts-coach { background: linear-gradient(135deg, rgba(79, 141, 255, .12), rgba(167, 210, 255, .08)); border: 1px solid rgba(79, 141, 255, .22); }
+:where(body[data-tema="scania"]) .ts-coach[data-ton="is"] { background: linear-gradient(135deg, rgba(167, 210, 255, .14), rgba(79, 141, 255, .06)); }
+:where(body[data-tema="scania"]) .ts-coach-bild { background: linear-gradient(160deg, #a9c8ff, var(--accent)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 6px 14px -8px rgba(11, 58, 122, .8); }
+:where(body[data-tema="scania"]) .ts-forhand { background: linear-gradient(135deg, rgba(79, 141, 255, .12), rgba(167, 210, 255, .08)); border: 1px solid rgba(79, 141, 255, .22); }
+:where(body[data-tema="scania"]) .up-notis-ikon { color: #4f8dff; }
+:where(body[data-tema="scania"]) .vecka-dag[data-idag] b { background: linear-gradient(180deg, #a9c8ff, #4f8dff); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 6px 14px -6px rgba(11, 58, 122, .75); }

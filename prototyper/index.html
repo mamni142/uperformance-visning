@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Hälsoapparna · showcase · Uperformance</title>
+<meta name="description" content="Alla hälsoapp-prototyper från Uperformance i en showcase – prova dem i en iPhone och läs tanken bakom varje koncept. Exempeldata.">
+<meta name="theme-color" content="#0b1520">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/typsnitt/typsnitt.css?v=1">
+<style>
+/* Showcasen för alla hälsoapp-prototyper (2026-12-15, användaren: "ta alla hälsoapp-prototyper vi byggt och lägg in dem snyggt på en och
+   samma sida med den senaste iPhone så man kan testa, och alla förklaringar snyggt bredvid", sedan "fixa showcase-design i stället och alla
+   ska ha samma stora storlek och inte olika"). Samma uppbyggnad som handelsbanken/showcase.html och ridsport/showcase.html: telefonen i
+   fokus, glasrad nertill. Sidan äger ingen app – den laddar den valda prototypen i EN iframe och styr den med apparnas egna postMessage
+   ({ up: 'om' | 'niva' | 'flik' }). Trion (panel | telefon | panel) har FASTA mått (380 | 426 | 380 × 898) och skalas som en enhet, så
+   att telefonen och panelerna är exakt lika stora för alla koncept. Texterna kommer ur konceptens visningssidor – ändras de där, ändra här. */
+:root { --ink: #0b1520; --text: #f6f4ef; --text-2: rgba(246, 244, 239, .72); --text-3: rgba(246, 244, 239, .5);
+  --c: #7ee0c3; --k: #22a587; --k2: #a7d2ff;
+  --ios: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', sans-serif; --rubrik: 'SF Pro Display', -apple-system, BlinkMacSystemFont, Inter, Poppins, sans-serif;
+  --fjader: cubic-bezier(.32, .72, 0, 1); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+html { background: var(--ink); color-scheme: dark; }
+body { font: 400 15px/1.5 var(--ios); color: var(--text); -webkit-font-smoothing: antialiased; }
+button { all: unset; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; }
+.ik { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 2px solid var(--c); outline-offset: 3px; border-radius: 12px; }
+
+/* Bakgrunden: stilla färgljus i det valda konceptets färger (två lager som tonar om – ljusen rör sig aldrig, glaset räknas inte om) */
+.bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #070e16; pointer-events: none; }
+.bg i { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; background:
+  radial-gradient(46% 62% at 50% 46%, color-mix(in srgb, var(--b1) 46%, transparent), transparent 72%),
+  radial-gradient(38% 46% at 8% 6%, color-mix(in srgb, var(--b2) 34%, transparent), transparent 72%),
+  radial-gradient(40% 48% at 94% 96%, color-mix(in srgb, var(--b1) 40%, transparent), transparent 72%),
+  radial-gradient(30% 36% at 88% 8%, color-mix(in srgb, var(--b2) 16%, transparent), transparent 72%); }
+.bg i[data-pa] { opacity: 1; }
+.ring { position: fixed; z-index: 0; left: 50%; top: calc(50% - 20px); width: 92vmin; height: 92vmin; margin: -46vmin 0 0 -46vmin; border-radius: 50%; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+
+/* Liquid Glass: genomskinlig frost, ljus ram, spekulär glans */
+.gl { position: relative; isolation: isolate; background: linear-gradient(155deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .045) 45%, rgba(255, 255, 255, .08));
+  -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .36), inset 0 -1px 0 rgba(255, 255, 255, .07), inset 0 0 0 .5px rgba(255, 255, 255, .26), 0 1px 2px rgba(0, 6, 16, .25), 0 28px 56px -30px rgba(0, 6, 16, .9); }
+.gl::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 70% at 16% -10%, rgba(255, 255, 255, .2), transparent 55%), radial-gradient(220px circle at var(--mx, -400px) var(--my, -400px), color-mix(in srgb, var(--c) 26%, transparent), transparent 70%); }
+
+/* Toppraden */
+.topp { position: fixed; z-index: 3; left: 0; right: 0; top: 0; height: 64px; padding: 0 28px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.topp svg.logga { height: 30px; width: auto; color: #fff; }
+.topp i { font-style: normal; color: var(--text-3); font-weight: 300; font-size: 18px; }
+.topp b { font: 600 15px/1 var(--ios); letter-spacing: -.005em; transition: opacity .3s; }
+.piller { position: absolute; left: 28px; padding: 7px 14px; border-radius: 99px; font: 600 12px/1 var(--ios); color: var(--text-2); white-space: nowrap; }
+.rakna { position: absolute; right: 28px; font: 600 12px/1 var(--ios); color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+/* Scenen: trion skalas som EN enhet – fasta mått, alltid samma storlek */
+.scen { position: fixed; z-index: 1; inset: 64px 0 112px; display: flex; align-items: center; justify-content: center; }
+.trio { display: grid; grid-template-columns: 380px 426px 380px; gap: 44px; height: 898px; zoom: var(--s, 1); flex: none; }
+.panel { height: 898px; border-radius: 40px; padding: 28px 26px; display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
+.panel[data-byt] > * { animation: fram .42s var(--fjader) backwards; animation-delay: calc(var(--n, 0) * 32ms); }
+@keyframes fram { from { opacity: 0; transform: translateY(8px); } }
+.tagg { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 99px; font: 600 11.5px/1 var(--ios); letter-spacing: .03em; color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 32%, transparent); }
+.tagg i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.panel h1 { margin: 0; font: 700 30px/1.1 var(--rubrik); letter-spacing: -.02em; text-wrap: balance; }
+.panel h1 em { font-style: normal; color: var(--c); }
+.panel > p { margin: 0; color: var(--text-2); font-size: 14.5px; line-height: 1.5; }
+.panel h2 { margin: 0; font: 600 11.5px/1 var(--ios); letter-spacing: .05em; color: var(--text-3); }
+.tryck { flex: 1; min-height: 0; } /* luften hamnar här – panelens fot står alltid i nederkanten */
+.tanke { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.tanke li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px 0; }
+.tanke li + li { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+.tanke-ikon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--k) 78%, #fff), var(--k) 55%, color-mix(in srgb, var(--k) 70%, #000)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 6px 14px -8px var(--k); }
+.tanke-ikon .ik { width: 18px; height: 18px; }
+.tanke b { display: block; font: 600 13.5px/1.25 var(--ios); }
+.tanke small { display: block; margin-top: 2px; color: var(--text-2); font-size: 12.5px; line-height: 1.4; }
+.funk { display: flex; flex-wrap: wrap; gap: 7px; }
+.funk span { padding: 7px 11px; border-radius: 99px; font: 500 12.5px/1 var(--ios); background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .2); }
+.styr { display: grid; gap: 10px; }
+.seg { position: relative; display: flex; padding: 4px; border-radius: 99px; background: rgba(0, 0, 0, .22); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .14); }
+.seg button { position: relative; z-index: 1; flex: 1; min-height: 40px; padding: 0 6px; text-align: center; border-radius: 99px; font: 600 12.5px/1 var(--ios); color: var(--text-2); white-space: nowrap; transition: color .2s, transform .22s var(--fjader); }
+.seg button:hover:not([aria-pressed="true"]) { color: #fff; }
+.seg button:active { transform: scale(.95); transition-duration: .08s; }
+.seg button[aria-pressed="true"] { color: #0b1520; }
+.seg-platta { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 99px; background: linear-gradient(180deg, #fff, #e6efe9); box-shadow: inset 0 1px 0 #fff, 0 6px 14px -6px rgba(0, 0, 0, .6);
+  transition: transform .36s var(--fjader), width .36s var(--fjader), opacity .2s; opacity: 0; }
+.seg[data-vald] .seg-platta { opacity: 1; }
+.knapprad { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rund { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 12px; border-radius: 99px; font: 600 12.5px/1 var(--ios); white-space: nowrap;
+  background: rgba(255, 255, 255, .08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 .5px rgba(255, 255, 255, .2); transition: transform .22s var(--fjader), background .18s, box-shadow .22s; }
+.rund:hover { background: rgba(255, 255, 255, .14); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 0 0 .5px rgba(255, 255, 255, .3), 0 8px 18px -10px #000; } .rund:active { transform: scale(.96); transition-duration: .08s; }
+.rund .ik { width: 15px; height: 15px; }
+.rund.hel { grid-column: 1 / -1; }
+.not { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 9px; margin: 0; color: var(--text-3); font-size: 11.5px; line-height: 1.45; }
+.not .ik { width: 15px; height: 15px; margin-top: 1px; }
+
+/* iPhone 17 Pro i mörk titan (skärm 402 × 874) */
+.ram { position: relative; width: 426px; height: 898px; }
+.ram::before { content: ''; position: absolute; z-index: -1; left: 8%; right: 8%; bottom: -56px; height: 96px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 4, 10, .7), transparent); }
+.tel { position: relative; width: 426px; height: 898px; padding: 4px; border-radius: 72px;
+  background: linear-gradient(180deg, #5a636d, #4a525b 50%, #535c66); /* jämn titan – den lodräta ljusranden syntes som en kil i de rundade hörnen */
+  box-shadow: 0 0 0 .75px #0d1116, inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 0 2px 1px rgba(255, 255, 255, .12), 0 2px 3px rgba(0, 0, 0, .3), 0 40px 80px -40px rgba(0, 0, 0, .85), 0 30px 90px -30px color-mix(in srgb, var(--k) 70%, transparent); transition: box-shadow .9s ease; }
+.tel::after { content: ''; position: absolute; inset: 2.5px; border-radius: 69.5px; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.kant { position: relative; height: 100%; padding: 8px; border-radius: 68px; background: #020304; box-shadow: inset 0 0 0 1px #16181b, 0 0 0 1px rgba(0, 0, 0, .6); }
+.sida { position: absolute; width: 5px; border-radius: 3px; background: linear-gradient(90deg, #262b31, #7d8792 40%, #4b545e 70%, #2a3038); box-shadow: 0 0 0 .5px #11151a; }
+.s-action { left: -4px; top: 172px; height: 32px; } .s-upp { left: -4px; top: 230px; height: 60px; } .s-ned { left: -4px; top: 304px; height: 60px; } .s-hoger { right: -4px; top: 256px; height: 96px; }
+.skarm { position: relative; width: 402px; height: 874px; border-radius: 60px; overflow: hidden; background: #000; isolation: isolate; clip-path: inset(0 round 60px); }
+.skarm iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; transition: opacity .22s ease, transform .42s var(--fjader); }
+/* En vanlig webbsida (Spelarvyn) börjar under statusraden, som i Safari */
+.skarm[data-webb] iframe { top: 54px; height: calc(100% - 54px); }
+.skarm[data-byter] iframe { opacity: 0; transform: scale(.985); }
+.on { position: absolute; z-index: 7; left: 50%; top: 11px; width: 126px; height: 37px; margin-left: -63px; border-radius: 20px; background: #000; pointer-events: none; }
+.on::after { content: ''; position: absolute; right: 11px; top: 9.5px; width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 32%, rgba(140, 170, 235, .6) 0 10%, transparent 24%), radial-gradient(circle, #0d1422 0 36%, #05070b 39% 60%, #15181d 63% 100%); }
+/* Statusraden syns på både ljusa och mörka appar: vit text som blandas som skillnad mot det som ligger under */
+.statusrad { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 56px; display: flex; justify-content: space-between; align-items: center; padding: 4px 32px 0 50px;
+  color: #fff; mix-blend-mode: difference; font: 600 17px/1 var(--ios); letter-spacing: -.015em; font-variant-numeric: tabular-nums; pointer-events: none; }
+.statusrad span { display: flex; align-items: center; }
+.statusrad svg { height: 12px; width: auto; fill: currentColor; margin-left: 6px; }
+.hemstreck { position: absolute; z-index: 5; left: 50%; bottom: 8px; width: 140px; height: 5px; margin-left: -70px; border-radius: 3px; background: #fff; mix-blend-mode: difference; opacity: .85; pointer-events: none; }
+.laddar { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 14px; color: var(--text-2); font: 500 13px/1 var(--ios);
+  background: radial-gradient(70% 50% at 50% 42%, color-mix(in srgb, var(--k) 46%, #0b1520), #0b1520 78%); opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+.skarm[data-byter] .laddar { opacity: 1; }
+.laddar i { width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .16); border-top-color: var(--c); animation: snurr .8s linear infinite; }
+.skarm:not([data-byter]) .laddar i { animation-play-state: paused; }
+@keyframes snurr { to { transform: rotate(360deg); } }
+
+/* Glasraden nertill: en knapp per koncept – alla exakt lika stora – och en glasdroppe som glider till det valda */
+.val { position: fixed; z-index: 3; left: 50%; bottom: 22px; translate: -50% 0; display: flex; padding: 5px; border-radius: 99px; max-width: calc(100vw - 24px); }
+.val-inne { position: relative; display: flex; overflow-x: auto; scrollbar-width: none; border-radius: 99px; }
+.val-inne::-webkit-scrollbar { display: none; }
+.val button { position: relative; z-index: 1; flex: none; width: 118px; height: 66px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: 99px;
+  font: 600 11px/1 var(--ios); color: var(--text-2); transition: color .2s, transform .24s var(--fjader); }
+.val button:hover:not([aria-pressed="true"]) { color: #fff; }
+.val button[aria-pressed="true"] { color: #fff; }
+.val button:active { transform: scale(.94); transition-duration: .1s; }
+.val-ikon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; transition: transform .45s var(--fjader);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--kk) 80%, #fff), var(--kk) 55%, color-mix(in srgb, var(--kk) 70%, #000)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), 0 5px 12px -7px #000; }
+.val-ikon .ik { width: 17px; height: 17px; }
+.val-logga { height: 30px; width: 98px; display: grid; place-items: center; transition: transform .45s var(--fjader), opacity .3s; opacity: .82; }
+.val-logga img, .val-logga svg { max-width: 100%; max-height: 100%; width: auto; height: 30px; object-fit: contain; display: block; color: #fff; overflow: hidden; }
+.val button[data-val="handelsbanken"] img, .val button[data-val="imaginecare"] img { height: auto; width: 96px; }
+/* loggan ÄR namnet (ordmärke): ingen text under – den står kvar för skärmläsare */
+.val button[data-ord] > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.val button[data-ord] .val-logga { width: 108px; height: 36px; } .val button[data-ord] .val-logga img { width: 106px !important; height: auto; }
+.val button[aria-pressed="true"] .val-logga, .val button:hover .val-logga { opacity: 1; } .val button[aria-pressed="true"] .val-logga { transform: scale(1.08); }
+.droppe { position: absolute; z-index: 0; left: 0; top: 0; width: 118px; height: 66px; border-radius: 99px; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--k) 62%, rgba(255, 255, 255, .5)), color-mix(in srgb, var(--k) 58%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 .5px rgba(255, 255, 255, .36), 0 8px 20px -8px var(--k);
+  transform: translateX(var(--x, 0)); transition: transform .42s var(--fjader), background .45s, box-shadow .45s; }
+
+/* ---- Levande: entréer, ljusringen, telefonen som lutar efter pekaren och svänger vid byte (bara transform/opacity) ---- */
+.ring::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 62%, color-mix(in srgb, var(--c) 80%, transparent) 78%, #fff 80%, transparent 81%);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); animation: varv 14s linear infinite; opacity: .8; }
+.ring::after { content: ''; position: absolute; inset: 9%; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05); }
+@keyframes varv { to { transform: rotate(360deg); } }
+html[data-dold] .ring::before, html[data-dold] .autoring circle { animation-play-state: paused; }
+.ram { transform: perspective(1800px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)); transition: transform .6s var(--fjader); will-change: transform; }
+.ram > .tel { animation: tel-in 1.1s var(--fjader) both; }
+@keyframes tel-in { from { opacity: 0; transform: translateY(40px) scale(.94); } }
+.panel[data-panel="v"] { animation: sida-v 1s var(--fjader) .12s both; } .panel[data-panel="h"] { animation: sida-h 1s var(--fjader) .12s both; }
+@keyframes sida-v { from { opacity: 0; transform: translateX(-46px); } } @keyframes sida-h { from { opacity: 0; transform: translateX(46px); } }
+.val { animation: upp 1s var(--fjader) .3s both; } @keyframes upp { from { opacity: 0; transform: translateY(40px); } }
+.verktyg { animation: sida-h 1s var(--fjader) .4s both; }
+/* ljussvep över telefonens glas vid varje byte */
+.svep { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.svep::before { content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 46%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .2) 45%, rgba(255, 255, 255, .34) 50%, rgba(255, 255, 255, .2) 55%, transparent); transform: translateX(-260%) skewX(-12deg); opacity: 0; } /* vilar helt utanför och osynligt – det sneda svepet stack annars in som en ljus kil i skärmens övre vänstra hörn */
+.skarm[data-svep] .svep::before { animation: svep .7s ease-out .16s; } @keyframes svep { from { transform: translateX(-260%) skewX(-12deg); opacity: 1; } to { transform: translateX(340%) skewX(-12deg); opacity: 1; } }
+/* tryck på en rad i Tanken bakom / en funktion: den lyser upp (läsläge för den som presenterar) */
+.tanke li { border-radius: 14px; transition: background .3s, transform .3s var(--fjader); cursor: default; }
+.tanke li:hover { background: rgba(255, 255, 255, .06); transform: translateX(4px); }
+.tanke li:hover .tanke-ikon { transform: scale(1.1) rotate(-4deg); } .tanke-ikon { transition: transform .4s var(--fjader); }
+.funk span { transition: transform .3s var(--fjader), background .3s; } .funk span:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--c) 22%, transparent); }
+
+/* ---- Verktygen: en lodrät glaskolumn till höger ---- */
+.verktyg { position: fixed; z-index: 3; right: 22px; top: 50%; translate: 0 -50%; display: grid; gap: 2px; padding: 5px; border-radius: 30px; }
+.verktyg button { position: relative; width: 60px; height: 56px; display: grid; justify-items: center; align-content: center; gap: 4px; border-radius: 24px; font: 600 10px/1 var(--ios); color: var(--text-2); transition: color .3s, background .3s, transform .35s var(--fjader); }
+.verktyg button:hover { color: #fff; background: rgba(255, 255, 255, .08); } .verktyg button:active { transform: scale(.92); }
+.verktyg button[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--k) 60%, rgba(255, 255, 255, .4)), color-mix(in srgb, var(--k) 55%, transparent)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 .5px rgba(255, 255, 255, .3); }
+.verktyg .ik { width: 21px; height: 21px; }
+.verktyg kbd { position: absolute; right: 5px; top: 5px; font: 600 8.5px/1 var(--ios); color: var(--text-3); opacity: 0; transition: opacity .2s; } .verktyg button:hover kbd { opacity: 1; }
+.autoring { position: absolute; left: 50%; top: 7px; width: 30px; height: 30px; margin-left: -15px; transform: rotate(-90deg); opacity: 0; pointer-events: none; }
+.autoring circle { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 88; stroke-dashoffset: 88; }
+html[data-auto] .autoring { opacity: 1; } html[data-auto] .autoring circle { animation: fyll var(--auto-tid, 14s) linear infinite; } @keyframes fyll { to { stroke-dashoffset: 0; } }
+html[data-auto] [data-v="auto"] .ik { transform: scale(.62); }
+/* Fokusläget: bara telefonen, så stor som fönstret tillåter */
+.panel { transition: opacity .5s ease, transform .6s var(--fjader); }
+html[data-fokus] .topp { opacity: 0; pointer-events: none; } .topp { transition: opacity .4s; } html[data-fokus] .scen { top: 10px; }
+html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .panel[data-panel="v"] { transform: translateX(-60px); } html[data-fokus] .panel[data-panel="h"] { transform: translateX(60px); }
+.toast { position: fixed; z-index: 5; left: 50%; bottom: 118px; translate: -50% 0; padding: 10px 16px; border-radius: 99px; font: 600 12.5px/1 var(--ios); opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .4s var(--fjader); pointer-events: none; }
+.toast[data-syns] { opacity: 1; transform: none; }
+@media (max-width: 1320px) { .verktyg { right: 8px; } .verktyg button { width: 50px; height: 50px; } .verktyg button span { display: none; } }
+
+/* Smalare fönster: panelerna under telefonen, sidan rullar – telefonen behåller en och samma storlek för alla koncept */
+@media (max-width: 1020px) {
+  html, body { height: auto; overflow: visible; } body { overflow-x: hidden; }
+  .ring, .rakna, .verktyg { display: none; } .ram { transform: none; } .panel { animation: none !important; }
+  .topp { position: sticky; height: 56px; padding: 0 16px; justify-content: flex-start; background: linear-gradient(#070e16, rgba(7, 14, 22, .82) 70%, transparent); }
+  .piller { position: static; margin-left: auto; order: 9; padding: 6px 11px; }
+  .scen { position: static; padding: 8px 14px calc(112px + env(safe-area-inset-bottom)); display: block; }
+  .trio { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 18px; height: auto; zoom: 1; }
+  .ram { zoom: var(--s, 1); order: 1; } .panel[data-panel="v"] { order: 2; } .panel[data-panel="h"] { order: 3; }
+  .panel { width: 100%; max-width: 520px; height: auto; border-radius: 30px; padding: 22px 20px; -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .07); }
+  .tryck { display: none; } .panel h1 { font-size: 26px; }
+  .val { bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .val button { width: 84px; height: 56px; } .val button span:last-child { display: none; } .droppe { width: 84px; height: 56px; } .val-logga { width: 68px; } .val button[data-ord] .val-logga { width: 74px; height: 30px; } .val button[data-ord] .val-logga img { width: 72px !important; } .val button[data-val="handelsbanken"] img, .val button[data-val="imaginecare"] img { width: 68px; }
+}
+/* ---- Hela sidan används (dator, användaren: "använd hela sidan"): konceptväljaren står som en lodrät glaskolumn till vänster och verktygen
+   till höger, så telefonen får hela höjden. Panelerna tar bredden som blir över (--pw) och förstoras lika mycket för alla koncept (--pf). ---- */
+@media (min-width: 1021px) {
+  .topp { height: 52px; } .piller { display: none; } .ring { top: calc(50% + 18px); }
+  .scen { inset: 52px 92px 14px 164px; }
+  .trio { grid-template-columns: var(--pw, 380px) 426px var(--pw, 380px); }
+  .panel { zoom: var(--pf, 1); width: calc(var(--pw, 380px) / var(--pf, 1)); height: calc(898px / var(--pf, 1)); }
+  .val { left: 20px; right: auto; bottom: auto; top: calc(50% + 18px); translate: 0 -50%; flex-direction: column; border-radius: 40px; padding: 6px; max-width: none; animation-name: sida-v; }
+  .val-inne { flex-direction: column; overflow: visible; border-radius: 34px; }
+  .val button { width: 124px; height: var(--vh, 78px); border-radius: 34px; gap: 7px; }
+  .droppe { width: 124px; height: var(--vh, 78px); border-radius: 34px; transform: translateY(var(--y, 0)); }
+  .toast { bottom: 26px; }
+  html[data-fokus] .scen { top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 1274.2 395">
+    <path fill="none" stroke="currentColor" stroke-width="20" d="M198,10c103.9,0,188,84,188,187.5s-84.1,187.5-188,187.5S10,301,10,197.5,94.1,10,198,10Z"/>
+    <path fill="currentColor" d="M177.5,127.8v88.6c0,7.3,1.6,13,4.7,17.3,3.3,4.1,8.4,6.2,15.5,6.2s12.4-2.1,15.8-6.2c3.4-4.3,5.1-10.1,5.1-17.3v-88.6h49.1v88.6c0,14.9-3.1,27.8-9.3,38.4-6.2,10.5-14.7,18.4-25.5,23.8-10.8,5.3-22.9,8-36.2,8s-25.2-2.7-35.5-8c-10.2-5.3-18.2-13.2-24-23.8-5.8-10.5-8.7-23.3-8.7-38.4v-88.6h49.1-.1Z"/>
+    <path fill="currentColor" d="M518.7,181.6c0,7.7-2.5,13.9-7.6,18.7-5.1,4.7-12.7,7.1-22.8,7.1h-18.2v38.4h-9v-90h27.2c10,0,17.6,2.4,22.7,7.1,5.1,4.7,7.7,11,7.7,18.8h0ZM488.3,199.6c14.1,0,21.1-6,21.1-18s-1.7-10.6-5-13.6c-3.3-3.1-8.7-4.6-16.1-4.6h-18.2v36.3h18.2ZM597.4,207c0,3.1,0,5.4-.3,7.1h-58.3c.3,5.3,1.5,9.9,3.9,13.6,2.3,3.8,5.4,6.7,9.1,8.6,3.8,1.9,7.9,2.8,12.4,2.8s10.7-1.4,14.7-4.2,6.7-6.7,8-11.5h9.5c-1.7,6.9-5.4,12.5-11.1,16.9-5.6,4.3-12.6,6.4-21.1,6.4s-12.5-1.5-17.8-4.4c-5.2-3-9.4-7.2-12.4-12.6-2.9-5.5-4.4-11.9-4.4-19.2s1.5-13.7,4.4-19.2,7-9.7,12.2-12.6c5.2-2.9,11.2-4.4,17.9-4.4s12.5,1.5,17.5,4.4c5.1,2.9,8.9,6.9,11.6,11.8,2.7,4.9,4.1,10.3,4.1,16.3v.2ZM588.3,206.7c0-5.2-1-9.7-3.2-13.4-2.1-3.7-5.1-6.5-8.9-8.4-3.8-1.9-7.9-2.8-12.4-2.8-6.7,0-12.4,2.1-17.1,6.4-4.7,4.3-7.3,10.3-7.9,18.2h49.5ZM622.9,187.9c2-4.4,5-7.8,9-10.2,4.1-2.4,9.1-3.6,15.1-3.6v9.4h-2.4c-6.5,0-11.8,1.8-15.7,5.3s-5.9,9.4-5.9,17.6v39.3h-9v-70.3h9v12.5h0ZM688.2,183h-16.3v62.7h-9v-62.7h-9.8v-7.6h9.8v-4.9c0-7.6,1.9-13.3,5.8-16.9,3.9-3.6,10.3-5.4,19.1-5.4v7.7c-5.8,0-10,1.1-12.4,3.3-2.3,2.2-3.5,6-3.5,11.2v4.9h16.3v7.6h0ZM733.2,246.7c-6.6,0-12.6-1.5-17.9-4.4-5.2-3-9.4-7.2-12.5-12.6-3-5.5-4.5-11.9-4.5-19.2s1.5-13.6,4.6-19.1,7.3-9.7,12.6-12.6c5.3-3,11.3-4.5,17.9-4.5s12.6,1.5,17.9,4.5c5.4,2.9,9.6,7.1,12.6,12.6,3.1,5.4,4.6,11.8,4.6,19.1s-1.5,13.6-4.6,19.1-7.3,9.7-12.7,12.7c-5.4,2.9-11.4,4.4-18,4.4h0ZM733.2,238.9c4.6,0,8.9-1,12.9-3.1,3.9-2.1,7.1-5.3,9.5-9.5,2.5-4.3,3.7-9.5,3.7-15.7s-1.2-11.4-3.6-15.6c-2.4-4.3-5.6-7.5-9.5-9.5-3.9-2.1-8.2-3.2-12.9-3.2s-8.9,1.1-12.9,3.2c-3.9,2.1-7.1,5.2-9.5,9.5-2.3,4.2-3.5,9.4-3.5,15.6s1.2,11.4,3.5,15.7c2.4,4.2,5.5,7.4,9.4,9.5s8.2,3.1,12.9,3.1h0ZM794,187.9c2-4.4,5-7.8,9-10.2,4.1-2.4,9.1-3.6,15.1-3.6v9.4h-2.4c-6.5,0-11.8,1.8-15.7,5.3s-5.9,9.4-5.9,17.6v39.3h-9v-70.3h9v12.5h0ZM915.3,174.1c8.2,0,14.9,2.6,20.1,7.9,5.2,5.1,7.9,12.7,7.9,22.5v41.2h-8.9v-40.2c0-7.6-1.8-13.5-5.5-17.5s-8.7-6.1-15.1-6.1-11.9,2.2-15.8,6.6c-3.9,4.4-5.9,10.7-5.9,19.1v38.1h-8.9v-40.2c0-7.6-1.8-13.5-5.5-17.5s-8.8-6.1-15.2-6.1-11.9,2.2-15.8,6.6c-3.9,4.4-5.9,10.7-5.9,19.1v38.1h-9v-70.3h9v12.1c2.2-4.4,5.4-7.7,9.5-9.9,4.1-2.3,8.7-3.5,13.8-3.5s11.4,1.5,16,4.4,8,7.2,10,12.9c1.9-5.6,5.1-9.8,9.7-12.7,4.6-3,9.9-4.5,15.7-4.5h-.2ZM959.2,210.4c0-7.2,1.4-13.5,4.2-18.9,2.9-5.5,6.9-9.7,12-12.6,5.1-3,10.9-4.5,17.4-4.5s12.4,1.5,17.3,4.6c4.9,3.1,8.4,7,10.6,11.8v-15.4h9v70.3h-9v-15.6c-2.2,4.8-5.8,8.8-10.7,12-4.8,3.1-10.6,4.6-17.3,4.6s-12.1-1.5-17.3-4.5c-5.1-3-9.1-7.3-12-12.7-2.8-5.5-4.2-11.8-4.2-19.1h0ZM1020.6,210.6c0-5.7-1.2-10.6-3.5-14.9-2.3-4.3-5.5-7.6-9.5-9.9-3.9-2.3-8.3-3.5-13.1-3.5s-9.4,1.1-13.4,3.3c-3.9,2.2-7.1,5.5-9.4,9.8-2.2,4.2-3.3,9.2-3.3,15.1s1.1,10.8,3.3,15.2c2.3,4.3,5.4,7.6,9.4,9.9,3.9,2.2,8.4,3.3,13.4,3.3s9.2-1.2,13.1-3.5c4-2.3,7.2-5.6,9.5-9.9,2.3-4.3,3.5-9.3,3.5-14.9h0ZM1083.1,174.1c8.4,0,15.3,2.6,20.6,7.9,5.3,5.1,8,12.7,8,22.5v41.2h-8.9v-40.2c0-7.6-1.9-13.5-5.8-17.5-3.8-4-9-6.1-15.6-6.1s-12.2,2.1-16.2,6.4c-4,4.3-6.1,10.6-6.1,18.9v38.4h-9v-70.3h9v12c2.2-4.3,5.4-7.6,9.7-9.8,4.2-2.3,9-3.5,14.3-3.5h0ZM1127.5,210.6c0-7.3,1.5-13.6,4.4-19.1s7-9.7,12.1-12.6c5.1-3,11-4.5,17.6-4.5s15.8,2.1,21.4,6.4c5.7,4.3,9.3,10.1,10.9,17.5h-9.7c-1.2-5.1-3.8-9-7.9-11.8-3.9-2.9-8.9-4.4-14.8-4.4s-9,1.1-12.7,3.2c-3.8,2.1-6.8,5.4-9,9.7-2.1,4.2-3.2,9.4-3.2,15.6s1.1,11.4,3.2,15.7c2.2,4.3,5.2,7.5,9,9.7,3.8,2.1,8,3.2,12.7,3.2s10.9-1.4,14.8-4.2c4-2.9,6.7-7,7.9-12.1h9.7c-1.6,7.2-5.3,13-10.9,17.4-5.7,4.4-12.8,6.6-21.4,6.6s-12.5-1.5-17.6-4.4c-5.1-3-9.2-7.2-12.1-12.6-2.9-5.5-4.4-11.9-4.4-19.2h0ZM1274.2,207c0,3.1,0,5.4-.3,7.1h-58.3c.3,5.3,1.5,9.9,3.9,13.6,2.3,3.8,5.4,6.7,9.1,8.6,3.8,1.9,7.9,2.8,12.4,2.8s10.7-1.4,14.7-4.2,6.7-6.7,8-11.5h9.5c-1.7,6.9-5.4,12.5-11.1,16.9-5.6,4.3-12.6,6.4-21.1,6.4s-12.5-1.5-17.8-4.4c-5.2-3-9.4-7.2-12.4-12.6-2.9-5.5-4.4-11.9-4.4-19.2s1.5-13.7,4.4-19.2,7-9.7,12.2-12.6c5.2-2.9,11.2-4.4,17.9-4.4s12.5,1.5,17.5,4.4c5.1,2.9,8.9,6.9,11.6,11.8,2.7,4.9,4.1,10.3,4.1,16.3v.2ZM1265,206.7c0-5.2-1-9.7-3.2-13.4-2.1-3.7-5.1-6.5-8.9-8.4s-7.9-2.8-12.4-2.8c-6.7,0-12.4,2.1-17.1,6.4-4.7,4.3-7.3,10.3-7.9,18.2h49.5Z"/>
+  </symbol></svg>
+<div class="bg" aria-hidden="true"><i data-pa></i><i></i></div>
+<div class="ring" aria-hidden="true"></div>
+
+<header class="topp">
+  <span class="piller gl">Showcase · prototyper med exempeldata</span>
+  <svg class="logga" viewBox="0 0 1274.2 395" role="img" aria-label="Uperformance"><use href="#logo" width="1274.2" height="395"/></svg><i>×</i><b data-namn>Hälsoapparna</b>
+  <span class="rakna" data-rakna></span>
+</header>
+
+<main class="scen">
+  <div class="trio">
+    <section class="panel gl" data-panel="v" aria-live="polite"></section>
+    <div class="ram">
+      <div class="tel"><i class="sida s-action"></i><i class="sida s-upp"></i><i class="sida s-ned"></i><i class="sida s-hoger"></i>
+        <div class="kant"><div class="skarm" data-byter>
+          <div class="statusrad"><span data-klocka>9:41</span><span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.3-1.4A10.5 10.5 0 0 0 8 .5C5.2.5 2.6 1.6.7 3.5L2 4.9a8.5 8.5 0 0 1 6-2.4zm0 4c1.2 0 2.3.5 3.2 1.2l1.3-1.4A6.6 6.6 0 0 0 8 4.5c-1.7 0-3.3.7-4.5 1.8l1.3 1.4C5.7 7 6.8 6.5 8 6.5zm0 2.4L6.3 10.6 8 12l1.7-1.4z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2"/><rect x="24.5" y="4" width="1.8" height="4" rx=".9" opacity=".5"/></svg></span></div>
+          <div class="on" aria-hidden="true"></div>
+          <iframe id="app" src="about:blank" title="Prototypen" allow="fullscreen"></iframe>
+          <div class="laddar" aria-hidden="true"><i></i><span data-laddar>Öppnar appen</span></div>
+          <div class="hemstreck" aria-hidden="true"></div>
+          <div class="svep" aria-hidden="true"></div>
+        </div></div>
+      </div>
+    </div>
+    <section class="panel gl" data-panel="h"></section>
+  </div>
+</main>
+
+<nav class="val gl" aria-label="Välj prototyp"><div class="val-inne"><i class="droppe" aria-hidden="true"></i></div></nav>
+
+<aside class="verktyg gl" aria-label="Verktyg">
+  <button type="button" data-v="auto" aria-pressed="false" title="Visa koncepten ett i taget (A)"><svg class="autoring" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14"/></svg><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>Autovisa</span><kbd>A</kbd></button>
+  <button type="button" data-v="fokus" aria-pressed="false" title="Bara telefonen, större (Z)"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M3 9v6M21 9v6"/></svg><span>Fokus</span><kbd>Z</kbd></button>
+  <button type="button" data-v="hel" aria-pressed="false" title="Helskärm (F)"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Helskärm</span><kbd>F</kbd></button>
+  <button type="button" data-v="intro" title="Spela appens intro igen (I)"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg><span>Intro</span><kbd>I</kbd></button>
+  <button type="button" data-v="lank" title="Kopiera länken till det här konceptet (L)"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Länk</span><kbd>L</kbd></button>
+</aside>
+<div class="toast gl" role="status" data-toast></div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const ik = (d) => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const lugn = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Ikoner (linjer)
+  const I = { puls: 'M4 12h4l2-6 4 12 2-6h4', skold: 'M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z M9 12l2 2 4-4', las: 'M6 11V8a6 6 0 0 1 12 0v3 M5 11h14v9H5z',
+    grund: 'M4 20h16M7 20v-5h4v5M13 20V9h4v11M10 6l2-2 2 2', trend: 'M3 17l5-5 4 4 8-8 M15 8h5v5', klocka: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2',
+    skidor: 'M3 19.2l16.5-3.4M4.4 21.2l16-3.2M14.6 4.4a1.8 1.8 0 1 0 0 .1M13.2 7.4 9.6 11.2l3.4 2.4-1.6 4.4', stjarna: 'M12 2l2.6 6.2L21 9l-5 4.4L17.4 20 12 16.8 6.6 20 8 13.4 3 9l6.4-.8z',
+    lager: 'M4 7h16M4 12h10M4 17h6M17 14l3 3-3 3', nal: 'M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10zM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', lastbil: 'M2 7h11v9H2zM13 10h5l3 3v3h-8zM6.5 19a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM17 19a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z',
+    hjarta: 'M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z', prat: 'M4 5h16v11H8l-4 4z', tva: 'M7 12a5 5 0 1 1 10 0 5 5 0 0 1-10 0zM2 12h5M17 12h5',
+    kontor: 'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3', folk: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8zM3 20a6 6 0 0 1 12 0M14.5 20a4.5 4.5 0 0 1 7-3.7',
+    hast: 'M6 21v-6l-2-3 3-6 3-3 1 3 5 2 3 5-2 2-3-1-2 2v5', hinder: 'M5 21V5M19 21V5M5 9h14M5 14h14', kropp: 'M12 6.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 9h14M12 9v5l-3 7M12 14l3 7',
+    spel: 'M7 7h10a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3a4 4 0 0 1 4-4zM7 12.5h4M9 10.5v4M15.5 11.5h.01M17.5 13.5h.01', u: 'M8 5v8a4 4 0 0 0 8 0V5',
+    om: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5', ut: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01', pil: 'M9 6l6 6-6 6' };
+  const GRUND = [I.lager, 'Egen design på samma grund'];
+
+  /* Prototyperna. src = appen som laddas i telefonen, egen = prototypens egna visningssida, nivaer/flikar = det appen tar emot via postMessage. */
+  const P = [
+    { id: 'uperformance', namn: 'Uperformance', kort: 'Hälsoappen – motionär och elit', k: '#22a587', k2: '#a7d2ff', ikon: I.u,
+      src: '../halsoapp/app.html?v=148', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Grunden · prototyp',
+      h: 'Hälsoappen – <em>din kropp, dina värden</em>, nästa steg.',
+      p: 'En app som följer dig före, under och efter testdagen – med ett upplägg för motionärer och ett för elit.',
+      not: 'Prototyp med exempeldata – inga riktiga personuppgifter.',
+      funk: ['Profil på fem frågor', 'Kroppskarta i 3D', 'Dagsform med ett tryck', 'Belastning (ACWR)', 'Skaderegister', 'Testvärden mot baslinjen', 'Förscreening och testdag', 'Medicinsk kontroll (PCME)', 'Träningsschema med incheckning', 'Coach: mjuk, mitt emellan, hård', 'Lopp på karta, färg efter farten', 'Din plan: varför och vad du gör', 'Motionär eller elit'],
+      tanke: [[I.grund, 'Grunden före prestation', 'Rörlighet, styrka och koordination först – snabbhet och explosivitet byggs ovanpå.'],
+        [I.puls, 'En process, inte ett test', 'Förscreening, testdag, rapport och uppföljning. Testtillfället blir ett program.'],
+        [I.skold, 'Ingen diagnos – en remiss', 'Varje värde kontrolleras av specialist. Vid avvikelser hänvisar vi vidare.'],
+        [I.las, 'Hälsodata hålls isär från medicinsk data', 'Medicinska värden ses bara av medicinsk personal.'],
+        [I.trend, 'Din baslinje, inte genomsnittet', 'Varje test jämförs med dina egna värden och normvärden för ålder och kön.'],
+        [I.klocka, 'Belastning och tillgänglighet över tid', 'Skaderegister med varning efter 14 dagar och akut:kronisk belastning.']] },
+    { id: 'landslaget', logga: '../halsoapp/partner/skiteam/ski-team-sweden-xc.png', namn: 'Längdlandslaget', kort: 'Hela säsongen i en app', k: '#1f6fd0', k2: '#f2c230', ikon: I.skidor,
+      src: '../halsoapp/landslaget/app.html?v=1', egen: '../halsoapp/index.html?pres=landslaget', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · skidor',
+      h: 'Längdlandslaget – <em>hela säsongen</em> i en app.',
+      p: 'Ett koncept av Uperformance: samma hälsoapp, med landslagets färger, partner och funktioner för längdåkare – från höstens rullskidor till Vasaloppet.',
+      not: 'Koncept – inte en officiell app från Svenska Skidförbundet. Exempeldata.',
+      funk: ['Profil på fem frågor', 'Kroppskarta i 3D', 'Skidpass i schemat', 'Vallaguiden', 'Vasaloppet på 3D-karta', 'Belöningar från partnerna', 'Belastning (ACWR)', 'Skaderegister', 'Medicinsk kontroll (PCME)', 'Coach i tre tonlägen', 'VM i Falun 2027', 'Motionär eller elit'],
+      tanke: [[I.skidor, 'Byggd för längdåkning', 'Klassiskt, skate, rullskidor och intervaller i samma schema – med vallaguiden före passet.'],
+        [I.puls, 'Belastning som håller hela säsongen', 'Akut:kronisk belastning, dagsform och skaderegister – från barmarksperioden till mästerskapet.'],
+        [I.skold, 'Ingen diagnos – en remiss', 'Värdena kontrolleras av landslagets medicinska team. Vid avvikelser hänvisar vi vidare.'],
+        [I.las, 'Hälsodata hålls isär från medicinsk data', 'Medicinska värden ses bara av medicinsk personal.'],
+        [I.stjarna, 'Partnerna syns där åkaren är', 'Loggorna i kartan och belöningar längs Vasaloppet – exempel som bestäms med partnerna.'],
+        [...GRUND, 'Samma app som Uperformance – landslagets färger, rörelser och funktioner ovanpå.']] },
+    { id: 'scania', logga: '../halsoapp/partner/scania/scania-symbol.svg', namn: 'Scania × Längdlandslaget', kortnamn: 'Scania', kort: 'Förarhälsa för chaufförer', k: '#0f4a9c', k2: '#f2c230', ikon: I.lastbil,
+      src: '../halsoapp/app.html?v=148&tema=scania', egen: '../halsoapp/index.html?pres=scania', nivaer: [['motionar', 'Lokalt'], ['elit', 'Fjärrtrafik']], tagg: 'Koncept · förarhälsa',
+      h: 'Scania Förarhälsa – <em>från landslaget</em> till Scanias förare.',
+      p: 'Ett konceptförslag från Ski Team Sweden till Scania, byggt av Uperformance. Landslagets sätt att tänka kring belastning, rörlighet och återhämtning – anpassat till förarens arbetsdag.',
+      not: 'Koncept – inte en officiell app från Scania eller Svenska Skidförbundet. Exempeldata och en exempelrutt.',
+      funk: ['Ski Team Sweden × Scania', 'Teambussen i 3D', 'Kör- och vilotider', 'Rasten: sex övningar', 'Rutten mot VM i Falun', 'Poäng per rastplats', 'Spelet Stanna & rör på dig', 'Förarens kropp i 3D', 'Ländrygg, nacke, axlar', 'Sömn och trötthet', 'Vätska', 'Hälsokoll', 'Coach som påminner om rasten'],
+      tanke: [[I.grund, 'Landslagets tänk i hytten', 'Belastning, rörlighet och återhämtning som i elitidrotten – i korta pass som passar rasten.'],
+        [I.nal, 'Rutten mot landslagets VM', 'Exempelrutten Södertälje → Falun (VM 2027): checka in på rastplatserna och gör övningarna – varje stopp ger poäng.'],
+        [I.klocka, 'Kör- och vilotider', 'Påminner om rasten efter 4,5 timmars körning enligt EU 561/2006 – färdskrivaren gäller alltid.'],
+        [I.skold, 'Ingen diagnos', 'Allmänna råd för rygg, nacke och axlar. Har föraren ont hänvisar appen till vården.'],
+        [I.tva, 'Två koncept, en grund', 'Längdlandslagets egen app och Scanias förarhälsa bygger på samma plattform från Uperformance.']] },
+    { id: 'imaginecare', logga: '../halsoapp/partner/imaginecare/imaginecare-vit.svg', namn: 'ImagineCare', kort: 'Vården hemma', k: '#2b9c84', k2: '#8fd9c8', ikon: I.hjarta,
+      src: '../halsoapp/app.html?v=148&tema=imaginecare', nivaer: [['motionar', 'Mät hemma'], ['elit', 'Vård i hemmet']], tagg: 'Koncept · vård',
+      h: 'ImagineCare – <em>vården hemma</em>, tryggt och enkelt.',
+      p: 'Ett koncept av Uperformance: samma app, med ImagineCares färger och upplägg för egenmonitorering och distansmonitorering – patienten mäter hemma och vården följer värdena.',
+      not: 'Koncept – inte en officiell app från ImagineCare. Exempeldata, inga riktiga personuppgifter.',
+      funk: ['Mina aktiviteter', 'Blodtryck', 'Vikt', 'Blodsocker', 'Frågor om KOL', 'Självskattat mående', 'Syremättnad', 'EKG', 'Avvikande värden markeras', 'Chatt med vården', 'En insikt för dagen', 'Kroppskarta i 3D'],
+      tanke: [[I.hjarta, 'Vården flyttar hem', 'Patienten mäter hemma och vården ser värdena – egenmonitorering och distansmonitorering i samma app.'],
+        [I.puls, 'Avvikelser syns direkt', 'Värden över gränsen markeras för både patienten och vårdkontakten. Gränserna i prototypen är exempel – vården sätter dem per patient.'],
+        [I.prat, 'Chatt med vården', 'Frågor och besked om medicin utan att vänta på nästa besök.'],
+        [I.skold, 'Ingen diagnos', 'Appen tolkar inga värden – vården bedömer. Vid akut sjukdom ring 112.'],
+        [I.las, 'Data hos vården', 'Mätningarna delas bara med vårdgivaren – i en riktig tjänst krävs inloggning med BankID.'],
+        [...GRUND, 'Samma app som Uperformance – ImagineCares färger och vårdens funktioner ovanpå.']] },
+    { id: 'handelsbanken', logga: '../handelsbanken/partner/handelsbanken/handelsbanken-vit.svg', namn: 'Handelsbanken', kort: 'Friskvård för medarbetare', k: '#005fa5', k2: '#3cadff', ikon: I.kontor,
+      src: '../handelsbanken/app.html?v=179', egen: '../handelsbanken/index.html', nivaer: [['motionar', 'Bas'], ['elit', 'Aktiv']],
+      flikar: [['idag', 'Idag'], ['kropp', 'Kropp'], ['screening', 'Hälsokoll'], ['jag', 'Jag']], tagg: 'Koncept · arbetsplatsen',
+      h: 'Friskvård för <em>bankens medarbetare.</em>',
+      p: 'En hälsoapp för dig som arbetar på kontoret eller är ute hos kunder – pauser i skärmarbetet, återhämtning, sömn och rörelse, och en utmaning ihop med ditt kontor. Byggd av Uperformance på deras hälsoapp.',
+      not: 'Koncept av Uperformance – inte en officiell app från Handelsbanken. Prototyp med exempeldata; kontoren i utmaningen är påhittade.',
+      funk: ['Mikropauser', 'Andning i två minuter', 'Skärmpaus 20-20-20', 'Ergonomikoll', 'Gå-möte', 'Sömnråd', 'Vätska', 'Dagsform', 'Kontorens utmaning', 'Spelet Kontorsrundan', 'Kroppskarta i 3D', 'Hälsokoll', 'Bas eller Aktiv'],
+      tanke: [[I.klocka, 'Små vanor i vardagen', 'Hälsa är en del av arbetsdagen – en minut här och där gör mest skillnad.'],
+        [I.folk, 'Kontoret i centrum', 'Kollegorna samlar minuter tillsammans – bara summor per kontor.'],
+        [I.las, 'Ingen ser dina data', 'Arbetsgivaren får bara en anonym sammanställning (minst 5 svar).'],
+        [I.kropp, 'Kroppen och Hälsokollen', 'Nacke, axlar, rygg och musarm – och stationerna på hälsokollen. Ingen diagnos.']] },
+    { id: 'ridsport', logga: '../ridsport/partner/svrf/svrf-marke.svg', namn: 'Ridsport', kort: 'Ryttaren och hästen', k: '#1f7a5c', k2: '#e0b45a', ikon: I.hast,
+      src: '../ridsport/app.html?v=37', egen: '../ridsport/index.html',
+      flikar: [['stall', 'Gården'], ['kropp', 'Kropp'], ['hopp', 'Hoppa'], ['screening', 'Screening'], ['jag', 'Jag']], tagg: 'Koncept · ridsport',
+      h: 'Uperformance × Ridsport – <em>ryttaren och hästen</em> i samma app.',
+      p: 'Hälsoappens struktur byggd för ryttare: skador inom ridsport på människokroppen, screening, verktyg för dig och hästen – och ett hoppspel i arkadstil.',
+      not: 'Koncept av Uperformance – inte en officiell app från SIHS eller Svenska Ridsportförbundet. Exempeldata; spelets sponsorer och rabattkoder är påhittade exempel.',
+      funk: ['Gården som översikt', 'Ryttaren i 3D', 'Hästen i 3D', 'Logga hästens hälsa', 'Sitsanalys', 'Ryttardagbok', 'Ridbanan 20 × 40', 'Screening med självtest', 'Efter fall: trappan tillbaka', 'Verktyg för dig och hästen', 'Hoppspelet i VM-arenan', 'Topplista och belöningar'],
+      tanke: [[I.kropp, 'Ryttarens kropp', 'Vanliga riskområden för ryttare visas på 3D-kroppen – en allmän bild, ingen diagnos.'],
+        [I.hast, 'Hästen har en egen sida', 'Växla mellan ryttaren och hästen. Vanliga besvär och en logg på hästens kropp – vid oro: ring veterinären.'],
+        [I.puls, 'Screening du kan följa', 'Stationerna, självtest hemma med tidtagning och trappan tillbaka efter ett fall.'],
+        [I.hinder, 'Spelet håller kvar', 'Hästhoppning i 32-bitarsstil: poäng låser upp belöningar. Sponsorerna och koderna är exempel.'],
+        [...GRUND, 'Hälsoappens struktur – med ridsportens färger, stallfilmen och egna verktyg ovanpå.']] },
+    { id: 'spelarvy', namn: 'Spelarvyn', kort: 'Hälsoutveckling för spelare', k: '#3aa9c9', k2: '#7ee0c3', ikon: I.trend,
+      src: '../spelare/app.html?v=12', flikar: [['oversikt', 'Översikt'], ['kropp', 'Kropp'], ['profil', 'Profil'], ['matningar', 'Mätningar']], tagg: 'Prototyp · spelare',
+      h: 'Spelarvyn – <em>hälsoutvecklingen</em> för en spelare.',
+      p: 'Spelarens hälsoutveckling i en app: 3D-spelare med riskområden, Dale Reese Index, spelarprofil och mätområden – jämfört med säsong, benchmark och individuell tillväxt.',
+      not: 'Koncept av Uperformance – inte en officiell app från IFK Göteborg. Tröjan är Gustav Svenssons nr 13; alla värden är exempeldata, inte hans. Ingen diagnos.',
+      funk: ['3D-spelare i IFK Göteborgs ställ', 'Riskområden på kroppen', 'Dale Reese Index', 'P50 per säsongsfas', 'Spelarprofil i sju delar', 'Aktuellt mot föregående och laget', 'Sprint, Yo-Yo och hopp', 'Veckans belastning', '24 mätvärden med trend', 'Utveckling över tre säsonger'],
+      tanke: [[I.kropp, 'Kroppen som karta', 'Riskområdena visas direkt på en 3D-kropp i stället för i en tabell.'],
+        [I.trend, 'Utveckling över tid', 'Profilen och mätområdena visar hur värdena rör sig mellan testerna.'],
+        [I.puls, 'P50 som måttstock', 'Varje del jämförs med medianen i jämförelsegruppen – och räknas om för försäsong, säsong och off-season.'],
+        [I.skold, 'Ingen diagnos', 'Kliniska värden bedöms av medicinsk personal. Appen visar läget och vad som ska följas upp.']] },
+    { id: 'tennis', namn: 'Tennislandslaget', kort: 'Tennis', k: '#2a3fd6', k2: '#f5d000', ikon: I.trend, logga: '../tennis/partner/svtf/svtf-marke.png',
+      src: '../tennis/app.html?v=53', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · tennis',
+      h: 'Uperformance × <em>Tennislandslaget</em>.',
+      p: 'Ett koncept av Uperformance: samma hälsoapp som längdlandslagets, byggd om för tennis – spelaren i blågult med racket, slagarmen i fokus och nedräkning till Davis Cup.',
+      not: 'Koncept av Uperformance – inte en officiell app från Svenska Tennisförbundet. Exempeldata. Ingen diagnos.',
+      funk: ['Intro där bollen slår in i loggan', 'Profil på fem frågor', '3D-spelare med racket', 'Kroppen i slaget: serve, forehand, backhand', 'Nedräkning till Davis Cup', 'Underlagsguiden', 'Tennispass i schemat', 'Belastning (ACWR)', 'Skaderegister', 'Fystest: axel, spider run, Yo-Yo', 'Coach i tre tonlägen', 'Pulszoner, intervaller, andning'],
+      tanke: [[I.kropp, 'Slagarmen i fokus', 'Tennis belastar ena sidan – appen visar vad serven, forehanden och backhanden belastar direkt på kroppen.'],
+        [I.trend, 'Inför samlingen', 'Säsongen räknar ned till Davis Cup mot Ukraina i Kungl. Tennishallen 6–7 februari 2027 (tennis.se).'],
+        [I.puls, 'Samma grund som de andra', 'Dagsform, belastning, schema, screening och verktyg är desamma som i längdlandslagets app.'],
+        [I.skold, 'Ingen diagnos', 'Appen visar läget och vad som ska följas upp. Besvär hänvisas till medicinsk personal.']] }
+  ];
+
+
+  const r = document.documentElement, f = $('#app'), skarm = $('.skarm'), trio = $('.trio'), ram = $('.ram'), val = $('.val-inne'), droppe = $('.droppe'), pV = $('[data-panel="v"]'), pH = $('[data-panel="h"]');
+  let nu = null, bgN = 0, forra = 0;
+
+  // Glasraden: en knapp per koncept, alla lika stora – med konceptets riktiga logga (filerna ligger redan i apparnas partner-mappar)
+  const UMARKE = '<svg viewBox="0 0 396 395" aria-hidden="true"><use href="#logo" width="1274.2" height="395"/></svg>';
+  val.insertAdjacentHTML('beforeend', P.map((p) => `<button type="button" data-val="${p.id}" aria-pressed="false" style="--kk:${p.k}" title="${p.namn} – ${p.kort}"${/^(handelsbanken|imaginecare)$/.test(p.id) ? ' data-ord' : ''}>${p.logga ? `<span class="val-logga"><img src="${p.logga}" alt="" decoding="async"></span>` : `<span class="val-logga">${UMARKE}</span>`}<span>${p.kortnamn || p.namn}</span></button>`).join(''));
+  const flyttaDroppe = () => { const b = $('button[aria-pressed="true"]', val); if (b) { droppe.style.setProperty('--x', b.offsetLeft + 'px'); droppe.style.setProperty('--y', b.offsetTop + 'px'); } };
+
+  // EN skala för hela trion (dator) – samma för alla koncept. Smalt fönster: bara telefonen skalas efter bredden.
+  // Dator: telefonen tar höjden (--s), panelerna bredden som blir över (--pw) och förstoras (--pf) – allt lika för alla koncept.
+  // pf provas mot ALLA koncept (det högsta innehållet bestämmer), så att ingen panel spiller och ingen byter storlek vid bytet.
+  let pfMinne = '';
+  const skala = () => { const smal = innerWidth <= 1020;
+    if (smal) { ram.style.setProperty('--s', Math.min(1, (r.clientWidth - 36) / 426).toFixed(4)); ['--s', '--pw', '--pf'].forEach((k) => trio.style.removeProperty(k)); flyttaDroppe(); $$('.seg').forEach(platta); return; }
+    ram.style.removeProperty('--s'); r.style.setProperty('--vh', Math.max(52, Math.min(84, (innerHeight - 96) / P.length)).toFixed(1) + 'px');
+    const sc = $('.scen').getBoundingClientRect(), fokus = 'fokus' in r.dataset, GAP = 88;
+    let v = Math.min(1.3, (sc.height - (fokus ? 0 : 12)) / 898), pw = 380;
+    if (!fokus) { if ((426 + 760 + GAP) * v > sc.width) v = sc.width / (426 + 760 + GAP); else pw = Math.min(640, (sc.width / v - 426 - GAP) / 2); }
+    trio.style.setProperty('--s', v.toFixed(4)); trio.style.setProperty('--pw', pw.toFixed(1) + 'px');
+    const nyckel = pw.toFixed(0) + '|' + (document.fonts?.status || '');
+    if (nyckel !== pfMinne && nu) { pfMinne = nyckel; let pf = Math.min(1.5, pw / 380); const h0 = [pV.innerHTML, pH.innerHTML];
+      const spill = () => P.some((p) => { rita(p, true); return [pV, pH].some((x) => x.scrollHeight > x.clientHeight + 1); });
+      for (trio.style.setProperty('--pf', pf.toFixed(3)); pf > 1 && spill(); ) { pf = Math.max(1, pf - .04); trio.style.setProperty('--pf', pf.toFixed(3)); }
+      pV.innerHTML = h0[0]; pH.innerHTML = h0[1]; lasNiva(); }
+    flyttaDroppe(); $$('.seg').forEach(platta); };
+
+  const klocka = () => $$('[data-klocka]').forEach((k) => { k.textContent = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }); });
+  klocka(); setInterval(klocka, 20000);
+
+  const skicka = (m) => { try { f.contentWindow.postMessage(m, location.origin); } catch (e) {} };
+  function platta(seg) { const b = $('button[aria-pressed="true"]', seg), pl = $('.seg-platta', seg); if (!b) { delete seg.dataset.vald; return; } seg.dataset.vald = ''; pl.style.width = b.offsetWidth + 'px'; pl.style.transform = `translateX(${b.offsetLeft}px)`; }
+  // Läget (Motionär/Elit …) läses ur appen, så att knappen stämmer även när man byter inne i appen
+  const lasNiva = () => { const seg = $('[data-seg="niva"]'); if (!seg) return; let n = null;
+    try { const b = f.contentDocument.body; if (f.contentDocument.querySelector('[data-flik]')) n = b.dataset.hbLage ? (b.dataset.hbLage === 'aktiv' ? 'elit' : 'motionar') : b.dataset.niva || null; } catch (e) {}
+    $$('button', seg).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.niva === n))); platta(seg); };
+
+  function rita(p, tyst) {
+    pV.innerHTML = `<span class="tagg" style="--n:0"><i></i>${p.tagg}</span>
+      <h1 style="--n:1">${p.h}</h1><p style="--n:2">${p.p}</p>
+      <div class="tryck"></div>
+      <h2 style="--n:3">Tanken bakom</h2>
+      <ul class="tanke" style="--n:4">${p.tanke.map(([d, b, s]) => `<li><span class="tanke-ikon">${ik(d)}</span><div><b>${b}</b><small>${s}</small></div></li>`).join('')}</ul>`;
+    const bara = p.src + (p.src.includes('?') ? '&' : '?') + (p.id === 'ridsport' ? 'ram=1' : 'ensam');
+    pH.innerHTML = `<h2 style="--n:0">I appen</h2>
+      <div class="funk" style="--n:1">${p.funk.map((x) => `<span>${x}</span>`).join('')}</div>
+      <div class="tryck"></div>
+      <h2 style="--n:2">Styr telefonen</h2>
+      <div class="styr" style="--n:3">
+        ${p.nivaer ? `<div class="seg" data-seg="niva" role="group" aria-label="Läge i appen"><i class="seg-platta"></i>${p.nivaer.map(([v, t]) => `<button type="button" data-niva="${v}" aria-pressed="false">${t}</button>`).join('')}</div>` : ''}
+        ${p.flikar ? `<div class="seg" data-seg="flik" role="group" aria-label="Flik i appen"><i class="seg-platta"></i>${p.flikar.map(([v, t]) => `<button type="button" data-flik="${v}" aria-pressed="false">${t}</button>`).join('')}</div>` : ''}
+        <div class="knapprad"><button type="button" class="rund${p.egen && p.id !== 'spelarvy' ? '' : ''}" data-om>${ik(I.om)}${'Spela introt igen'}</button><a class="rund" href="${bara}" target="_blank" rel="noopener">${ik(I.ut)}Bara appen</a>
+        ${p.egen && p.id !== 'spelarvy' ? `<a class="rund hel" href="${p.egen}">${ik(I.ut)}Konceptets egen visningssida</a>` : ''}</div>
+      </div>
+      <p class="not" style="--n:4">${ik(I.info)}<span>${p.not}</span></p>`;
+    if (!lugn && !tyst) [pV, pH].forEach((x) => { x.dataset.byt = ''; }), clearTimeout(rita.t), rita.t = setTimeout(() => [pV, pH].forEach((x) => delete x.dataset.byt), 800);
+  }
+
+  function valj(id, { direkt = false } = {}) {
+    const p = P.find((x) => x.id === id) || P[0]; if (nu === p) return; nu = p;
+    $$('button', val).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.val === p.id)));
+    r.style.setProperty('--k', p.k); r.style.setProperty('--k2', p.k2); r.style.setProperty('--c', p.id === 'uperformance' ? '#7ee0c3' : `color-mix(in srgb, ${p.k} 52%, #fff)`);
+    const lag = $$('.bg i'), ny = lag[bgN ^= 1], gammal = lag[bgN ^ 1]; ny.style.setProperty('--b1', p.k); ny.style.setProperty('--b2', p.k2); ny.dataset.pa = ''; delete gammal.dataset.pa;
+    document.title = `${p.namn} · Hälsoapparna · Uperformance`; $('[data-namn]').textContent = p.namn; $('[data-rakna]').textContent = `${P.indexOf(p) + 1} / ${P.length}`;
+    const u = new URL(location.href); u.hash = p.id; history.replaceState(null, '', u);
+    rita(p); skala();
+    $('[data-laddar]').textContent = `Öppnar ${p.namn}`; f.title = `${p.namn} – prototypen`;
+    // telefonen: tona ut, byt app, tona in när den har laddat (högst 6 s)
+    if (!direkt && !lugn) { delete skarm.dataset.svep; void skarm.offsetWidth; skarm.dataset.svep = ''; $('.tel').animate([{ transform: 'rotateY(0) scale(1)' }, { transform: `rotateY(${P.indexOf(p) >= forra ? -8 : 8}deg) scale(.978)`, offset: .35 }, { transform: 'rotateY(0) scale(1)' }], { duration: 620, easing: 'cubic-bezier(.32,.72,0,1)' }); }
+    forra = P.indexOf(p);
+    skarm.dataset.byter = ''; const klar = () => { clearTimeout(valj.t); if (nu === p) { delete skarm.dataset.byter; lasNiva(); } };
+    clearTimeout(valj.t0); valj.t0 = setTimeout(() => { f.addEventListener('load', () => setTimeout(klar, 60), { once: true }); f.src = p.src; valj.t = setTimeout(klar, 6000); }, direkt ? 0 : 190);
+    $(`button[data-val="${p.id}"]`, val).scrollIntoView({ block: 'nearest', inline: 'center', behavior: lugn ? 'auto' : 'smooth' });
+  }
+
+  val.addEventListener('click', (e) => { const b = e.target.closest('[data-val]'); if (b) valj(b.dataset.val); });
+  // appen man pekar på hämtas i förväg, så att bytet går fort
+  const hamtat = new Set(); val.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-val]'), p = b && P.find((x) => x.id === b.dataset.val); if (!p || p === nu || hamtat.has(p.id)) return; hamtat.add(p.id); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = p.src; document.head.append(l); });
+  pH.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !nu) return;
+    if (b.dataset.om !== undefined) { skicka({ up: 'om' }); $$('[data-seg="flik"] button').forEach((x) => x.setAttribute('aria-pressed', 'false')); $$('.seg').forEach(platta); setTimeout(lasNiva, 600); return; }
+    if (b.dataset.niva) { skicka({ up: 'niva', v: b.dataset.niva }); $$('button', b.parentElement).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); platta(b.parentElement); setTimeout(lasNiva, 1600); return; }
+    if (b.dataset.flik) { skicka({ up: 'flik', v: b.dataset.flik }); $$('button', b.parentElement).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); platta(b.parentElement); setTimeout(lasNiva, 600); } });
+  f.addEventListener('load', () => { try { new MutationObserver(lasNiva).observe(f.contentDocument.body, { attributes: true, attributeFilter: ['data-niva', 'data-hb-lage', 'data-sida'] }); setTimeout(lasNiva, 1500); } catch (e) {} });
+  /* ---- Verktygen: autovisning, fokus, helskärm, intro, länk ---- */
+  const toastEl = $('[data-toast]'), toast = (t) => { toastEl.textContent = t; toastEl.dataset.syns = ''; clearTimeout(toast.t); toast.t = setTimeout(() => delete toastEl.dataset.syns, 2200); };
+  const AUTO_S = 14; r.style.setProperty('--auto-tid', AUTO_S + 's'); let autoT = 0;
+  const tryckt = (v, pa) => $(`[data-v="${v}"]`).setAttribute('aria-pressed', String(pa));
+  const auto = (pa) => { clearInterval(autoT); if (pa) { r.dataset.auto = ''; autoT = setInterval(() => valj(P[(P.indexOf(nu) + 1) % P.length].id), AUTO_S * 1000); toast(`Autovisning – nytt koncept var ${AUTO_S}:e sekund`); } else delete r.dataset.auto; tryckt('auto', pa); };
+  const V = { auto: () => auto(!('auto' in r.dataset)),
+    fokus: () => { r.toggleAttribute('data-fokus'); tryckt('fokus', 'fokus' in r.dataset); skala(); },
+    hel: () => { (document.fullscreenElement ? document.exitFullscreen() : r.requestFullscreen?.())?.catch?.(() => toast('Helskärm gick inte att öppna här')); },
+    intro: () => { skicka({ up: 'om' }); toast('Introt spelas igen'); },
+    lank: () => { const u = location.href; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => toast('Länken till ' + nu.namn + ' är kopierad'), () => toast(u)); } };
+  $('.verktyg').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) V[b.dataset.v](); });
+  document.addEventListener('fullscreenchange', () => { tryckt('hel', !!document.fullscreenElement); setTimeout(skala, 60); });
+  // eget val stoppar autovisningen
+  val.addEventListener('click', () => { if ('auto' in r.dataset) auto(false); }, true);
+  document.addEventListener('visibilitychange', () => r.toggleAttribute('data-dold', document.hidden));
+  // telefonen lutar svagt efter pekaren – rak igen när pekaren är över telefonen (då ska man kunna trycka i lugn och ro)
+  if (matchMedia('(pointer: fine)').matches && !lugn) { addEventListener('pointermove', (e) => { if (innerWidth <= 1020) return; const b = ram.getBoundingClientRect(), over = e.clientX > b.left && e.clientX < b.right && e.clientY > b.top && e.clientY < b.bottom;
+      ram.style.setProperty('--ry', over ? '0deg' : ((e.clientX / innerWidth - .5) * 9).toFixed(2) + 'deg'); ram.style.setProperty('--rx', over ? '0deg' : ((.5 - e.clientY / innerHeight) * 5).toFixed(2) + 'deg'); }, { passive: true });
+    f.addEventListener('pointerenter', () => { ram.style.setProperty('--ry', '0deg'); ram.style.setProperty('--rx', '0deg'); }); }
+  // ← → byter koncept när fokus inte står i telefonen
+  addEventListener('keydown', (e) => { if (e.target.closest?.('input, textarea, select') || e.altKey || e.ctrlKey || e.metaKey) return; const i = P.indexOf(nu);
+    const k = e.key.toLowerCase(), kv = { a: 'auto', z: 'fokus', f: 'hel', i: 'intro', l: 'lank' }[k]; if (kv) { e.preventDefault(); V[kv](); return; } if (/^[1-9]$/.test(k) && P[k - 1]) { valj(P[k - 1].id); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); valj(P[(i + 1) % P.length].id); } else if (e.key === 'ArrowLeft') { e.preventDefault(); valj(P[(i + P.length - 1) % P.length].id); } });
+  // glasets ljus följer pekaren (bara mus)
+  if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', (e) => { $$('.gl').forEach((g) => { const b = g.getBoundingClientRect(), z = g.closest('.trio') ? (parseFloat(getComputedStyle(trio).zoom) || 1) * (parseFloat(getComputedStyle(g).zoom) || 1) : 1; g.style.setProperty('--mx', `${(e.clientX - b.left) / z}px`); g.style.setProperty('--my', `${(e.clientY - b.top) / z}px`); }); }, { passive: true });
+  addEventListener('resize', skala); addEventListener('hashchange', () => valj(location.hash.slice(1)));
+  document.fonts?.ready.then(skala);
+  valj(location.hash.slice(1) || 'uperformance', { direkt: true });
+})();
+</script>
+</body>
+</html>

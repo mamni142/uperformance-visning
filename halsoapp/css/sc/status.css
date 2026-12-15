@@ -1,0 +1,5 @@
+/* GENERERAD ur css/status.css av _underlag/halsoapp-modell/landslaget-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/status.css. */
+body[data-niva]:where([data-tema="scania"]) :is(span.chip, .mh-status, .tg-status, .match-status)[data-ton="ok"] { color: #0b3a7a !important; }
+body[data-niva="elit"]:where([data-tema="scania"]) :is(span.chip, .mh-status, .tg-status, .match-status)[data-ton="ok"] { color: #4f8dff !important; }
+body[data-niva]:where([data-tema="scania"]) :is(.h3-status, .jg-trend)[data-ton="ok"] { color: #0b3a7a !important; }
+body[data-niva="elit"]:where([data-tema="scania"]) :is(.h3-status, .jg-trend)[data-ton="ok"] { color: #4f8dff !important; }

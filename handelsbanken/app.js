@@ -490,7 +490,7 @@
     if (lugn || !rot || !rot.isConnected || !window.IntersectionObserver) return;
     // Idag: första vyn slutar med Din dag – allt efter kortet börjar gömt redan i första bilden, efter ordningen (ingen mätning: välkomsthälsningen
     // ligger över vyn vid starten och då gick det inte att mäta, så korten hann synas och försvann sedan – användaren: "baka in din dag där under istället")
-    if (!igen) { const dag = rot.querySelector('.hbk-balans'); if (dag) for (let c = dag.nextElementSibling; c; c = c.nextElementSibling) c.setAttribute('data-sv', ''); }
+    if (!igen) { const dag = rot.querySelector('.hbo, .hbk-balans'); if (dag) for (let c = dag.nextElementSibling; c; c = c.nextElementSibling) c.setAttribute('data-sv', ''); }
     const rull = rot.closest('.skarm') || rot; if (rull.scrollTop > 8 || (rot.closest('.app')?.scrollTop || 0) > 8) return; // fliken rullar i .skarm
     const ih = innerHeight, fr = flikrad && !flikrad.hidden ? flikrad.getBoundingClientRect().top : ih, grans = Math.min(ih, fr) - 6;
     // ett block göms om det börjar i de nedersta 110 px ovanför flikraden; ett block som syns till största delen men skärs av

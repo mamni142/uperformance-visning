@@ -1,0 +1,118 @@
+/* Introt – samma som hälsoappens (halsoapp/app.css 06 + css/intro.css 02 + css/levande.css), utdraget med ett skript 2026-12-15.
+   Ändras introt där: dra ut det igen, ändra inte här för hand. */
+.splash { --mjuk: cubic-bezier(.22, 1, .36, 1); --fjader: cubic-bezier(.34, 1.4, .5, 1); --i-ritkurva: cubic-bezier(.65, 0, .35, 1); --accent: #7ee0c3; --is: #a7d2ff;
+  --font-rubrik: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif; position: absolute; inset: 0; z-index: 20; overflow: hidden; }
+.splash[data-klar] { display: none; }
+.splash { display: grid; place-items: center; padding: 0; background: radial-gradient(120% 70% at 50% 40%, #142a40, #0b1520 70%); }
+.splash-mark { position: relative; width: 132px; height: 132px; color: #f6f4ef; }
+.splash-mark svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.splash-ring { fill: none; stroke: url(#g-ring); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1180; stroke-dashoffset: 1180;
+  animation: rita 1.25s var(--mjuk) .25s forwards; filter: drop-shadow(0 0 10px rgba(126, 224, 195, .55)); }
+.splash-u { fill: #f6f4ef; opacity: 0; transform-origin: 198px 198px; animation: u-in .8s var(--fjader) .95s forwards; }
+.splash-puls { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(126, 224, 195, .6); opacity: 0; animation: puls 1.6s var(--mjuk) 1.5s 2; }
+.splash-ord { position: absolute; top: calc(50% + 96px); left: 0; right: 0; text-align: center; }
+.splash-ord svg { width: 196px; height: 61px; color: #f6f4ef; opacity: 0; animation: ord-in 1s var(--mjuk) 1.5s forwards; }
+.splash-ord p { margin-top: 10px; font: 600 .7rem/1 var(--font-rubrik); letter-spacing: .32em; text-transform: uppercase; color: rgba(167, 210, 255, .8); opacity: 0;
+  animation: ord-in 1s var(--mjuk) 1.85s forwards; }
+.ordmarke { overflow: hidden; }
+.splash[data-ut] { animation: none; }
+.splash-oppna { position: absolute; left: 50%; top: 50%; width: 132px; height: 132px; margin: -66px 0 0 -66px; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 0 #0b1520; }
+.splash[data-oppnar] .splash-mark { animation: mark-ut .7s var(--mjuk) forwards; }
+.splash[data-oppnar] .splash-ord { animation: ut-tona .5s var(--mjuk) forwards; }
+.splash { background: radial-gradient(130% 80% at 50% 42%, #132a40 0%, #0b1520 62%, #070e16 100%); overflow: hidden; }
+.intro-norrsken { position: absolute; inset: -20%; pointer-events: none; opacity: 0; animation: tona-in 1.6s var(--mjuk) .1s forwards; }
+.intro-norrsken i { position: absolute; width: 70%; height: 46%; border-radius: 50%; filter: blur(50px); opacity: .55; animation: norrsken 14s ease-in-out infinite alternate; }
+.intro-norrsken i:nth-child(1) { left: 2%; top: 8%; background: radial-gradient(circle, rgba(58, 169, 201, .55), transparent 70%); }
+.intro-norrsken i:nth-child(2) { right: -4%; top: 42%; background: radial-gradient(circle, rgba(126, 224, 195, .4), transparent 70%); animation-duration: 17s; animation-delay: -6s; }
+.intro-norrsken i:nth-child(3) { left: 18%; bottom: 0; background: radial-gradient(circle, rgba(24, 54, 83, .9), transparent 70%); animation-duration: 20s; animation-delay: -3s; }
+.intro-partiklar { position: absolute; inset: 0; pointer-events: none; }
+.intro-partiklar i { position: absolute; left: var(--x); top: var(--y); width: calc(3px * var(--s)); height: calc(3px * var(--s)); border-radius: 50%; background: #a7d2ff;
+  box-shadow: 0 0 8px rgba(167, 210, 255, .8); opacity: 0; animation: partikel var(--t) linear var(--d) infinite; }
+.intro-golv { position: absolute; left: 50%; top: 50%; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: repeating-radial-gradient(circle, transparent 0 46px, rgba(167, 210, 255, .06) 46px 47px); mask: radial-gradient(circle, #000 20%, transparent 70%);
+  animation: golv-in 2.4s var(--mjuk) .2s forwards; }
+.splash-mark { width: 140px; height: 140px; transition: none; }
+.splash-spar { fill: none; stroke: rgba(167, 210, 255, .1); stroke-width: 7; }
+.splash-ring { stroke-width: 8; animation: rita 1.5s cubic-bezier(.65, 0, .35, 1) .4s forwards; filter: drop-shadow(0 0 12px rgba(126, 224, 195, .6)); }
+.komet { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; z-index: 2; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 25%, #a7f0db 40%, rgba(126, 224, 195, 0) 70%); box-shadow: 0 0 18px 6px rgba(126, 224, 195, .55);
+  offset-path: path('M70,3.5 a66.5,66.5 0 1,1 -0.01,0'); offset-rotate: 0deg; offset-distance: 0%; opacity: 0;
+  animation: komet 1.5s cubic-bezier(.65, 0, .35, 1) .4s forwards; }
+.splash-u { animation: u-in2 1.1s var(--mjuk) 1.5s forwards; }
+.splash-halo { position: absolute; inset: -26px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, rgba(126, 224, 195, .32), transparent 62%); animation: halo 2.2s var(--mjuk) 1.7s forwards; }
+.splash-puls { animation: puls 1.8s var(--mjuk) 1.9s 1; inset: -4px; }
+.splash-mark::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 3;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .55) 50%, transparent 62%) no-repeat; background-size: 260% 100%; background-position: 130% 0;
+  mask: radial-gradient(circle, #000 60%, transparent 62%); opacity: 0; animation: svep 1.1s var(--mjuk) 2.1s forwards; }
+.splash-ord { top: calc(50% + 104px); }
+.splash-ord svg { width: 210px; height: 30px; opacity: 1; animation: none; clip-path: inset(0 100% 0 0); animation: namn-svep 1.1s cubic-bezier(.65, 0, .35, 1) 2.15s forwards; }
+.splash-ord p { opacity: 1; animation: none; letter-spacing: .3em; }
+.splash-ord p span { display: inline-block; opacity: 0; animation: bokstav .7s var(--mjuk) forwards; animation-delay: calc(2.55s + var(--k) * 28ms); }
+.intro-laddar { position: absolute; left: 50%; bottom: calc(var(--botten) + 40px); width: 120px; height: 2px; margin-left: -60px; border-radius: 2px; overflow: hidden;
+  background: rgba(167, 210, 255, .12); opacity: 0; animation: tona-in .6s var(--mjuk) .6s forwards; }
+.intro-laddar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--is), var(--accent)); transform-origin: left; transform: scaleX(0);
+  animation: laddar 3s cubic-bezier(.4, 0, .2, 1) .4s forwards; }
+.splash[data-oppnar] .splash-mark { animation: mark-ut2 .9s cubic-bezier(.7, 0, .2, 1) forwards; }
+.splash[data-oppnar] .splash-ord, .splash[data-oppnar] .intro-laddar { animation: ut-tona .5s var(--mjuk) forwards; }
+.splash[data-oppnar] .intro-golv { animation: golv-ut 1s var(--mjuk) forwards; }
+@media (prefers-reduced-motion: reduce) { .splash-ord svg { clip-path: none; } .splash-ord p span, .splash-u { opacity: 1; } }
+.skarm.splash { padding: 0; }
+.splash-ord { display: grid; justify-items: center; }
+.splash-ord p { padding-left: .3em; }
+.intro-laddar { width: 96px; margin-left: -48px; }
+.intro-norrsken { animation: tona-in 1.4s var(--mjuk) 0s forwards; }
+.intro-norrsken i { filter: none; opacity: .5; }
+.intro-norrsken i:nth-child(1) { background: radial-gradient(closest-side, rgba(58, 169, 201, .5), rgba(58, 169, 201, .18) 55%, transparent); }
+.intro-norrsken i:nth-child(2) { background: radial-gradient(closest-side, rgba(126, 224, 195, .36), rgba(126, 224, 195, .12) 55%, transparent); }
+.intro-norrsken i:nth-child(3) { background: radial-gradient(closest-side, rgba(24, 54, 83, .85), rgba(24, 54, 83, .3) 55%, transparent); }
+.intro-golv { animation: golv-in 1.8s var(--mjuk) .1s forwards; }
+.splash-ring { animation: rita 1.15s var(--i-ritkurva) .2s forwards; }
+.komet { animation: komet 1.15s var(--i-ritkurva) .2s forwards; }
+.splash-u { animation: i-u-in .85s var(--mjuk) .95s forwards; }
+.splash-halo { animation: halo 2s var(--mjuk) 1.3s forwards; }
+.splash-puls { animation: puls 1.6s var(--mjuk) 1.4s 1; }
+.splash-puls + .splash-puls { animation-delay: 1.75s !important; }
+.splash-mark::after { animation: svep 1s var(--mjuk) 1.55s forwards; }
+.splash-ord svg { animation: namn-svep .85s var(--i-ritkurva) 1.45s forwards; }
+.splash-ord p span { animation: bokstav .6s var(--mjuk) forwards; animation-delay: calc(1.75s + var(--k) * 22ms); }
+.intro-laddar { animation: tona-in .5s var(--mjuk) .3s forwards; }
+.intro-laddar i { animation: laddar 2.8s cubic-bezier(.4, 0, .2, 1) .3s forwards; }
+.splash[data-oppnar="vag"] { animation: i-splash-ut .95s cubic-bezier(.4, 0, .2, 1) .2s both; }
+.splash[data-oppnar="vag"] .splash-mark { animation: i-mark-ut .62s var(--mjuk) forwards; }
+.splash[data-oppnar="vag"] :is(.splash-ord, .intro-laddar) { animation: i-ord-ut .45s var(--mjuk) forwards; }
+.splash[data-oppnar="vag"] .intro-golv { animation: golv-ut 1.1s var(--mjuk) forwards; }
+@media (prefers-reduced-motion: reduce) { .splash[data-oppnar="lugn"] { animation: i-splash-ut .38s ease both !important; } }
+.splash-mark svg { border-radius: 50%; shape-rendering: geometricPrecision;
+  background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .2), rgba(255, 255, 255, .05) 42%, rgba(126, 224, 195, .04) 70%, transparent 72%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .28), inset 0 -10px 24px rgba(0, 0, 0, .25), 0 24px 60px -24px rgba(0, 0, 0, .7), 0 0 60px -10px rgba(126, 224, 195, .25);
+  animation: lev-skiva 1.1s cubic-bezier(.2, .8, .2, 1) .9s both; }
+.intro-partiklar i { opacity: .55; }
+.splash-ord svg, .splash-ord p { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+.splash-ord p { letter-spacing: .26em; }
+@media (prefers-reduced-motion: reduce) { .splash-mark svg { animation: none; } }
+@keyframes rita { to { stroke-dashoffset: 0; } }
+@keyframes u-in { from { opacity: 0; transform: scale(.6) translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes puls { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes ord-in { from { opacity: 0; transform: translateY(10px); letter-spacing: .5em; filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes mark-ut { to { transform: scale(7); opacity: 0; filter: blur(4px); } }
+@keyframes ut-tona { to { opacity: 0; transform: scale(1.01); } }
+@keyframes tona-in { to { opacity: 1; } }
+@keyframes norrsken { to { transform: translate3d(8%, -6%, 0) scale(1.15); } }
+@keyframes partikel { 0% { opacity: 0; transform: translateY(30px); } 20% { opacity: .55; } 80% { opacity: .35; } 100% { opacity: 0; transform: translateY(-90px); } }
+@keyframes golv-in { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes komet { 0% { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes u-in2 { from { opacity: 0; transform: translateY(26px) scale(.86); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes halo { 0% { opacity: 0; transform: scale(.6); } 40% { opacity: 1; } 100% { opacity: .55; transform: scale(1.05); } }
+@keyframes svep { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 0; background-position: -30% 0; } }
+@keyframes namn-svep { to { clip-path: inset(0 0 0 0); } }
+@keyframes bokstav { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes laddar { to { transform: scaleX(1); } }
+@keyframes mark-ut2 { 0% { transform: scale(1); } 30% { transform: scale(.9); } 100% { transform: scale(1.6); opacity: 0; filter: blur(6px); } }
+@keyframes golv-ut { to { opacity: 0; transform: scale(1.6); } }
+@keyframes i-u-in { from { opacity: 0; transform: translateY(18px) scale(.9); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes i-splash-ut { to { opacity: 0; } }
+@keyframes i-mark-ut { 0% { transform: none; } 30% { opacity: .9; } 100% { transform: scale(.78); opacity: 0; filter: blur(4px); } }
+@keyframes i-ord-ut { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes lev-skiva { from { box-shadow: none; background: none; } }

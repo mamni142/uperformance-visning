@@ -1,0 +1,12 @@
+/* GENERERAD ur css/levande2.css av _underlag/halsoapp-modell/landslaget-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/levande2.css. */
+:where(body[data-tema="scania"]) .ac-spets { filter: drop-shadow(0 0 4px rgba(79, 141, 255, .95)); }
+:where(body[data-tema="scania"]) .acwr .zon-ok { filter: drop-shadow(0 0 6px rgba(79, 141, 255, .45)); }
+:where(body[data-tema="scania"]) .idag-vy .acwr .visare .ac-spets,
+:where(body[data-tema="scania"]) .acwr2 .visare .ac-spets { fill: #4f8dff !important; }
+:where(body[data-tema="scania"]) .ac-knopp-g .ac-knopp { stroke: var(--ac-k, #4f8dff) !important; }
+:where(body[data-tema="scania"]) .ac-knopp-g .ac-knopp-mitt { fill: var(--ac-k, #4f8dff) !important; }
+:where(body[data-tema="scania"]) .ac-knopp-g .ac-sken { fill: var(--ac-k, #4f8dff) !important; }
+:where(body[data-tema="scania"]) .ac-knopp-g[data-zon="ok"] { --ac-k: #4f8dff; }
+body[data-niva="motionar"]:where([data-tema="scania"]) .ac-knopp-g[data-zon="ok"] { --ac-k: #0b3a7a; }
+:where(body[data-tema="scania"]) .ac-st-ok { stop-color: #4f8dff; }
+body[data-niva="motionar"]:where([data-tema="scania"]) .ac-st-ok { stop-color: #0b3a7a; }

@@ -1,0 +1,15 @@
+/* GENERERAD ur css/system.css av _underlag/halsoapp-modell/landslaget-farg.cjs – kör om, ändra inte för hand. Laddas direkt efter css/system.css. */
+body[data-niva="elit"]:where([data-tema="scania"]) { --toast-kant: rgba(79, 141, 255, .32); --markor-yta: rgba(79, 141, 255, .13); --markor-kant: rgba(79, 141, 255, .24); --plus-ring: rgba(79, 141, 255, .35); }
+body[data-niva="motionar"]:where([data-tema="scania"]) { --markor-yta: rgba(11, 58, 122, .09); --markor-kant: rgba(11, 58, 122, .14); --plus-ring: rgba(11, 58, 122, .22); }
+:where(body[data-tema="scania"]) .knapp-primar { background: linear-gradient(180deg, #a9c8ff, var(--accent) 70%); }
+:where(body[data-tema="scania"]) .chip-val[aria-pressed="true"] { background: linear-gradient(180deg, #a9c8ff, var(--accent)); }
+:where(body[data-tema="scania"]) .segment-markor { background: linear-gradient(180deg, #a9c8ff, var(--accent)); }
+:where(body[data-tema="scania"]) .reglage:active::-webkit-slider-thumb { box-shadow: 0 0 0 7px rgba(79, 141, 255, .28), 0 8px 18px rgba(0, 0, 0, .3); }
+body[data-niva="motionar"]:where([data-tema="scania"]) .reglage::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(79, 141, 255, .4), 0 4px 12px rgba(24, 54, 83, .25); }
+:where(body[data-tema="scania"]) .flikrad .flik-plus { box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 -1px 0 rgba(11, 21, 32, .12) inset, 0 0 0 5px var(--plus-ring), 0 16px 30px -12px rgba(79, 141, 255, .85); }
+body[data-niva="motionar"]:where([data-tema="scania"]) .flikrad .flik-plus { box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 -1px 0 rgba(11, 21, 32, .1) inset, 0 0 0 5px var(--plus-ring), 0 14px 26px -12px rgba(11, 58, 122, .55); }
+:where(body[data-tema="scania"]) .pf-ring { border: 2px solid rgba(79, 141, 255, .9); box-shadow: 0 0 20px rgba(79, 141, 255, .6), inset 0 0 12px rgba(79, 141, 255, .4); }
+:where(body[data-tema="scania"]) .pf-karna { background: radial-gradient(circle, rgba(220, 255, 244, .9), rgba(79, 141, 255, .3) 40%, transparent 70%); }
+:where(body[data-tema="scania"]) .puls-fest b { background: linear-gradient(rgba(255, 255, 255, .95), rgba(79, 141, 255, 0)); }
+body[data-niva="motionar"]:where([data-tema="scania"]) .pf-ring { border-color: rgba(11, 58, 122, .7); box-shadow: 0 0 18px rgba(79, 141, 255, .45); }
+body[data-niva="motionar"]:where([data-tema="scania"]) .puls-fest b { background: linear-gradient(rgba(79, 141, 255, .9), rgba(79, 141, 255, 0)); }

@@ -1,0 +1,427 @@
+/* Uperformance × Tennislandslaget (2026-12-15) – laddas SIST. Appen är Längdlandslagets (data-tema="landslaget", blått och gult);
+   här byts det som hörde till skidåkningen mot tennis: banan i perspektiv, bollen, introt och förbundets logga.
+   01 banan  02 bakgrunden bakom introt och frågorna  03 introt  04 loggorna  05 Idag  06 Kropp  07 underlaget */
+
+/* ---- 01 banan i perspektiv (tnBana i app.js) ---- */
+.tn-bana { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 46%; pointer-events: none; }
+.tn-b-yta { fill: rgba(42, 63, 214, .22); }
+.tn-b-linjer path { fill: none; stroke: rgba(255, 255, 255, .5); stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: tn-rita 1.6s cubic-bezier(.4, 0, .2, 1) .3s forwards; }
+.tn-b-linjer path:nth-child(2) { animation-delay: .55s; } .tn-b-linjer path:nth-child(3) { animation-delay: .8s; }
+.tn-b-nat { fill: rgba(255, 255, 255, .1); } .tn-b-band { fill: none; stroke: rgba(255, 255, 255, .75); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+@keyframes tn-rita { to { stroke-dashoffset: 0; } }
+/* bollen som slås fram och tillbaka över nätet: sidled på höljet, bågen på bollen (bara transform) */
+.tn-rally { position: absolute; left: 22%; right: 22%; bottom: 20%; height: 0; pointer-events: none; animation: tn-sida 1.9s linear infinite alternate; }
+.tn-rally i { position: absolute; left: 0; bottom: 0; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff7a8, #f5d000 55%, #c79a00); box-shadow: 0 0 10px rgba(245, 208, 0, .7); animation: tn-bage .95s cubic-bezier(.3, 0, .7, 1) infinite alternate; }
+@keyframes tn-sida { from { transform: translateX(0); } to { transform: translateX(100%); } }
+.tn-rally { width: auto; } .tn-rally i { transform: translateY(0); }
+@keyframes tn-bage { from { transform: translateY(0) scale(1.15); } to { transform: translateY(-58px) scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .tn-rally, .tn-rally i, .tn-b-linjer path { animation: none !important; } .tn-b-linjer path { stroke-dashoffset: 0; } }
+
+/* ---- 02 bakgrunden bakom introt, välkommen och frågorna ---- */
+.ls-bg.tn-bg { background: radial-gradient(120% 60% at 50% 0%, #1a2bb8 0%, #0a0f5c 46%, #05073a 100%); }
+body[data-tema="landslaget"][data-niva="motionar"] .ls-bg.tn-bg { background: radial-gradient(120% 60% at 50% 0%, #1a2bb8 0%, #0a0f5c 46%, #05073a 100%); }
+.tn-bg-bana { height: 34%; opacity: .32; -webkit-mask-image: linear-gradient(180deg, transparent, #000 40%); mask-image: linear-gradient(180deg, transparent, #000 40%); }
+.tn-bg-rally { display: none; }
+
+/* ---- 03 introt (användaren 2026-12-15: "en animerad boll som åker jättesnabbt in i Uperformance-loggan och de blir ett collab, anime-grafik"):
+   0,2 s ringen ritas och U:et kommer · 1,45 s fartlinjer mot märket · 1,72 s bollen skjuts in snett uppifrån · 2,08 s TRÄFF: blixt, taggig stjärna,
+   chockringar, gnistor och skak – bollen fyller ringen och U:et blir marinblått · 2,4 s Uperformance × Svenska Tennisförbundet slås ihop.
+   Bara transform och opacitet. --tn-t = träffögonblicket. ---- */
+body[data-sport="tennis"] { --tn-t: 2.08s; }
+.tn-intro { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+body[data-sport="tennis"] .tn-intro { animation: tn-skarm .5s cubic-bezier(.3, 0, .3, 1) calc(var(--tn-t) + .42s) both; } @keyframes tn-skarm { 0% { transform: none; } 15% { transform: translate(-7px, 10px) scale(1.035); } 40% { transform: translate(6px, -6px) scale(.99); } 70% { transform: translate(-2px, 2px); } 100% { transform: none; } }
+.tn-ord { position: absolute; left: 50%; top: 12%; font: 800 clamp(92px, 31vw, 132px)/.9 var(--font-rubrik, Poppins, sans-serif); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .16); white-space: nowrap;
+  transform: translateX(-50%); animation: tn-ord 4.2s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes tn-ord { from { transform: translateX(20%); opacity: 0; } 14% { opacity: 1; } to { transform: translateX(-112%); opacity: .5; } }
+.tn-intro-bana { height: 40%; opacity: .55; -webkit-mask-image: linear-gradient(180deg, transparent, #000 45%); mask-image: linear-gradient(180deg, transparent, #000 45%); }
+.tn-streck i { position: absolute; left: 30%; top: var(--y); width: 80%; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, rgba(245, 208, 0, .9) 70%, #fff); opacity: 0;
+  transform: rotate(114deg) translateX(-170%); animation: tn-streck .4s cubic-bezier(.4, 0, .2, 1) calc(.3s + var(--k) * .07s) 4 both; }
+@keyframes tn-streck { from { transform: rotate(114deg) translateX(-170%); opacity: 1; } to { transform: rotate(114deg) translateX(240%); opacity: 0; } }
+.tn-blixt { position: absolute; inset: 0; z-index: 9; background: #fff; opacity: 0; animation: tn-blixt .9s ease-out var(--tn-t) both; } /* första blixten = slaget, andra = bollen når skärmen */
+@keyframes tn-blixt { 0% { opacity: 0; } 5% { opacity: .9; } 30% { opacity: 0; } 46% { opacity: 0; } 52% { opacity: 1; } 100% { opacity: 0; } }
+body[data-sport="tennis"] .splash-mark { animation: tn-skak .46s cubic-bezier(.3, 0, .3, 1) var(--tn-t) both; }
+body[data-sport="tennis"] .splash-mark svg { overflow: visible; z-index: 2; border-radius: 0; }
+@keyframes tn-skak { 0% { transform: translate(0, 0) scale(1); } 12% { transform: translate(9px, 12px) scale(.9); } 30% { transform: translate(-7px, -9px) scale(1.16); } 50% { transform: translate(5px, 4px) scale(.97); } 72% { transform: translate(-2px, -2px) scale(1.03); } 100% { transform: none; } }
+/* fartlinjerna: tunna strålar mot märket, som i en mangaruta */
+.tn-fart { position: absolute; left: 50%; top: 50%; width: 1100px; height: 1100px; margin: -550px 0 0 -550px; border-radius: 50%; pointer-events: none; opacity: 0; z-index: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0) 0 2.6deg, rgba(255, 255, 255, .34) 2.9deg 3.1deg, rgba(255, 255, 255, 0) 3.4deg 9deg, rgba(255, 255, 255, .2) 9.2deg 9.35deg, rgba(255, 255, 255, 0) 9.6deg 15deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 15%, #000 34%, #000 60%, transparent 72%); mask-image: radial-gradient(circle, transparent 0 15%, #000 34%, #000 60%, transparent 72%);
+  animation: tn-fart 2.15s linear .2s both; }
+@keyframes tn-fart { 0% { opacity: 0; transform: rotate(0) scale(1.3); } 10% { opacity: .8; } 86% { opacity: .8; } 100% { opacity: 0; transform: rotate(20deg) scale(1); } }
+/* bollen (användaren: "en tennisboll i snygg 3D-grafik som åker mot ett tennisrack med UP-loggan och blir slagen"): 3D-skuggad med sömmar som snurrar.
+   Kommer uppifrån höger, träffar strängarna i --tn-t och flyger sedan rakt mot kameran tills den fyller skärmen och tonar bort. */
+.tn-skott { position: absolute; left: 50%; top: 50%; width: 160px; height: 160px; margin: -80px 0 0 -80px; z-index: 5; opacity: 0; filter: drop-shadow(0 18px 28px rgba(0, 0, 20, .45)); animation: tn-skott 2.39s linear .15s both; }
+.tn-skott svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tn-b-snurr > g { transform-box: view-box; transform-origin: 80px 80px; animation: tn-snurr .5s linear infinite; } @keyframes tn-snurr { to { transform: rotate(-360deg); } }
+/* Kameran följer bollen i närbild (användaren: "man följer bollen i närbild hur den åker mot racketen, racketen slår den mot skärmen och den åker in i skärmen"):
+   bollen ligger stor mitt i bild och svävar medan fartlinjerna rusar förbi, racketen växer fram ur djupet, bollen sjunker in mot strängarna (80,75 % = --tn-t),
+   blir slagen och kommer rakt mot kameran tills den fyller skärmen. */
+@keyframes tn-skott { 0% { opacity: 0; transform: translate(0, 60px) scale(.3); animation-timing-function: cubic-bezier(.2, .8, .3, 1); } 7% { opacity: 1; transform: translate(0, 30px) scale(1.12); animation-timing-function: ease-in-out; }
+  26% { transform: translate(8px, 22px) scale(1.06); animation-timing-function: ease-in-out; } 46% { transform: translate(-6px, 32px) scale(1); animation-timing-function: ease-in-out; }
+  64% { transform: translate(3px, 24px) scale(.9); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 80.75% { opacity: 1; transform: translate(0, 0) scale(.24); } 82% { transform: translate(0, 0) scale(.19, .27); } 84% { transform: translate(0, 2px) scale(.26); animation-timing-function: cubic-bezier(.3, .2, .6, 1); }
+  95% { opacity: 1; } 100% { opacity: 0; transform: translate(-20px, 90px) scale(10); } }
+/* racketen: ringen är ramen. Tar sats (vrids bort i djupled), slår igenom i --tn-t och följer med i slaget */
+body[data-sport="tennis"] .splash-mark { top: -64px; }
+body[data-sport="tennis"] .splash-mark svg { transform-origin: 50% 240%; background: none !important; box-shadow: none !important; animation: tn-sving 2.75s linear .2s both !important; }
+@keyframes tn-sving { 0% { transform: perspective(700px) translateY(-150px) scale(.1); animation-timing-function: cubic-bezier(.5, 0, .7, .6); } 55% { transform: perspective(700px) translateY(-30px) scale(.62); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  62.5% { transform: perspective(700px) translateY(0) scale(.9) rotateY(-58deg) rotateZ(-17deg); animation-timing-function: cubic-bezier(.7, 0, .9, .6); }
+  68.4% { transform: perspective(700px) scale(1) rotateY(0) rotateZ(0); animation-timing-function: cubic-bezier(.1, .7, .3, 1); } 78% { transform: perspective(700px) scale(1) rotateY(34deg) rotateZ(12deg); animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 100% { transform: perspective(700px) scale(1) rotateY(0) rotateZ(0); } }
+body[data-sport="tennis"] .splash-ring { animation: none !important; stroke-dashoffset: 0 !important; }
+body[data-sport="tennis"] .splash-u { animation: none !important; opacity: 1 !important; transform: none !important; }
+.tn-racket { opacity: 1; }
+.tn-strang { fill: none; stroke: rgba(255, 255, 255, .42); stroke-width: 2.2; }
+.tn-ram-skugga { fill: none; stroke: rgba(5, 7, 58, .55); stroke-width: 5; }
+.tn-hals { fill: none; stroke: url(#tn-ram-g); stroke-width: 13; stroke-linecap: round; } .tn-hals-in { fill: none; stroke: url(#tn-ram-g); stroke-width: 9; stroke-linecap: round; }
+.tn-grepp { fill: url(#tn-grepp-g); } .tn-lind { fill: none; stroke: rgba(5, 7, 58, .32); stroke-width: 3; } .tn-knopp { fill: #05073a; stroke: #f7d800; stroke-width: 3; }
+body[data-sport="tennis"] .splash-ring { stroke: url(#tn-ram-g) !important; stroke-width: 14 !important; filter: none !important; }
+body[data-sport="tennis"] .splash-spar { stroke-width: 14; }
+body[data-sport="tennis"] .komet, body[data-sport="tennis"] .splash-halo, body[data-sport="tennis"] .splash-puls, body[data-sport="tennis"] .splash-mark::after { display: none; }
+body[data-sport="tennis"] .splash-ord { top: calc(50% + 142px); }
+/* träffen: taggig stjärna bakom märket, två chockringar och gnistor */
+.tn-stjarna { position: absolute; left: 50%; top: 50%; width: 330px; height: 330px; margin: -165px 0 0 -165px; z-index: 1; clip-path: none !important; border-radius: 50%; background: radial-gradient(circle, #fff 0, rgba(255, 244, 160, .9) 22%, rgba(247, 216, 0, .45) 44%, rgba(247, 216, 0, 0) 68%); opacity: 0; animation: tn-stjarna .7s cubic-bezier(.2, 1.3, .3, 1) var(--tn-t) both; }
+@keyframes tn-stjarna { 0% { opacity: 0; transform: scale(.2) rotate(-18deg); } 14% { opacity: 1; } 45% { opacity: 1; transform: scale(1.08) rotate(4deg); } 100% { opacity: 0; transform: scale(1.3) rotate(10deg); } }
+.tn-chock { position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #fff; z-index: 1; opacity: 0; animation: tn-chock .75s cubic-bezier(.1, .7, .2, 1) var(--tn-t) forwards; }
+.tn-chock + .tn-chock { border: 1px solid #f7d800; animation-delay: calc(var(--tn-t) + .12s); }
+@keyframes tn-chock { 0% { opacity: 1; transform: scale(.6); } 100% { opacity: 0; transform: scale(4.2); } }
+.tn-gnistor { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 3; }
+.tn-gnistor i { position: absolute; left: 0; top: -1px; width: 30px; height: 2px; border-radius: 4px; background: linear-gradient(90deg, #f7d800, #fff); opacity: 0; transform-origin: 0 50%;
+  animation: tn-gnista .6s cubic-bezier(.1, .8, .2, 1) calc(var(--tn-t) + var(--k) * .025s) forwards; }
+@keyframes tn-gnista { 0% { opacity: 1; transform: rotate(var(--v)) translateX(56px) scaleX(.4); } 100% { opacity: 0; transform: rotate(var(--v)) translateX(calc(56px + var(--l) * 1.6)) scaleX(1.5); } }
+/* efter träffen: U:et på strängarna tänds i gult */
+.tn-u2 { fill: #f7d800; opacity: 0; animation: tn-u2 .25s linear var(--tn-t) forwards; } @keyframes tn-u2 { to { opacity: 1; } }
+/* samarbetet: Uperformance × Svenska Tennisförbundet slås ihop under märket */
+.tn-par { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.tn-par > * { opacity: 0; } .tn-par .tn-up { height: 44px; width: auto; color: #fff; flex: none; animation: tn-in-v .5s cubic-bezier(.2, 1.4, .3, 1) calc(var(--tn-t) + .32s) both; }
+.tn-par .tn-svtf { height: 40px; width: auto; flex: none; animation: tn-in-h .5s cubic-bezier(.2, 1.4, .3, 1) calc(var(--tn-t) + .32s) both; }
+.tn-par i { font: 800 26px/1 var(--font-rubrik, Poppins, sans-serif); color: #f7d800; font-style: normal; animation: tn-x .45s cubic-bezier(.2, 1.8, .3, 1) calc(var(--tn-t) + .62s) both; }
+@keyframes tn-in-v { from { opacity: 0; transform: translateX(-90px) skewX(-14deg); } to { opacity: 1; transform: none; } }
+@keyframes tn-in-h { from { opacity: 0; transform: translateX(90px) skewX(14deg); } to { opacity: 1; transform: none; } }
+@keyframes tn-x { from { opacity: 0; transform: scale(3) rotate(-90deg); } to { opacity: 1; transform: none; } }
+body[data-sport="tennis"] .splash-ord svg.tn-up { clip-path: none; width: auto; }
+body[data-sport="tennis"] .splash-ord p span { animation-delay: calc(var(--tn-t) + .8s + var(--k) * 20ms); color: #f7d800; }
+@media (prefers-reduced-motion: reduce) { .tn-ord, .tn-streck i, .tn-racket, .tn-par > *, .tn-u2, body[data-sport="tennis"] .splash-mark, body[data-sport="tennis"] .splash-mark svg, .tn-b-snurr > g { animation: none !important; opacity: 1; }
+  .tn-streck, .tn-fart, .tn-skott, .tn-stjarna, .tn-chock, .tn-gnistor, .tn-blixt { display: none; } .tn-som { stroke-dashoffset: 0; } .tn-ord { opacity: .5; } }
+
+/* ---- 04 förbundets logga (ur tennis.se:s sidhuvud, användaren godkände nedladdningen 2026-12-15) ---- */
+.tn-marke img { width: 148px !important; height: auto; }
+.tn-huvud-logga { width: 128px !important; height: auto; padding: 5px 12px 5px 8px !important; }
+
+/* ---- 05 Idag: banan bakom hälsningen ---- */
+.ls-hero.tn-hero { background: radial-gradient(120% 80% at 50% 0%, #1a2bb8 0%, #0a0f5c 55%, rgba(5, 7, 58, 0) 100%); }
+body[data-niva="motionar"] .ls-hero.tn-hero { background: linear-gradient(180deg, #2a3fd6 0%, #7f97ff 52%, rgba(242, 246, 251, 0) 100%); }
+.tn-hero-bana { height: 56%; opacity: .34; -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); }
+.tn-hero-rally { bottom: 30%; left: 30%; right: 30%; }
+.tn-hero-rally i { animation-name: tn-bage-liten; } @keyframes tn-bage-liten { from { transform: translateY(0) scale(1.1); } to { transform: translateY(-34px) scale(.8); } }
+body[data-sport="tennis"] .sno-lager { display: none !important; }
+
+/* ---- 06 Kropp: banan bakom spelaren ---- */
+.tn-kv-bana { height: 40%; opacity: .7; }
+
+/* ---- 07 underlaget (vallaguidens kort med fyra val) ---- */
+.tn-underlag .ls-termo { grid-template-columns: repeat(4, 1fr); }
+.tn-underlag .ls-termo-markor { width: calc((100% - 20px) / 4); }
+.tn-underlag .ls-termo button b { font: 600 13.5px var(--font-brod, Inter, sans-serif); }
+.tn-underlag .ls-temp { font: 700 15px var(--font-brod, Inter, sans-serif); letter-spacing: 0; }
+
+/* renare intro (användaren: "renare och snyggare"): inga lösa streck, den stora texten svagare */
+.tn-streck { display: none; } .tn-ord { -webkit-text-stroke: 1px rgba(255, 255, 255, .09); }
+
+/* ---- 03b introt i riktig 3D (intro3d.js sätter data-tn3d på splashen; utan WebGL gäller CSS-introt ovan) ----
+   Duken ligger 64 px upp så att träffen (bildens mitt) hamnar där märket står. Den tecknade bollen och racketens sving vilar;
+   när bollen når skärmen (andra blixten) tonar duken bort och märket – racketen med U:et – står kvar över samarbetet. */
+.tn-3d { position: absolute; left: 0; top: -128px; width: 100%; height: calc(100% + 128px); z-index: 4; }
+@keyframes tn-3d-ut { to { opacity: 0; } }
+.splash[data-tn3d] .tn-intro { z-index: 3; }
+.splash[data-tn3d] .tn-skott { display: none; }
+body[data-sport="tennis"] .splash[data-tn3d] .splash-mark svg { opacity: 0; animation: none !important; } /* bollen i 3D är märket */
+.splash[data-tn3d] .tn-intro .tn-bana, .splash[data-tn3d] .tn-fart { display: none; } /* banan ritas i 3D och följer kameran */
+@keyframes tn-marke-in { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+.splash[data-tn3d] .tn-stjarna { animation-delay: calc(var(--tn-t) + .44s); } .splash[data-tn3d] .tn-chock { animation-delay: calc(var(--tn-t) + .44s); } .splash[data-tn3d] .tn-chock + .tn-chock { animation-delay: calc(var(--tn-t) + .54s); }
+.splash[data-tn3d] .tn-gnistor i { animation-delay: calc(var(--tn-t) + .44s + var(--k) * .025s); }
+.splash[data-tn3d] .tn-par .tn-up, .splash[data-tn3d] .tn-par .tn-svtf { animation-delay: calc(var(--tn-t) + .7s); } .splash[data-tn3d] .tn-par i { animation-delay: calc(var(--tn-t) + 1s); }
+body[data-sport="tennis"] .splash[data-tn3d] .splash-ord p span { animation-delay: calc(var(--tn-t) + 1.1s + var(--k) * 20ms); }
+body[data-sport="tennis"] .splash[data-tn3d] .splash-mark { animation-delay: calc(var(--tn-t) + .44s); }
+
+/* ---- 03c kortare resa i 3D-introt: träffen redan vid 1,5 s (T i intro3d.js), duken tonar in ---- */
+body[data-sport="tennis"] .splash[data-tn3d] { --tn-t: 1.5s; }
+.tn-3d { animation: tn-3d-in .45s ease-out both; } @keyframes tn-3d-in { from { opacity: 0; } to { opacity: 1; } }
+.splash[data-tn3d] .tn-ord { display: none; }
+/* ---- 08 förbundets logga i sidhuvudet: hela loggan ryms i brickan ---- */
+body[data-sport="tennis"] .tn-huvud-logga { width: auto !important; max-width: none !important; height: 44px !important; padding: 8px 16px !important; box-sizing: border-box !important; object-fit: contain !important; aspect-ratio: auto !important; }
+
+/* ---- 09 arenan i 3D som bakgrund på Idag och Kropp (intro3d.js lägger duken i [data-tn-bg] och sätter data-tn3d) ---- */
+.tn-3d-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; animation: tn-3d-in .6s ease-out both; }
+[data-tn3d] > .tn-bana, [data-tn3d] > .tn-rally { display: none; }
+.tn-hero .tn-3d-bg { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 58%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 58%, transparent 100%); }
+.tn-kv-bg .tn-3d-bg { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 74%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 74%, transparent 100%); }
+/* ljust läge (Motionär): arenan svagare och tonar ut före texten, så att mörk text går att läsa */
+body[data-niva="motionar"] .tn-hero .tn-3d-bg { opacity: .5; -webkit-mask-image: linear-gradient(180deg, #000 0, #000 22%, transparent 70%); mask-image: linear-gradient(180deg, #000 0, #000 22%, transparent 70%); }
+
+/* 10 Vanliga skador i tennis (Kropp och Screening) – en lista som fälls ut en rad i taget */
+.tn-skador .ikonruta { flex: none; }
+.tn-sk-lista { display: grid; margin-top: 10px; border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--text) 5%, transparent); }
+.tn-sk + .tn-sk { border-top: 1px solid color-mix(in srgb, var(--text) 9%, transparent); }
+.tn-sk summary { display: grid; grid-template-columns: 1fr 18px; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; cursor: pointer; list-style: none; }
+.tn-sk summary::-webkit-details-marker { display: none; }
+.tn-sk summary svg { width: 16px; height: 16px; color: var(--text-3); transition: transform .25s; }
+.tn-sk[open] summary svg { transform: rotate(180deg); }
+.tn-sk-namn { display: grid; gap: 1px; min-width: 0; }
+.tn-sk-namn b { font-size: 15px; }
+.tn-sk-namn small { font-size: 12px; color: var(--text-2); }
+.tn-sk-namn em { font-style: normal; font-weight: 600; color: var(--gul, #c98a00); }
+.tn-sk-namn em[data-ton="rod"] { color: var(--rod, #d6453d); }
+.tn-sk-inne { padding: 0 12px 12px; display: grid; gap: 8px; }
+.tn-sk-inne p { margin: 0; font-size: 14px; color: var(--text); }
+.tn-sk-inne dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+.tn-sk-inne dt { color: var(--text-3); white-space: nowrap; }
+.tn-sk-inne dd { margin: 0; color: var(--text-2); }
+.tn-sk-visa { justify-self: start; min-height: 40px; }
+.tn-sk-visa svg { width: 16px; height: 16px; }
+
+/* 11 Idag i tre lägen (Idag · Träning · Hälsa) – färre kort per sida och mer luft */
+.tn-il { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 4px 0 8px; border-radius: 999px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.tn-il-markor { position: absolute; top: 4px; left: 4px; width: calc((100% - 16px) / 3); height: calc(100% - 8px); border-radius: 999px; background: var(--yta, #fff); box-shadow: 0 1px 4px rgba(0, 0, 0, .14); transform: translateX(calc(var(--n) * (100% + 4px))); transition: transform .32s cubic-bezier(.32, .72, 0, 1); }
+.tn-il button { position: relative; min-height: 40px; border: 0; background: none; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+.tn-il button[aria-pressed="true"] { color: var(--text); }
+.tn-luft { row-gap: 20px !important; }
+.tn-luft > .kort, .tn-luft > section.kort, .tn-luft > button.kort { padding: 20px; }
+@media (prefers-reduced-motion: reduce) { .tn-il-markor { transition: none; } }
+
+/* 12 Idag med en sak i fokus: fyra små ringar och en stor ruta */
+.tn-luft[data-il="nu"] .ios-glance { display: none !important; }
+.tn-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 4px; }
+.tn-chip { position: relative; display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; }
+.tn-chip svg { width: 60px; height: 60px; transform: rotate(-90deg); }
+.tn-chip circle { fill: none; stroke-width: 5; stroke-linecap: round; }
+.tn-chip-spar { stroke: color-mix(in srgb, var(--text) 10%, transparent); }
+.tn-chip-bage { stroke: #2f6fe0; }
+.tn-chip[data-ton="ok"] .tn-chip-bage { stroke: #1f9d6b; }
+.tn-chip[data-ton="gul"] .tn-chip-bage { stroke: #e0a400; }
+.tn-chip b { position: absolute; top: 0; height: 60px; display: grid; place-items: center; font-size: 17px; font-weight: 700; }
+.tn-chip small { font-size: 12px; color: var(--text-2); }
+.tn-en { display: grid; justify-items: start; gap: 10px; padding: 28px 24px !important; border-radius: 28px; }
+.tn-en h2 { margin: 0; font-size: 28px; line-height: 1.15; letter-spacing: -.02em; }
+.tn-en p { margin: 0 0 6px; font-size: 16px; line-height: 1.45; color: var(--text-2); }
+.tn-en .knapp { width: 100%; min-height: 52px; }
+.tn-en-ik { width: 48px; height: 48px; border-radius: 14px; margin-bottom: 4px; }
+.tn-rad { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 6px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; }
+.tn-rad span { display: inline-flex; align-items: center; gap: 10px; }
+.tn-rad svg { width: 18px; height: 18px; color: var(--text-3); }
+
+/* 13 Idag som ett fokus över arenan (förebild: Ouras nya app – ringar, båge, ett tal, en rubrik, en knapp, sedan lugna rader) */
+.tn-luft[data-il="nu"] .ios-under { display: none; }
+.tn-fokus { display: grid; justify-items: center; text-align: center; padding: 6px 8px 12px; align-content: start; }
+.tn-fokus .tn-chips { width: 100%; margin: 6px 0 22px; }
+.tn-chip svg { background: color-mix(in srgb, var(--yta, #fff) 22%, transparent); border-radius: 50%; }
+.tn-bage { position: relative; width: 240px; height: 84px; }
+.tn-bage svg { width: 240px; height: 84px; overflow: visible; }
+.tn-bage path { fill: none; stroke-linecap: round; }
+.tn-bage-spar { stroke: color-mix(in srgb, var(--text) 30%, transparent); stroke-width: 1.5; }
+.tn-bage-v { stroke: var(--text); stroke-width: 5; opacity: .85; }
+.tn-bage i { position: absolute; bottom: -16px; left: 4px; font-style: normal; font-size: 11px; color: var(--text-2); }
+.tn-bage i:last-child { left: auto; right: 0; }
+.tn-fokus-tal { margin-top: -40px; font-size: 56px; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+.tn-fokus-namn { margin-top: 4px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+.tn-fokus h2 { margin: 14px 0 0; font-size: 32px; font-weight: 500; line-height: 1.12; letter-spacing: -.02em; }
+.tn-fokus p { margin: 10px 0 0; max-width: 300px; font-size: 16px; line-height: 1.45; color: var(--text-2); }
+.tn-piller { margin-top: 18px; min-height: 46px; padding: 0 26px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--text) 12%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font: inherit; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; }
+.tn-srader { display: grid; gap: 10px; }
+.tn-srad { display: grid; grid-template-columns: 44px 1fr 18px; align-items: center; gap: 14px; min-height: 76px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--yta, #fff); font: inherit; text-align: left; color: var(--text); cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+.tn-srad-ik { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.tn-srad-ik svg { width: 20px; height: 20px; }
+.tn-srad-t { display: grid; gap: 2px; }
+.tn-srad-t b { font-size: 17px; font-weight: 600; }
+.tn-srad-t small { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #2f6fe0; }
+.tn-srad-t small[data-ton="ok"] { color: #178a5c; }
+.tn-srad-t small[data-ton="gul"] { color: #b07a00; }
+.tn-srad > svg { width: 16px; height: 16px; color: var(--text-3); }
+
+/* 14 Ljust läge: rubriken ska gå att läsa – arenan är bara ett svagt sken högst upp, och texten har ljus kant */
+body[data-niva="motionar"] .tn-hero .tn-3d-bg { opacity: .32 !important; -webkit-mask-image: linear-gradient(180deg, #000 0, transparent 46%) !important; mask-image: linear-gradient(180deg, #000 0, transparent 46%) !important; }
+body[data-niva="motionar"] .tn-luft .ios-titel, body[data-niva="motionar"] .tn-luft .ios-datum { text-shadow: 0 0 14px rgba(255, 255, 255, .9), 0 0 3px rgba(255, 255, 255, .8); }
+body[data-niva="motionar"] .tn-luft .ios-datum { color: #1d2a6b; }
+body[data-niva="motionar"] .tn-luft .ios-titel, body[data-niva="motionar"] .tn-luft .ios-titel-text { color: #101a4a !important; -webkit-text-fill-color: #101a4a !important; background: none !important; text-shadow: none !important; }
+
+/* 15 Idag som helskärm (användaren visade Ouras Today: "gör som deras", "där hela bakgrunden kommer med", "transparenta fönster"):
+   arenan fyller HELA skärmen och står still bakom, allt ovanpå är genomskinligt glas – sidhuvud, ringar, båge, tal, rubrik, knapp, rader, flikrad */
+.tn-luft { position: relative; min-height: calc(100vh - 62px); margin-bottom: -100px; padding-bottom: 100px; color: #fff;
+  --text: #fff; --text-2: rgba(255, 255, 255, .8); --text-3: rgba(255, 255, 255, .55); --yta: rgba(255, 255, 255, .12); }
+.tn-nu-bak { position: absolute; z-index: 0; inset: -62px -20px 0; background: #060a2c; pointer-events: none; }
+.tn-nu-bg { position: sticky; top: -62px; height: 100vh; overflow: hidden; }
+.tn-nu-bg .tn-3d-bg { -webkit-mask-image: none; mask-image: none; opacity: 1 !important; }
+.tn-nu-ton { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 10, 44, .62) 0, rgba(6, 10, 44, .22) 24%, rgba(6, 10, 44, .42) 58%, rgba(6, 10, 44, .86) 100%); }
+.tn-luft > :not(.tn-nu-bak) { position: relative; z-index: 1; }
+.tn-nu { display: grid; justify-items: center; text-align: center; min-height: calc(100vh - 62px - 196px); align-content: start; }
+.tn-nu-topp { width: 100%; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; justify-items: center; min-height: 44px; }
+.tn-nu-topp img { height: 30px; width: auto; opacity: .95; }
+.tn-nu-knapp { width: 44px; height: 44px; border: 0; background: none; color: #fff; display: grid; place-items: center; cursor: pointer; }
+.tn-nu-knapp svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.tn-nu .tn-chips { width: 100%; margin: 18px 0 30px; }
+.tn-nu .tn-chip svg { width: 66px; height: 66px; background: rgba(255, 255, 255, .13); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.tn-nu .tn-chip circle { stroke-width: 2.5; }
+.tn-nu .tn-chip-spar { stroke: transparent; }
+.tn-nu .tn-chip-bage, .tn-nu .tn-chip[data-ton] .tn-chip-bage { stroke: rgba(255, 255, 255, .75); }
+.tn-nu .tn-chip b { height: 66px; font-size: 20px; font-weight: 400; }
+.tn-nu .tn-chip small { margin-top: 4px; font-size: 13px; color: rgba(255, 255, 255, .85); }
+.tn-nu .tn-bage { width: 320px; max-width: 100%; height: 96px; }
+.tn-nu .tn-bage svg { width: 100%; height: 96px; }
+.tn-nu .tn-bage-spar { stroke: rgba(255, 255, 255, .55); stroke-width: 1.2; }
+.tn-nu .tn-bage-v { stroke: rgba(255, 255, 255, .88); stroke-width: 5; opacity: 1; }
+.tn-bage-prick circle { fill: rgba(255, 255, 255, .7); }
+.tn-nu .tn-bage i { bottom: -6px; left: 0; color: rgba(255, 255, 255, .8); }
+.tn-nu .tn-bage i:last-child { left: auto; right: -8px; }
+.tn-nu .tn-fokus-tal { margin-top: -34px; font-size: 60px; font-weight: 300 !important; }
+.tn-nu .tn-fokus-namn { margin-top: 6px; color: rgba(255, 255, 255, .85); }
+.tn-nu h2 { margin: 14px 0 0; font-family: ui-serif, "New York", Georgia, "Times New Roman", serif; font-size: 38px; font-weight: 400; line-height: 1.1; letter-spacing: -.01em; color: #fff; }
+.tn-nu p { margin: 12px 0 0; max-width: 330px; font-size: 16.5px; line-height: 1.45; color: rgba(255, 255, 255, .88); }
+.tn-nu .tn-piller { margin-top: 22px; min-height: 48px; padding: 0 30px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); font: inherit; font-size: 16px; font-weight: 600; color: #fff; cursor: pointer; }
+.tn-luft .tn-srader { margin-top: 26px; }
+.tn-luft .tn-srad { background: rgba(255, 255, 255, .11); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); }
+.tn-luft .tn-srad-ik { background: rgba(255, 255, 255, .14); }
+.tn-luft .tn-srad-t small { color: #8fc0ff; }
+.tn-luft .tn-srad-t small[data-ton="ok"] { color: #5fe0b0; }
+.tn-luft .tn-srad-t small[data-ton="gul"] { color: #ffd24a; }
+.tn-luft .tn-srad > svg { color: rgba(255, 255, 255, .7); }
+.tn-luft .tn-il { margin: 18px 0 0 !important; background: rgba(255, 255, 255, .11); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.tn-luft .tn-il-markor { background: rgba(255, 255, 255, .9); }
+.tn-luft .tn-il button { color: rgba(255, 255, 255, .85); }
+.tn-luft .tn-il button[aria-pressed="true"] { color: #0a1040; }
+.tn-luft .exempel { color: rgba(255, 255, 255, .6); }
+/* flikraden som mörkt glas över arenan */
+body:has(.tn-luft) .flik-kapsel { background: rgba(20, 24, 60, .5) !important; border-color: rgba(255, 255, 255, .14) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 30px rgba(0, 0, 0, .35) !important; -webkit-backdrop-filter: blur(26px) saturate(1.4); backdrop-filter: blur(26px) saturate(1.4); }
+body:has(.tn-luft) .flik-kapsel > button:not(.flik-plus), body:has(.tn-luft) .flik-kapsel > button:not(.flik-plus) * { color: rgba(255, 255, 255, .8) !important; }
+body:has(.tn-luft) .flik-kapsel > button[aria-current], body:has(.tn-luft) .flik-kapsel > button[aria-current] * { color: #fff !important; }
+body:has(.tn-luft) .flik-markor { background: none !important; }
+body:has(.tn-luft) .flik-markor::before { background: rgba(255, 255, 255, .16) !important; }
+body:has(.tn-luft) .flikrad, body:has(.tn-luft) .flikrad::before, body:has(.tn-luft) .flikrad::after { background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root body .tn-nu b.tn-fokus-tal.tal { font-weight: 300 !important; font-family: var(--font-rubrik, -apple-system, "SF Pro Display", Inter, sans-serif) !important; }
+body:has(.tn-luft) .skarm-lager::after { background: linear-gradient(180deg, transparent, rgba(6, 10, 44, .7)) !important; }
+body:has(.tn-luft) .kompakt-topp { color: #fff !important; }
+body:has(.tn-luft) .kompakt-topp::before { background: linear-gradient(180deg, rgba(6, 10, 44, .92) 0, rgba(6, 10, 44, .6) 70%, transparent) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body:has(.tn-luft) .kompakt-topp * { color: #fff !important; }
+body:has(.tn-luft) .kompakt-topp { opacity: 0 !important; pointer-events: none; }
+
+/* 16 Ringarna som hos Oura (användaren: "mer som oura"): en slät glasskiva utan ring, liten symbol över ett tunt tal */
+.tn-chip-skiva { width: 70px; height: 70px; border-radius: 50%; display: grid; justify-items: center; align-content: center; gap: 1px; background: rgba(255, 255, 255, .15); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.tn-chip-skiva svg { width: 15px; height: 15px; opacity: .85; }
+.tn-luft .tn-chip-skiva b { position: static; height: auto; font-size: 23px; font-weight: 400; line-height: 1.05; font-variant-numeric: tabular-nums; }
+/* 17 Värden och Träning i samma helskärm (användaren: "gör samma design på värden och träning") */
+.tn-vt { display: grid; justify-items: center; text-align: center; }
+.tn-vt .tn-il { width: 100%; }
+.tn-vt h2 { margin: 26px 0 0; font-family: ui-serif, "New York", Georgia, "Times New Roman", serif; font-size: 38px; font-weight: 400; line-height: 1.1; color: #fff; }
+.tn-vt p { margin: 10px 0 6px; max-width: 320px; font-size: 16px; line-height: 1.45; color: rgba(255, 255, 255, .85); }
+.tn-vkort { display: grid; grid-template-columns: 44px 1fr 18px; align-items: center; gap: 6px 14px; padding: 18px; border: 0; border-radius: 24px; background: rgba(255, 255, 255, .11); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); font: inherit; text-align: left; color: #fff; cursor: pointer; }
+.tn-vkort > svg { width: 16px; height: 16px; color: rgba(255, 255, 255, .7); }
+.tn-vkort-tal { grid-column: 1 / 2; grid-row: 2; align-self: end; white-space: nowrap; font-size: 46px; font-weight: 300; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.tn-vkort-tal i { margin-left: 4px; font-style: normal; font-size: 13px; font-weight: 500; letter-spacing: 0; color: rgba(255, 255, 255, .7); }
+.tn-vkort { grid-template-columns: auto 1fr 18px; }
+.tn-vkort .tn-srad-ik { grid-column: 1; }
+.tn-vkort .tn-srad-t { grid-column: 2; }
+.tn-vkort-tal { margin-top: 14px; min-width: 120px; }
+.tn-vkort-skala { grid-column: 2 / 4; grid-row: 2; align-self: end; position: relative; height: 34px; margin-left: 8px; }
+.tn-vkort-skala::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .25); }
+.tn-vkort-skala::after { content: ""; position: absolute; left: 0; width: var(--p); top: 8px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .9); }
+.tn-vkort-skala i { position: absolute; left: var(--p); top: 2px; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; background: #8fc0ff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .9); z-index: 1; }
+.tn-vkort-skala em { position: absolute; bottom: 0; left: 0; font-style: normal; font-size: 12px; color: rgba(255, 255, 255, .7); }
+.tn-vkort-skala em:last-child { left: auto; right: 0; }
+.tn-luft .tn-vkort .tn-srad-ik { background: rgba(255, 255, 255, .14); }
+/* de vanliga korten blir glas här */
+.tn-luft > .kort, .tn-luft > section.kort, .tn-luft > button.kort, .tn-luft > div.kort { background: rgba(255, 255, 255, .11) !important; border-color: transparent !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08) !important; color: #fff; -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); }
+.tn-luft .tn-chip .tn-chip-skiva svg { width: 15px !important; height: 15px !important; background: none !important; transform: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-radius: 0; }
+.tn-vkort { grid-template-columns: 44px 1fr 18px !important; }
+.tn-vkort-tal { grid-column: 1 / -1 !important; justify-self: start; min-width: 0; }
+.tn-vkort-skala { grid-column: 1 / -1 !important; margin-left: 168px; }
+.tn-luft > .kort :is(h2, h3, h4, b, strong, span, p, small, div, li, a, em, time, dt, dd, label) { color: inherit !important; -webkit-text-fill-color: currentColor; }
+.tn-luft > .kort :is(p, small, dd) { opacity: .82; }
+/* ljusa ytor inne i korten blir glas */
+.tn-luft .vecka, .tn-luft .ts-idag, .tn-luft .ls-termo, .tn-luft .knapp-sek, .tn-luft .ls-valla-rad > div { background: rgba(255, 255, 255, .13) !important; border-color: rgba(255, 255, 255, .1) !important; box-shadow: none !important; color: #fff !important; }
+.tn-luft .vecka { -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+.tn-luft .vecka * { color: #fff !important; }
+.tn-luft .ts-dag { background: rgba(255, 255, 255, .2) !important; }
+.tn-luft .ts-prick { background: rgba(255, 255, 255, .2) !important; color: #fff !important; }
+/* 18 Bågen som hos Oura (användaren: "som deras"): talet står UNDER bågen, en liten glasbricka emellan, 0 och 100 lutar längs ändarna */
+.tn-nu .tn-bage { height: 104px; margin-top: 4px; }
+.tn-nu .tn-bage svg { height: 96px; }
+.tn-nu .tn-bage-spar { stroke: rgba(255, 255, 255, .6); stroke-width: 1.2; }
+.tn-nu .tn-bage-v { stroke: rgba(226, 226, 232, .82); stroke-width: 6; }
+.tn-nu .tn-bage i { bottom: auto; top: 62px; left: 12px; font-size: 12px; transform: rotate(-46deg); color: rgba(255, 255, 255, .85); }
+.tn-nu .tn-bage i:last-child { left: auto; right: 4px; transform: rotate(46deg); }
+.tn-bage-bricka { position: absolute; left: 50%; top: 66px; width: 38px; height: 38px; margin-left: -19px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.tn-bage-bricka svg { width: 18px !important; height: 18px !important; }
+:root body .tn-nu b.tn-fokus-tal.tal { margin-top: 12px; font-size: 62px; }
+.tn-nu .tn-bage i:nth-of-type(1) { left: 12px; right: auto; transform: rotate(-46deg); }
+.tn-nu .tn-bage i:nth-of-type(2) { left: auto; right: 4px; transform: rotate(46deg); }
+.tn-nu .tn-bage i:nth-of-type(1) { top: 86px; left: -6px; }
+.tn-nu .tn-bage i:nth-of-type(2) { top: 86px; right: -14px; }
+/* 19 Hela appen i samma helskärm (användaren: "gör samma design på kropp, screening och jag"): EN bakgrund bakom alla flikar (.tn-app-bak först i #app,
+   intro3d flyttar duken dit; på Kropp står duken i kroppens egen scen), body är alltid data-niva="elit" i tennis, korten är genomskinligt glas */
+.tn-app-bak { position: absolute; inset: 0; z-index: 0; display: none; overflow: hidden; background: #060a2c; pointer-events: none; }
+.app:has(> .skarm-lager .skarm.med-flikrad) .tn-app-bak { display: block; }
+.tn-app-bak .tn-3d-bg { -webkit-mask-image: none !important; mask-image: none !important; animation: none !important; opacity: 0 !important; transition: opacity 1.6s cubic-bezier(.4, 0, .2, 1); }
+.tn-app-bak .tn-3d-bg[data-klar] { opacity: 1 !important; }
+body[data-sida="kropp"] .tn-app-bak .tn-nu-ton, body[data-sida="screening"] .tn-app-bak .tn-nu-ton, body[data-sida="jag"] .tn-app-bak .tn-nu-ton { background: rgba(6, 10, 44, .62); }
+.skarm.med-flikrad .kort, .skarm.med-flikrad .pl-kort { background: rgba(255, 255, 255, .1) !important; border-color: transparent !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08) !important; -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); }
+body .skarm-lager::after { background: linear-gradient(180deg, transparent, rgba(6, 10, 44, .7)) !important; }
+body .flik-kapsel { background: rgba(20, 24, 60, .5) !important; border-color: rgba(255, 255, 255, .14) !important; -webkit-backdrop-filter: blur(26px) saturate(1.4); backdrop-filter: blur(26px) saturate(1.4); }
+body .flik-markor { background: none !important; }
+body .flik-markor::before { background: rgba(255, 255, 255, .16) !important; }
+/* Idag: första skärmen är ren – raderna kommer när man rullar (användaren: "syns bara när man börjar scrolla ner") */
+.tn-nu { min-height: calc(100vh - 62px - 24px) !important; }
+.tn-nu .tn-chips { margin-bottom: 52px; }
+.tn-nu h2 { margin-top: 22px; }
+/* 20 Djup som hos Oura (användaren: "våra ser platta ut"): skivorna är kupigt glas med ljus uppifrån, skugga under och en tunn ring som visar värdet;
+   bågen har toning och mjukt sken (bredare halvgenomskinliga streck – aldrig filter på SVG-former); talet har ett ljus bakom sig; knappen är glas med glans */
+.tn-luft .tn-chip .tn-chip-skiva { position: relative; width: 74px; height: 74px;
+  background: radial-gradient(120% 90% at 30% 12%, rgba(255, 255, 255, .34), rgba(255, 255, 255, .1) 46%, rgba(255, 255, 255, .04) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 -10px 18px rgba(4, 8, 40, .28), 0 10px 22px rgba(2, 4, 30, .45), 0 2px 4px rgba(2, 4, 30, .3) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+.tn-luft .tn-chip .tn-chip-skiva::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, #fff 0, #ffe9a8 calc(var(--p) * 1%), rgba(255, 255, 255, .16) calc(var(--p) * 1%) 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
+.tn-luft .tn-chip .tn-chip-skiva::after { content: ""; position: absolute; left: 16%; right: 16%; top: 5%; height: 34%; border-radius: 50%; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .3), transparent); }
+.tn-luft .tn-chip .tn-chip-skiva b { text-shadow: 0 1px 8px rgba(2, 4, 30, .5); }
+.tn-luft .tn-chip small { text-shadow: 0 1px 6px rgba(2, 4, 30, .6); }
+.tn-nu .tn-bage-v { stroke: url(#tn-bage-g) #fff; stroke-width: 7; }
+.tn-bage-sken { fill: none; stroke: rgba(255, 244, 200, .16); stroke-width: 15; stroke-linecap: round; }
+.tn-bage-sken2 { stroke: rgba(255, 244, 200, .07); stroke-width: 26; }
+.tn-nu .tn-bage-spar { stroke: rgba(255, 255, 255, .42); stroke-width: 1.4; }
+.tn-bage-bricka { background: radial-gradient(120% 90% at 30% 12%, rgba(255, 255, 255, .36), rgba(255, 255, 255, .1) 60%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 6px 14px rgba(2, 4, 30, .4); }
+.tn-nu { position: relative; }
+.tn-nu::before { content: ""; position: absolute; left: 50%; top: 250px; width: 360px; height: 300px; margin-left: -180px; pointer-events: none; z-index: -1;
+  background: radial-gradient(closest-side, rgba(120, 140, 255, .3), rgba(120, 140, 255, 0)); }
+:root body .tn-nu b.tn-fokus-tal.tal { font-size: 76px; letter-spacing: -.02em; text-shadow: 0 2px 26px rgba(150, 170, 255, .5), 0 1px 2px rgba(2, 4, 30, .4); }
+.tn-nu h2 { text-shadow: 0 2px 18px rgba(2, 4, 30, .55); }
+.tn-nu p { text-shadow: 0 1px 10px rgba(2, 4, 30, .6); }
+.tn-nu .tn-piller { position: relative; overflow: hidden; padding: 15px 30px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .1)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -8px 14px rgba(4, 8, 40, .22), 0 12px 26px rgba(2, 4, 30, .45) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); }
+.tn-luft .tn-srad, .tn-luft .tn-vkort, .skarm.med-flikrad .kort { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 14px 30px rgba(2, 4, 30, .38) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, 0) 55%) !important; }
+/* 21 Bågens sken togs bort (användaren: "skuggbugg" – de breda strecken syntes som en hård kant). Ringarna i hela appen som Ouras: tunn vit ring på en glasskiva, inga färgtoningar */
+.tn-bage-sken { display: none; }
+.skarm.med-flikrad .ring .spar { stroke: rgba(255, 255, 255, .16) !important; stroke-width: 5 !important; }
+.skarm.med-flikrad .ring .bage { stroke: #fff !important; stroke-width: 5 !important; }
+.skarm.med-flikrad .ring { border-radius: 50%; background: radial-gradient(120% 90% at 30% 12%, rgba(255, 255, 255, .26), rgba(255, 255, 255, .06) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 8px 18px rgba(2, 4, 30, .4); }
+.skarm.med-flikrad .ring svg:not(.ik) { margin: 0; }
+.skarm.med-flikrad .ring .ik, .skarm.med-flikrad .ring > :not(svg) { color: #fff !important; }
+.skarm.med-flikrad .jg-streck { display: none; }
+.skarm.med-flikrad .jg-avatar-ring { background: conic-gradient(from 210deg, #fff, rgba(255, 255, 255, .25), #ffe9a8, #fff) !important; opacity: .9; }
+.skarm.med-flikrad .jg-avatar-bild { background: radial-gradient(120% 90% at 30% 12%, rgba(255, 255, 255, .4), rgba(255, 255, 255, .1) 60%), #1a1f6a !important; color: #fff !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 10px 22px rgba(2, 4, 30, .45) !important; }
+.skarm.med-flikrad .jg-avatar-niva { background: rgba(255, 255, 255, .18) !important; color: #fff !important; }
+.skarm.med-flikrad .jg-skiva { background: radial-gradient(120% 90% at 30% 12%, rgba(255, 255, 255, .3), rgba(255, 255, 255, .07) 60%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), 0 8px 18px rgba(2, 4, 30, .4) !important; }
+.skarm.med-flikrad .jg-skiva-bage { background: conic-gradient(#fff 0 100%) !important; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)) !important; mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)) !important; opacity: .85; }
+.skarm.med-flikrad .jg-skiva-karna { background: none !important; box-shadow: none !important; color: #fff !important; }
+.skarm.med-flikrad .jg-skiva-karna svg { color: #fff !important; stroke: #fff; }
+.skarm.med-flikrad .jg-skiva { border-radius: 50%; }
+.skarm.med-flikrad .jg-skiva-bage { background: none !important; -webkit-mask: none !important; mask: none !important; opacity: 1; }
+.skarm.med-flikrad .jg-skiva-bage .spar { stroke: rgba(255, 255, 255, .16) !important; stroke-width: 2.5 !important; }
+.skarm.med-flikrad .jg-skiva-bage .pa { stroke: #fff !important; stroke-width: 2.5 !important; }
+
+/* 22 · Skärpa (2026-12-15, användaren: "mycket skarpare, finare och raka linjer … 4k på hela appen"): hårfina kanter i stället för mjuka,
+   tunnare streck i bågen och ringarna, skarp textåtergivning. 3D-bakgrunden ritas i minst dubbel täthet (intro3d.js). */
+body[data-sport="tennis"] { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+.tn-bage svg, .tn-chip-skiva svg, .ring svg, .jg-skiva svg { shape-rendering: geometricPrecision; }
+.tn-bage-spar { stroke-width: 3 !important; } .tn-bage-v { stroke-width: 5 !important; }
+.skarm.med-flikrad .kort, .skarm.med-flikrad .pl-kort, .tn-vkort, .tn-srad { border: 0 !important; outline: 1px solid rgba(255, 255, 255, .16); outline-offset: -1px; }
+.tn-chip-skiva::before { -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)) !important; mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)) !important; }

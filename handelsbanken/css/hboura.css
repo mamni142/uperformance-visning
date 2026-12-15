@@ -1,0 +1,84 @@
+/* Idag som en skärm med EN sak i fokus (2026-12-15, användaren: "fixa samma oura grej på denna med" – samma upplägg som tennisappen).
+   Staden (hbscen.js) fyller första skärmen, fyra små glasringar, dagens balans som båge och stort tunt tal, rubrik, en rad, en knapp.
+   Korten kommer när man rullar (avsloja i app.js gömmer allt efter .hbo). Laddas SIST. Bara transform/opacitet rör sig. */
+.hbo { position: relative; isolation: isolate; overflow: hidden; margin: calc((var(--topp) + 8px) * -1) calc(var(--sida) * -1) 0; padding: calc(var(--topp) + 6px) var(--sida) 150px;
+  min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; color: #fff; background: #002d4d; text-align: center; }
+body[data-hb-lage="aktiv"] .hbo { background: #001b2d; }
+.hbo-bak { position: absolute; inset: 0; z-index: -1; }
+.hbo-bak .hb-stad { position: absolute !important; inset: 0 !important; left: 0 !important; right: 0 !important; top: 0 !important; bottom: auto !important; width: auto !important; height: 126% !important; /* huset lägre: skylten hamnar under texten */ opacity: 1 !important; -webkit-mask-image: none !important; mask-image: none !important; }
+.hbo-ton { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 27, 45, .5) 0, rgba(0, 27, 45, .16) 22%, rgba(0, 27, 45, .3) 52%, rgba(0, 27, 45, .5) 74%, rgba(246, 245, 238, 0) 80%, rgba(246, 245, 238, .7) 92%, #f6f5ee 100%),
+  linear-gradient(180deg, transparent 0, transparent 74%, rgba(0, 27, 45, .5) 78%, transparent 90%); }
+.hbo-topp { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; height: 40px; }
+.hbo-logga { height: 17px; width: auto; justify-self: center; display: block; }
+.hbo-rund { width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.hbo-rund svg { width: 20px !important; height: 20px !important; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.hbo-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 18px; }
+.hbo-chip { border: 0; background: none; padding: 0; color: #fff; display: grid; justify-items: center; gap: 7px; font: inherit; }
+.hbo-chip small { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, .86); text-shadow: 0 1px 8px rgba(0, 20, 40, .5); }
+.hbo-skiva { position: relative; width: 72px; height: 72px; border-radius: 50%; display: grid; align-content: center; justify-items: center; gap: 2px;
+  background: radial-gradient(circle at 50% 18%, rgba(255, 255, 255, .26), rgba(255, 255, 255, .07) 58%, rgba(255, 255, 255, .03)); box-shadow: 0 10px 22px rgba(0, 14, 28, .34), inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -8px 14px rgba(0, 20, 40, .22); }
+.hbo-skiva::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, #fff calc(var(--p) * 1%), rgba(255, 255, 255, .2) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
+.hbo-skiva svg { width: 15px !important; height: 15px !important; opacity: .9; }
+:root body .hbo .hbo-skiva b.tal { font-size: 21px; font-weight: 500 !important; line-height: 1; letter-spacing: -.02em; color: #fff; }
+.hbo-fokus { margin-top: 26px; display: grid; justify-items: center; }
+.hbo-bage { position: relative; width: min(100%, 340px); }
+.hbo-bage svg { display: block; width: 100%; height: auto; overflow: visible; fill: none; }
+.hbo-spar { stroke: rgba(255, 255, 255, .22); stroke-width: 5; stroke-linecap: round; }
+.hbo-v { stroke: url(#hbo-g) #fff; stroke-width: 7; stroke-linecap: round; }
+.hbo-prick circle { fill: rgba(255, 255, 255, .6); }
+.hbo-bage > i { position: absolute; top: 86%; font-style: normal; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, .7); }
+.hbo-bage > i:nth-of-type(1) { left: -4px; transform: rotate(-46deg); } .hbo-bage > i:nth-of-type(2) { right: -10px; transform: rotate(46deg); }
+.hbo-bricka { position: absolute; left: 50%; top: 58%; width: 34px; height: 34px; margin-left: -17px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), 0 6px 14px rgba(0, 14, 28, .3); }
+.hbo-bricka svg { width: 17px !important; height: 17px !important; }
+:root body .hbo b.hbo-tal.tal { display: block; margin-top: 4px; font-size: 76px; font-weight: 300 !important; line-height: 1; letter-spacing: -.03em; color: #fff; text-shadow: 0 2px 22px rgba(0, 20, 40, .5); }
+.hbo-etikett { margin-top: 4px; font-size: 11.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .8); }
+:root body .hbo h1.hbo-rubrik { margin: 20px 0 0; font-family: ui-serif, 'New York', Georgia, 'Times New Roman', serif; font-size: 31px; font-weight: 400; line-height: 1.12; letter-spacing: -.01em; color: #fff; text-shadow: 0 2px 18px rgba(0, 20, 40, .55); }
+.hbo-text { margin: 10px auto 0; max-width: 30ch; font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 12px rgba(0, 20, 40, .6); }
+.hbo-knapp { margin-top: 18px; height: 48px; padding: 0 26px; border: 0; border-radius: 999px; font: 600 15.5px/1 inherit; color: #fff; background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .14));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(255, 255, 255, .14), 0 12px 26px rgba(0, 14, 28, .36); transition: transform .18s ease; }
+.hbo-knapp:active, .hbo-chip:active .hbo-skiva, .hbo-rund:active { transform: scale(.96); }
+.hbo-not { margin-top: 10px; font-size: 11.5px; color: rgba(255, 255, 255, .7); }
+@media (max-height: 760px) { :root body .hbo b.hbo-tal.tal { font-size: 62px; } :root body .hbo h1.hbo-rubrik { font-size: 27px; margin-top: 14px; } .hbo-skiva { width: 64px; height: 64px; } }
+
+/* Staden uppdragen (användaren: "dra upp bakgrunden mycket mer så den passar in … Handelsbanken-loggan syns bra där i mitten över bågen"):
+   husets skylt står mellan ringarna och bågen och är sidans logga – ordmärket i sidhuvudet visas därför inte. Under huset mörknar kvällen. */
+.hbo-bak .hb-stad { height: 100% !important; top: -296px !important; }
+.hbo-logga { visibility: hidden; }
+.hbo-fokus { margin-top: 92px; }
+.hbo-ton { background: linear-gradient(180deg, rgba(0, 27, 45, .42) 0, rgba(0, 27, 45, .1) 150px, rgba(0, 27, 45, 0) 250px, rgba(0, 27, 45, 0) 300px, rgba(0, 27, 45, .58) 372px, rgba(0, 27, 45, .72) 560px, #001b2d 600px, #001b2d calc(100% - 190px), rgba(246, 245, 238, .75) calc(100% - 60px), #f6f5ee 100%) !important; }
+@media (max-height: 760px) { .hbo-fokus { margin-top: 74px; } .hbo-bak .hb-stad { top: -306px !important; } }
+/* Aktiv har mörk botten under – där tonar första skärmen inte mot benvitt (gav en ljus rand före korten) */
+body[data-hb-lage="aktiv"] .hbo-ton { background: linear-gradient(180deg, rgba(0, 27, 45, .42) 0, rgba(0, 27, 45, .1) 150px, rgba(0, 27, 45, 0) 250px, rgba(0, 27, 45, 0) 300px, rgba(0, 27, 45, .58) 372px, rgba(0, 27, 45, .72) 560px, #001b2d 600px, rgba(0, 27, 45, .9) calc(100% - 120px), rgba(0, 27, 45, 0) 100%) !important; }
+body[data-hb-lage="aktiv"] .hbo { background: transparent; }
+
+/* Mer som förebilden (användaren: "fixa mer som deras"): ingen hård kant under huset och inget platt mörkt block – huset löses upp mjukt i
+   kvällen, ett svagt ljus bakom talet, tunnare tal och en ljusare glasknapp. */
+.hbo-ton { background: radial-gradient(60% 150px at 50% 455px, rgba(60, 173, 255, .2), transparent 100%), linear-gradient(180deg, rgba(0, 27, 45, .42) 0, rgba(0, 27, 45, .08) 150px, rgba(0, 27, 45, 0) 240px, rgba(0, 27, 45, 0) 300px, rgba(0, 27, 45, .22) 350px, rgba(0, 27, 45, .5) 420px, rgba(0, 27, 45, .78) 485px, rgba(0, 27, 45, .95) 540px, #001b2d 574px, #001b2d calc(100% - 200px), rgba(246, 245, 238, .75) calc(100% - 60px), #f6f5ee 100%) !important; }
+body[data-hb-lage="aktiv"] .hbo-ton { background: radial-gradient(60% 150px at 50% 455px, rgba(60, 173, 255, .2), transparent 100%), linear-gradient(180deg, rgba(0, 27, 45, .42) 0, rgba(0, 27, 45, .08) 150px, rgba(0, 27, 45, 0) 240px, rgba(0, 27, 45, 0) 300px, rgba(0, 27, 45, .22) 350px, rgba(0, 27, 45, .5) 420px, rgba(0, 27, 45, .78) 485px, rgba(0, 27, 45, .95) 540px, #001b2d 574px, rgba(0, 27, 45, .9) calc(100% - 120px), rgba(0, 27, 45, 0) 100%) !important; }
+:root body .hbo b.hbo-tal.tal { font-weight: 200 !important; font-size: 84px; }
+.hbo-knapp { background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .1)); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+.hbo-spar { stroke-width: 3; } .hbo-v { stroke-width: 5; }
+
+/* Samma design på Hälsokoll och Jag (användaren: "gör samma design på kropp, hälsokoll och jag"): kvällen och staden bakom hela fliken som på
+   Idag (inte en ljus himmel överst), vita rubriker, korten som glas och alla ringar tunna vita på glasskivor. Kropp har kvar kontoret bakom
+   avataren (den ritas i ljust läge) – där är bara ringarna och korten desamma. Gäller Aktiv, som är startläget. */
+body[data-hb-lage="aktiv"] .skarm.med-flikrad:has(> .hem-topp > .hb-stad-svag) { background: linear-gradient(180deg, #001b2d 0, #00243d 46%, #001b2d 100%); }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad > .hem-topp > .hb-stad-svag { opacity: 1 !important; height: calc(var(--topp) + 330px) !important; -webkit-mask-image: linear-gradient(#000 0, #000 46%, transparent 100%) !important; mask-image: linear-gradient(#000 0, #000 46%, transparent 100%) !important; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad > .hem-topp > .hb-stad-svag::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 27, 45, .55) 0, rgba(0, 27, 45, .3) 40%, rgba(0, 27, 45, .7) 100%); }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad > .hem-topp :is(h1, .ios-titel, .ios-titel-text) { color: #fff !important; -webkit-text-fill-color: #fff !important; text-shadow: 0 2px 16px rgba(0, 20, 40, .55); }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad > .hem-topp .ios-datum { color: rgba(255, 255, 255, .82) !important; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad .ring .spar { stroke: rgba(255, 255, 255, .18) !important; stroke-width: 5 !important; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad .ring .bage { stroke: #fff !important; stroke-width: 5 !important; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad .ring { border-radius: 50%; background: radial-gradient(120% 90% at 30% 12%, rgba(255, 255, 255, .26), rgba(255, 255, 255, .06) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 8px 18px rgba(0, 14, 28, .4); }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad .ring > :not(svg), body[data-hb-lage="aktiv"] .skarm.med-flikrad .ring .ik { color: #fff !important; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad .jg-streck { display: none; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad .jg-avatar-ring { background: conic-gradient(from 210deg, #fff, rgba(255, 255, 255, .25), #9fd6ff, #fff) !important; opacity: .9; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad .jg-avatar-bild { background: radial-gradient(120% 90% at 30% 12%, rgba(255, 255, 255, .4), rgba(255, 255, 255, .1) 60%), #003a63 !important; color: #fff !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 10px 22px rgba(0, 14, 28, .45) !important; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad .jg-avatar-niva { background: rgba(255, 255, 255, .18) !important; color: #fff !important; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad .jg-skiva { background: radial-gradient(120% 90% at 30% 12%, rgba(255, 255, 255, .3), rgba(255, 255, 255, .07) 60%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), 0 8px 18px rgba(0, 14, 28, .4) !important; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad .jg-skiva-karna { background: none !important; box-shadow: none !important; color: #fff !important; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad .jg-skiva-bage :is(.spar) { stroke: rgba(255, 255, 255, .18) !important; stroke-width: 2.5 !important; } body[data-hb-lage="aktiv"] .skarm.med-flikrad .jg-skiva-bage .pa { stroke: #fff !important; stroke-width: 2.5 !important; }
+/* skivan är rund – utan rundningen ritades glaset som en ljus fyrkant bakom ringen */
+body[data-hb-lage="aktiv"] .skarm.med-flikrad .jg-skiva { border-radius: 50% !important; }
+body[data-hb-lage="aktiv"] .skarm.med-flikrad .jg-skiva-karna::after { display: none; }
