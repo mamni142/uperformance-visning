@@ -274,11 +274,29 @@ def up_sida1(S, U):
         s = under(oppna); U.satt('up.balans.ogonOppna.v', tal(s[4]) if s else None, K)
         s = under(stangda); U.satt('up.balans.ogonStangda.v', tal(s[4]) if s else None, K)
         s = under(svaj); U.satt('up.balans.svajindex.v', tal(s[4]) if s else None, K); U.satt('up.balans.svajindex.betyg', S.betyg(s) if s else None, K)
-    elif S.hitta(r'Balans p(å|a) ett ben'):
-        # en annan blankett: balans på ett ben med höger och vänster var för sig – mallarna har bara stående balans
-        # (ett värde), så inget av benen läggs där; det står i granskningen i stället för att gissas
-        U.d['saknas'].append('up.balans (rapporten har Balans på ett ben, höger och vänster – mallarna visar bara stående balans)')
-    U.satt('up.balans.norm', S.stycke(r'svajindex mellan', x1=280, glapp=14, max_rader=3), K)
+    else:
+        # en annan blankett: balans på ett ben, höger och vänster var för sig (rader Hö/Vä, kolumner ögon öppna,
+        # ögon stängda och svajindex) – läggs i up.balans.ettBen, som mallarna visar i stället för stående balans
+        eb = S.hitta(r'Balans p(å|a) ett ben')
+        if eb:
+            omr = lambda s: eb[3] - 4 < s[1] < eb[3] + 90 and s[0] < eb[0] + 230
+            kolumner = {'ogonOppna': S.hitta(r'(ö|o)gon (ö|o)ppna', omr), 'ogonStangda': S.hitta(r'(ö|o)gon st(ä|a)ngda', omr), 'svajindex': S.hitta('svaj ?index', omr)}
+            ebrader = {'hoger': S.hitta(r'^H(ö|o)\.?$', omr), 'vanster': S.hitta(r'^V(ä|a)\.?$', omr)}
+            U.satt('up.balans.namn', 'Balans på ett ben', K)
+            for sida, lbl in ebrader.items():
+                for falt, kl in kolumner.items():
+                    v = None
+                    if lbl and kl:
+                        cy, mx = (lbl[1] + lbl[3]) / 2, (kl[0] + kl[2]) / 2
+                        kand = [t for t in S.s if TAL.match(t[4]) and abs((t[1] + t[3]) / 2 - cy) < 6 and abs((t[0] + t[2]) / 2 - mx) < 40]
+                        v = min(kand, key=lambda t: abs((t[0] + t[2]) / 2 - mx)) if kand else None
+                    U.satt(f'up.balans.ettBen.{sida}.{falt}', tal(v[4]) if v else None, K)
+                    if falt == 'svajindex':
+                        U.satt(f'up.balans.ettBen.{sida}.betyg', S.betyg(v) if v else None, K)
+            blk = next((b[4] for b in S.p.get_text('blocks') if re.search(r'svajindex mellan', b[4], re.I)), None)
+            U.satt('up.balans.norm', ren(blk) if blk else None, K)
+    if 'up.balans.norm' not in U.d['data']:
+        U.satt('up.balans.norm', S.stycke(r'svajindex mellan', x1=280, glapp=14, max_rader=3), K)
 
     # handstyrka
     a = S.hitta(r'^Hand ?Styrka')

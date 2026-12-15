@@ -60,6 +60,8 @@ window.UPRapportStruktur = {
       ogonOppna: { v: null, enh: 'mm²' },
       ogonStangda: { v: null, enh: 'mm²' },
       svajindex: { v: null, betyg: null },
+      // blanketten "Balans på ett ben" (höger och vänster var för sig) – när den är ifylld visar mallarna den i stället för stående balans
+      ettBen: { hoger: { ogonOppna: null, ogonStangda: null, svajindex: null, betyg: null }, vanster: { ogonOppna: null, ogonStangda: null, svajindex: null, betyg: null } },
       norm: '',
     },
     handstyrka: {

@@ -92,7 +92,7 @@
     return `<section class="k kv-profil ${K.an()}">
       <div class="kv-profil-v">${R.kortBild === 'avatar' ? avatar(K) : `<div class="kv-spindel">${spindel(K)}</div>`}</div>
       <div class="kv-profil-h"><div class="et">Din profil</div><h2 class="kv-h">${R.kortBild === 'avatar' ? 'Kroppen och sex områden' : 'Sex områden, ett läge'}</h2><ul class="kv-omraden">${rader}</ul>
-        <p class="kv-not">Poängen är medel av testets betyg 1–4 per område.${cmjVisas ? ' Explosivitet: CMJ-placeringen i din grupp (testet ger inget betyg).' : ''} ${R.skala(K)}</p></div>
+        <p class="kv-not">Poängen är medel av testets betyg 1–4 per område.${cmjVisas ? ' Explosivitet: CMJ-placeringen i din grupp (testet ger inget betyg).' : R.arTal(K.h('up.cmj.placering.v')) ? ' Explosivitet är räknad ur CMJ-placeringen i din grupp (0 % = 1, 100 % = 4).' : ''} ${R.skala(K)}</p></div>
     </section>`;
   }
 

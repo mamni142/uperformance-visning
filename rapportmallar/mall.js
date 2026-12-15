@@ -80,6 +80,9 @@
     ['hoger', 'vanster'].forEach((s) => add({ id: 'hand-' + s[0], grupp: 'hand', sida: s[0].toUpperCase(), namn: 'Handstyrka', kort: 'Handstyrka', omr: 'styrka', kalla: 'UP-test',
       p: `up.handstyrka.${s}`, enh: 'kg', dec: 1, norm: !normGruppPassar(d) ? null : { typ: 'hog', min: hsN.normalMin, max: hsN.normalMax, minP: 'up.handstyrka.norm.normalMin', maxP: 'up.handstyrka.norm.normalMax', dec: 1 } }));
     const svN = talIText(h('up.balans.norm'));
+    // balans på ett ben (höger och vänster) när den blanketten är ifylld – annars stående balans
+    sidor('up.balans.ettBen', { id: 'svaj', grupp: 'svaj', namn: 'Svajindex, balans på ett ben', kort: 'Svajindex', omr: 'balans', kalla: 'UP-test', under: '.svajindex', betyg: true, dec: 1,
+      norm: svN.length >= 2 ? { typ: 'lag', min: svN[0], max: svN[1], textP: 'up.balans.norm', dec: 1 } : null });
     add({ id: 'svaj', grupp: 'svaj', namn: 'Svajindex, stående balans', kort: 'Svajindex', omr: 'balans', kalla: 'UP-test', p: 'up.balans.svajindex.v', bp: 'up.balans.svajindex.betyg', dec: 1,
       norm: svN.length >= 2 ? { typ: 'lag', min: svN[0], max: svN[1], textP: 'up.balans.norm', dec: 1 } : null });
     // "Atleter ska ha över 75 %" är en referens för atleter – inget mål för klienten och inget betyg (räknas inte i poängen eller fokus)
@@ -140,6 +143,10 @@
   // områdespoängen 1–4: betyget där det finns, annars normen: under = 2, inom = 3, över = 4 (InBody-bandet: två under Normal = 1)
   function poang(m) {
     if (arTal(m.betyg)) return m.betyg;
+    // CMJ-placeringen (procent i ålders- och könsgruppen) har inget betyg i testet. Områdespoängen för Explosivitet räknas
+    // därför rakt ur placeringen: 0 % = 1, 100 % = 4 (2026-12-15, användaren: fysioterapeuten säger att explosiviteten går
+    // att få fram ur CMJ). Bara områdets poäng – inget betyg, inget "fokus" eller "stark sida" sätts av det.
+    if (m.id === 'cmj' && arTal(m.v)) return 1 + 3 * Math.min(1, Math.max(0, m.v / 100));
     const l = m.lage; if (!l || l.ref) return null;
     if (l.band != null && l.normalBand >= 0 && l.band < l.normalBand - 1) return 1;
     return l.bra < 0 ? 2 : l.bra > 0 ? 4 : 3;
@@ -261,7 +268,7 @@
   /* ---------- kontrollen av en klientfil mot strukturen (struktur.js) ----------
      R.validera(d) → [{ vag, typ, text, stoppar }]. typ: ej-ifyllt · fel-typ · betyg · rimlighet · normgrupp · lage · okänd nyckel.
      stoppar = filen ska inte laddas utan att man väljer "Ladda ändå" (då ersätter R.rensa värdena med fel typ med tomma). */
-  const VALFRI = [/^inbody\.modell$/, /^test\.uppfoljning$/, /^program\.steg(\.|$)/, /^program\.varning$/, /^program\.ovningar\.\d+\.(text|steg)$/, /^skala\.\d+\.etikett$/, /^forra(\.|$)/, /\.betyg$/];
+  const VALFRI = [/^inbody\.modell$/, /^test\.uppfoljning$/, /^program\.steg(\.|$)/, /^program\.varning$/, /^program\.ovningar\.\d+\.(text|steg)$/, /^skala\.\d+\.etikett$/, /^forra(\.|$)/, /\.betyg$/, /^up\.balans\.ettBen(\.|$)/];
   const KRAVDELAR = ['klient', 'test'];
   const levenshtein = (a, b) => { const m = a.length, n = b.length; const D = Array.from({ length: m + 1 }, (_, i) => [i].concat(Array(n).fill(0))); for (let j = 1; j <= n; j++) D[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return D[m][n]; };
   const forvantat = (sv) => (sv === null || typeof sv === 'number' ? 'tal' : Array.isArray(sv) ? 'lista' : typeof sv === 'object' ? 'objekt' : typeof sv === 'string' ? 'text' : typeof sv);
@@ -684,7 +691,12 @@
   B.handNorm = (K) => `<p class="txt txt-liten norm-rad">Norm ${K.s('up.handstyrka.norm.grupp')}: <span class="nowrap">svag <b>${K.s('up.handstyrka.norm.svag', { kl: 'tal' })}</b></span> · <span class="nowrap">normal <b class="tal" data-k="up.handstyrka.norm.normal up.handstyrka.norm.normalMin up.handstyrka.norm.normalMax">${K.sv('up.handstyrka.norm.normal')}</b></span> · <span class="nowrap">stark <b>${K.s('up.handstyrka.norm.stark', { kl: 'tal' })}</b></span></p>`;
   B.hand = (K, o = {}) => (o.utanVarden ? '' : rad('Höger · vänster', K.hv('up.handstyrka.hoger', 'up.handstyrka.vanster', { dec: 1, enh: K.h('up.handstyrka.enh') }))) + B.handNorm(K);
 
-  B.balans = (K) => rad('Ögon öppna · stängda', `${K.t('up.balans.ogonOppna.v', { enh: K.h('up.balans.ogonOppna.enh') })} <span class="dim">·</span> ${K.t('up.balans.ogonStangda.v', { enh: K.h('up.balans.ogonStangda.enh') })}`)
+  // balans på ett ben: finns något värde i up.balans.ettBen visas höger och vänster i stället för stående balans
+  R.ettBen = (K) => ['hoger', 'vanster'].some((s) => ['ogonOppna', 'ogonStangda', 'svajindex'].some((f) => R.arTal(K.h(`up.balans.ettBen.${s}.${f}`))));
+  B.balansEttBen = (K, o = {}) => (o.utanOppna ? '' : rad('Ögon öppna', K.hv('up.balans.ettBen.hoger.ogonOppna', 'up.balans.ettBen.vanster.ogonOppna', { enh: K.h('up.balans.ogonOppna.enh') })))
+    + rad('Ögon stängda', K.hv('up.balans.ettBen.hoger.ogonStangda', 'up.balans.ettBen.vanster.ogonStangda', { enh: K.h('up.balans.ogonStangda.enh') }))
+    + (o.utanSvaj ? '' : rad('Svajindex', K.hv('up.balans.ettBen.hoger.svajindex', 'up.balans.ettBen.vanster.svajindex', { dec: 1, bH: 'up.balans.ettBen.hoger.betyg', bV: 'up.balans.ettBen.vanster.betyg' })));
+  B.balans = (K) => R.ettBen(K) ? B.balansEttBen(K) : rad('Ögon öppna · stängda', `${K.t('up.balans.ogonOppna.v', { enh: K.h('up.balans.ogonOppna.enh') })} <span class="dim">·</span> ${K.t('up.balans.ogonStangda.v', { enh: K.h('up.balans.ogonStangda.enh') })}`)
     + rad('Svajindex', `${K.t('up.balans.svajindex.v', { dec: 1, fkk: 'up.balans.norm', fkt: 'Svajindex' })}${K.b('up.balans.svajindex.betyg')}`);
 
   B.sittUp = (K) => rad(K.sv('up.sittTillStaende.namn'), `${K.t('up.sittTillStaende.tid.v', { enh: K.h('up.sittTillStaende.tid.enh') })} <span class="dim">· centrumrörelse</span> ${K.t('up.sittTillStaende.centrumrorelse.v', { enh: K.h('up.sittTillStaende.centrumrorelse.enh') })}`, { kl: 'rad-lang' });

@@ -68,7 +68,11 @@
     const yta = (r, kl) => `<svg class="m3-svaj" width="52" height="42" viewBox="0 0 52 42" aria-hidden="true"><line x1="26" y1="2" x2="26" y2="40" class="m3-svaj-kors"/><line x1="4" y1="21" x2="48" y2="21" class="m3-svaj-kors"/><ellipse cx="26" cy="21" rx="${(r * 1.15).toFixed(1)}" ry="${(r * .87).toFixed(1)}" class="${kl}"/><circle cx="26" cy="21" r="1.3" class="m3-svaj-mitt"/></svg>`;
     // varje yta med sin etikett och sitt värde rakt under – och en rad som säger vad bilden visar
     const ytor = (a, b) => `<div class="m3-svaj-fig"><figure>${yta(r1, 'm3-svaj-a')}<figcaption>${a}</figcaption></figure><figure>${yta(r2, 'm3-svaj-b')}<figcaption>${b}</figcaption></figure></div>`;
-    L.push(W(K, { ik: 'i-svaj', titel: K.sv('up.balans.namn'), kalla: 'UP-test', status: status(K, ['svaj']),
+    // balans på ett ben: höger och vänster som rader (svajytorna ritas bara för stående balans)
+    if (R.ettBen(K)) L.push(W(K, { ik: 'i-svaj', titel: K.sv('up.balans.namn'), kalla: 'UP-test', status: status(K, ['svaj']),
+      stor: stor(K.hv('up.balans.ettBen.hoger.svajindex', 'up.balans.ettBen.vanster.svajindex', { dec: 1, bH: 'up.balans.ettBen.hoger.betyg', bV: 'up.balans.ettBen.vanster.betyg' }), 'svajindex'),
+      html: B.balansEttBen(K, { utanSvaj: true }) + `<p class="txt txt-liten">${K.s('up.balans.norm')}</p>` + B.sittUp(K) }));
+    else L.push(W(K, { ik: 'i-svaj', titel: K.sv('up.balans.namn'), kalla: 'UP-test', status: status(K, ['svaj']),
       stor: stor(`${K.t('up.balans.svajindex.v', { dec: 1, fkk: 'up.balans.norm', fkt: 'Svajindex' })}`, 'svajindex', K.b('up.balans.svajindex.betyg')),
       html: `${ytor(`Ögon öppna<b>${K.t('up.balans.ogonOppna.v', { enh: h('up.balans.ogonOppna.enh') })}</b>`, `Ögon stängda<b>${K.t('up.balans.ogonStangda.v', { enh: h('up.balans.ogonStangda.enh') })}</b>`)}<p class="m3-svaj-las">Ytan visar hur mycket kroppen svajade under testet, ritad i skala – mindre yta = mindre svaj.</p><p class="txt txt-liten">${K.s('up.balans.norm')}</p>` + B.sittUp(K) }));
     // explosivitet – och uppvärmningen som hör till steget

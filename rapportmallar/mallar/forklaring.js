@@ -25,7 +25,7 @@
     imtp: (K) => `${K.t('up.imtp.perKg.v', { dec: 1 })}<span class="dim">/kg</span>${K.b('up.imtp.perKg.betyg')}`,
     axelpress: (K) => `${K.t('up.axelpress.hoger.perKg', { dec: 2 })}${K.b('up.axelpress.hoger.betyg')}<span class="dim"> H · </span>${K.t('up.axelpress.vanster.perKg', { dec: 2 })}${K.b('up.axelpress.vanster.betyg')}<span class="dim"> V</span>`,
     handstyrka: (K) => K.hv('up.handstyrka.hoger', 'up.handstyrka.vanster', { dec: 1, enh: K.h('up.handstyrka.enh') }),
-    balans: (K) => `${K.t('up.balans.svajindex.v', { dec: 1 })}${K.b('up.balans.svajindex.betyg')}`,
+    balans: (K) => (R.ettBen(K) ? K.hv('up.balans.ettBen.hoger.svajindex', 'up.balans.ettBen.vanster.svajindex', { dec: 1, bH: 'up.balans.ettBen.hoger.betyg', bV: 'up.balans.ettBen.vanster.betyg' }) : `${K.t('up.balans.svajindex.v', { dec: 1 })}${K.b('up.balans.svajindex.betyg')}`),
     sittTillStaende: (K) => K.t('up.sittTillStaende.tid.v', { enh: K.h('up.sittTillStaende.tid.enh') }),
     cmj: (K) => K.t('up.cmj.placering.v', { enh: '%' }),
   };

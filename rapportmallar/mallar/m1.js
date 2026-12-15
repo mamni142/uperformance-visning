@@ -51,7 +51,11 @@
         [{ namn: 'Axelpress', nk: 'up.axelpress.namn', not: 'H', p: 'up.axelpress.hoger.perKg', bp: 'up.axelpress.hoger.betyg', dec: 2 }, { namn: 'per kg', not: 'V', p: 'up.axelpress.vanster.perKg', bp: 'up.axelpress.vanster.betyg', dec: 2 }],
         [{ namn: 'Hand', nk: 'up.handstyrka.namn', not: 'H', p: 'up.handstyrka.hoger', dec: 1, enh: 'kg' }, { namn: '', not: 'V', p: 'up.handstyrka.vanster', dec: 1, enh: 'kg' }],
       ],
-      balans: [
+      balans: R.ettBen(K) ? [
+        [{ namn: 'Svajindex', nk: 'up.balans.namn', not: 'H', p: 'up.balans.ettBen.hoger.svajindex', bp: 'up.balans.ettBen.hoger.betyg', dec: 1, fkk: 'up.balans.norm', fkt: 'Svajindex' }, { namn: '', not: 'V', p: 'up.balans.ettBen.vanster.svajindex', bp: 'up.balans.ettBen.vanster.betyg', dec: 1 }],
+        [{ namn: 'Ögon öppna', not: 'H', p: 'up.balans.ettBen.hoger.ogonOppna', enh: K.h('up.balans.ogonOppna.enh') }, { namn: '', not: 'V', p: 'up.balans.ettBen.vanster.ogonOppna', enh: K.h('up.balans.ogonOppna.enh') }],
+        { namn: 'Sitt till stå', nk: 'up.sittTillStaende.namn', not: R.arTal(sittRep) ? `${R.tal(sittRep)} rep` : '', p: 'up.sittTillStaende.tid.v', enh: K.h('up.sittTillStaende.tid.enh') },
+      ] : [
         { namn: 'Svajindex', nk: 'up.balans.namn', p: 'up.balans.svajindex.v', bp: 'up.balans.svajindex.betyg', dec: 1, fkk: 'up.balans.norm', fkt: 'Svajindex' },
         [{ namn: 'Ögon öppna', p: 'up.balans.ogonOppna.v', enh: K.h('up.balans.ogonOppna.enh') }, { namn: 'stängda', p: 'up.balans.ogonStangda.v', enh: K.h('up.balans.ogonStangda.enh') }],
         { namn: 'Sitt till stå', nk: 'up.sittTillStaende.namn', not: R.arTal(sittRep) ? `${R.tal(sittRep)} rep` : '', p: 'up.sittTillStaende.tid.v', enh: K.h('up.sittTillStaende.tid.enh') },
@@ -83,7 +87,7 @@
       R.del(K, 'Mått och hållning', 'UP-test', R.rad('Vikt · längd', `${K.t('matt.vikt.v', { enh: K.h('matt.vikt.enh') })} <span class="dim">·</span> ${K.t('matt.langd.v', { dec: 1, enh: K.h('matt.langd.enh') })}`) + `<p class="txt">BMI ${K.s('matt.bmi.norm')}</p>` + B.hallningUp(K)
         + rad(K.sv('up.balflexion.namn'), `${K.t('up.balflexion.v', { enh: '°' })}${K.b('up.balflexion.betyg')}`)),
       R.del(K, 'Styrka', 'UP-test', R.under(K.sv('up.imtp.namn')) + B.imtp(K) + R.under(K.sv('up.axelpress.namn')) + B.axelpress(K) + R.under(K.sv('up.handstyrka.namn')) + B.hand(K, { utanVarden: true })),
-      R.del(K, `${K.sv('up.balans.namn')} · ${K.sv('up.cmj.namn')}`, 'UP-test', `<p class="txt">${K.s('up.balans.norm')}</p>` + B.sittUp(K)
+      R.del(K, `${K.sv('up.balans.namn')} · ${K.sv('up.cmj.namn')}`, 'UP-test', (R.ettBen(K) ? B.balansEttBen(K, { utanOppna: true, utanSvaj: true }) : '') + `<p class="txt">${K.s('up.balans.norm')}</p>` + B.sittUp(K)
         + rad(`CMJ · referens <span class="dim">${K.s('up.cmj.placering.text')}</span>`, K.s('up.cmj.mal'))),
     ];
     // uppvärmningen står redan i Ditt nästa steg när en regel pekar på den
