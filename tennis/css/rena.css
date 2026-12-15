@@ -1,0 +1,92 @@
+/* Rena förstasidor, menyn i Ouras anda och mjuk öppning (2026-12-15, användaren: "fixa samma sak på tennisappen") – samma regler som golf/css/tavling.css 09–11. Laddas SIST. */
+/* 09 menyn som hos Oura (användaren: "fixa oura meny"): en lugn glaskapsel med fyra flikar och en fristående rund plusknapp i samma glas och höjd,
+   båda en bit ovanför iPhonens hemstreck. Allt i vitt – den valda fliken är ett ljusare piller. Plusknappen ligger utanför .flik-kapsel i app.html. */
+.app .flikrad { left: 16px; right: 16px; bottom: max(calc(var(--botten) - 8px), 26px); height: 64px; gap: 10px; align-items: center; }
+body .app .flikrad .flik-kapsel { grid-template-columns: repeat(4, minmax(0, 1fr)); height: 64px; padding: 5px; box-sizing: border-box; }
+body .app .flikrad .flik-kapsel, body[data-tema="landslaget"][data-niva] .app .flikrad .flik-plus { background: rgba(14, 30, 44, .62) !important; border: 0 !important; -webkit-backdrop-filter: blur(28px) saturate(1.5) !important; backdrop-filter: blur(28px) saturate(1.5) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), inset 0 1px 0 rgba(255, 255, 255, .14), 0 12px 30px rgba(2, 12, 24, .4) !important; }
+.app .flikrad .flik-kapsel::after, body[data-tema="landslaget"] .app .flikrad .flik-plus::before, body[data-tema="landslaget"] .app .flikrad .flik-plus::after, .app .flikrad .plus-glas { display: none !important; }
+.app .flikrad .flik-kapsel > button { height: 54px; gap: 3px; }
+.app .flikrad .flik-kapsel > button svg { width: 23px; height: 23px; }
+.app .flikrad .flik-kapsel > button span { font-size: 11px; font-weight: 600; }
+body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel > button, body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel > button * { color: rgba(255, 255, 255, .78) !important; }
+body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel > button[aria-current="page"], body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel > button[aria-current="page"] * { color: #fff !important; }
+.app .flikrad .flik-kapsel .flik-markor { top: 5px; width: calc((100% - 10px) / 4); height: 54px; }
+.app .flikrad .flik-kapsel .flik-markor::after { display: none; }
+body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel .flik-markor::before { background: rgba(255, 255, 255, .17) !important; box-shadow: none !important; }
+body[data-tema="landslaget"][data-niva] .app .flikrad .flik-plus { flex: none; width: 64px; height: 64px; margin: 0; color: #fff !important; animation: none; }
+.app .flikrad .flik-plus svg { width: 26px; height: 26px; }
+.app .flikrad .flik-plus svg use { stroke-width: 1.9; }
+.app .flikrad button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.app:has(.flikrad:not([hidden])) .toast { bottom: calc(max(calc(var(--botten) - 8px), 26px) + 78px); }
+.skarm.med-flikrad { padding-bottom: 116px !important; }
+@media (max-width: 350px) { .app .flikrad { left: 12px; right: 12px; gap: 8px; } .app .flikrad .flik-kapsel > button span { font-size: 10.5px; } }
+@media (max-width: 370px) { .sc-knappar { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* 10 menyns symboler och känsla i Ouras anda (egna ritningar, i-m-* i app.html): tunna öppna linjer, aldrig fyllda; lättare glas utan hård kant; valet = ljusare text och ett svagt piller */
+body .app .flikrad .flik-kapsel, body[data-tema="landslaget"][data-niva] .app .flikrad .flik-plus { background: rgba(40, 46, 92, .44) !important; -webkit-backdrop-filter: blur(34px) saturate(1.25) !important; backdrop-filter: blur(34px) saturate(1.25) !important;
+  box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .22), 0 10px 34px rgba(0, 8, 16, .28) !important; }
+.app .flikrad .flik-kapsel > button { gap: 4px; }
+.app .flikrad .flik-kapsel > button svg { width: 24px; height: 24px; transform: none; }
+.app .flikrad .flik-kapsel > button span { font-size: 10.5px; line-height: 13px; font-weight: 500; letter-spacing: .01em; }
+body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel > button, body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel > button * { color: rgba(255, 255, 255, .74) !important; }
+body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel .flik-markor::before { background: rgba(255, 255, 255, .13) !important; }
+.app .flikrad .flik-plus svg use { stroke-width: 1.45; }
+
+/* 11 Rena förstasidor på alla flikar (användaren: "lika clean när man kommer in … när man börjar scrolla så kommer allt under"): gfFokus i app.js.
+   Samma bakgrund och ton som på Idag, så att bollen och racketen syns under knappen. */
+.gf-dold { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gf-fokus .gf-luft { height: 76px; }
+.gf-fokus .tn-il { width: 100%; margin: 18px 0 44px !important; }
+.gf-fokus h2 { max-width: 340px; text-wrap: balance; }
+.gf-ner { height: 0; margin: 0; }
+body[data-sport="tennis"]:is([data-sida="screening"], [data-sida="jag"]) .tn-app-bak .tn-nu-ton { background: linear-gradient(180deg, rgba(6, 10, 44, .5) 0, rgba(6, 10, 44, .3) 24%, rgba(6, 10, 44, .26) 44%, rgba(6, 10, 44, .3) 62%, rgba(6, 10, 44, 0) 76%, rgba(6, 10, 44, 0) 88%, rgba(6, 10, 44, .5) 100%); }
+/* det som redan står i fokus upprepas inte i korten under */
+.gf-utan-ring :is(.sc-rad, .sc-meta, .jg-matare) { display: none; }
+.gf-utan-ring .jg-poang { grid-template-columns: minmax(0, 1fr); }
+/* korten under ligger ovanpå bollen: lite tätare glas så att texten går att läsa */
+.skarm.med-flikrad :is(.kort, .sc-hjalte, .jg-hjalte, .sc-resa) { background-color: rgba(16, 20, 62, .5) !important; }
+/* Kropp: spelaren fyller skärmen, väljaren överst och foten precis ovanför menyn */
+.gf-kropptopp { margin-bottom: 4px; }
+body[data-sport="tennis"] .kv-scen { height: max(430px, calc(100vh - 228px)); margin-bottom: 132px; }
+/* appen ligger färdig men osynlig bakom loggorna (introTakt i app.js) */
+.skarm[data-vanta] { pointer-events: none; }
+.skarm[data-vanta] * { animation-play-state: paused !important; }
+/* introt ligger överst och tonar bort över den färdiga appen – ingen klippning av hela skärmen (det gav 100 ms stopp i showcasen) */
+body[data-sport="tennis"] .skarm.med-flikrad[data-in="avslojning"] { animation: none !important; clip-path: none !important; }
+body[data-sport="tennis"] .splash[data-ut] { z-index: 6; }
+body[data-sport="tennis"] .splash[data-tn3d][data-ut][data-oppnar="vag"] { animation: i-splash-ut .95s cubic-bezier(.4, 0, .2, 1) .5s both; }
+.app[data-gf-vanta] .flikrad { opacity: 0 !important; animation: none !important; pointer-events: none; }
+/* när man rullat ner dämpas bakgrunden mjukt, så att rubrikerna mellan korten går att läsa över bollen */
+.tn-app-bak::after { content: ""; position: absolute; inset: 0; background: rgba(6, 10, 44, .6); opacity: 0; transition: opacity .6s cubic-bezier(.3, 0, .2, 1); pointer-events: none; }
+.app[data-rullad] .tn-app-bak::after { opacity: 1; }
+body[data-sport="tennis"] .kompakt-topp::before { background: linear-gradient(180deg, rgba(6, 10, 44, .9) 0, rgba(6, 10, 44, .62) 70%, transparent) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body[data-sport="tennis"] .kompakt-topp::after { display: none; }
+/* små telefoner: samma första skärm i lägre höjd och smalare båge */
+.tn-nu { grid-template-columns: minmax(0, 1fr); }
+/* samma avstånd som golfen på den första skärmen, så att bollen ligger fritt under knappen */
+body[data-sport="tennis"] .tn-nu .tn-chips { margin: 12px 0 30px; } body[data-sport="tennis"] .tn-nu h2 { margin-top: 12px; font-size: 34px; } body[data-sport="tennis"] .tn-nu p { margin-top: 8px; font-size: 16px; line-height: 1.38; } body[data-sport="tennis"] .tn-nu .tn-piller { margin-top: 14px; }
+body[data-sport="tennis"][data-sida] .tn-app-bak .tn-nu-ton { background: linear-gradient(180deg, rgba(6, 10, 44, .5) 0, rgba(6, 10, 44, .3) 24%, rgba(6, 10, 44, .34) 44%, rgba(6, 10, 44, .34) 60%, rgba(6, 10, 44, .06) 76%, rgba(6, 10, 44, 0) 88%, rgba(6, 10, 44, .5) 100%); }
+@media (max-height: 760px) {
+  body[data-sport="tennis"] .tn-nu .tn-chips { margin: 4px 0 6px; } .gf-fokus .gf-luft { height: 26px; } .gf-fokus .tn-il { margin: 10px 0 14px !important; }
+  :root body[data-sport="tennis"] .tn-nu b.tn-fokus-tal.tal { font-size: 56px; margin-top: 4px; } body[data-sport="tennis"] .tn-nu h2 { margin-top: 6px; font-size: 27px; } body[data-sport="tennis"] .tn-nu p { margin-top: 5px; font-size: 14.5px; }
+  body[data-sport="tennis"] .tn-nu .tn-piller { margin-top: 9px; min-height: 44px; padding: 10px 26px; } }
+@media (max-width: 370px) { .tn-luft .tn-chip .tn-chip-skiva { width: 60px; height: 60px; } .tn-luft .tn-chip-skiva b { font-size: 19px; } .tn-nu .tn-chips { gap: 4px; justify-content: space-between; } .tn-nu .tn-bage { width: 268px; height: 92px; } .tn-nu .tn-bage svg { height: 80px; } .tn-nu .tn-bage-bricka { top: 52px; } .tn-il button { padding: 0 4px; font-size: 13px; } }
+.tn-nu-topp { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+.tn-nu-topp img { max-width: 100%; object-fit: contain; }
+@media (max-width: 370px) { .tn-nu .tn-bage { width: 250px; } .tn-nu .tn-bage i:nth-of-type(1) { left: 0; } .tn-nu .tn-bage i:nth-of-type(2) { right: -4px; } }
+@media (max-height: 600px) { .tn-nu p { display: none; } body[data-sport="tennis"] .tn-nu .tn-bage { height: 78px; } :root body[data-sport="tennis"] .tn-nu b.tn-fokus-tal.tal { font-size: 46px; } }
+@media (max-width: 370px) { .tn-nu::before { width: 280px; margin-left: -140px; } }
+
+/* 12 Filmen på Idag börjar med bollen precis under bågen; talet, texten och knappen tonar fram när bollen har glidit ner (som golfen) */
+.tn-nu :is(.tn-bage-bricka, .tn-fokus-tal, .tn-fokus-namn, h2, p, .tn-piller) { transition: opacity .7s ease-out, translate .9s cubic-bezier(.2, .8, .2, 1); }
+.tn-nu h2 { transition-delay: .08s; } .tn-nu p { transition-delay: .16s; } .tn-nu .tn-piller { transition-delay: .24s; }
+body[data-tn-film] .tn-nu :is(.tn-bage-bricka, .tn-fokus-tal, .tn-fokus-namn, h2, p, .tn-piller) { opacity: 0 !important; translate: 0 14px; transition: none; }
+.tn-app-bak .tn-3d-bg { transition-duration: .5s; }
+body[data-sport="tennis"] .splash[data-tn3d]:not([data-oppnar]) { opacity: .999 !important; }
+@media (max-width: 370px) { .tn-luft .tn-chip .tn-chip-skiva { gap: 0; } .kv-lagen button { font-size: 12px; } }
+
+/* 13 EN boll genom hela öppningen: introts boll glider till platsen under bågen (--bl-y, --bl-s ur intro3d.js) och tonar sedan bort över den likadana bollen på Idag; tonen läggs på först när texten kommer */
+.splash[data-tn3d][data-oppnar="vag"] .tn-3d { animation: tn-3d-hem .7s cubic-bezier(.45, 0, .2, 1) both; } @keyframes tn-3d-hem { from { transform: none; } to { transform: translateY(var(--bl-y, 0)) scale(var(--bl-s, 1)); } }
+body[data-sport="tennis"] .splash[data-tn3d][data-ut][data-oppnar="vag"] { animation: i-splash-ut .7s cubic-bezier(.4, 0, .2, 1) .72s both; }
+.tn-app-bak .tn-nu-ton { transition: opacity .9s ease-out; } body[data-tn-film] .tn-app-bak .tn-nu-ton { opacity: 0; }

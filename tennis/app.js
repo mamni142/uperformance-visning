@@ -242,17 +242,21 @@
   // → 3,15 s, eller när kroppen är ritad (högst 3,9 s): märket drar ihop sig och välkommen öppnar sig som en rund våg ur
   // logotypens ring. Ett tryck var som helst under loggan hoppar direkt till vågen. Minskad rörelse: lugn tvärtoning.
   function introTakt(el) {
-    const T = lugn ? { minst: 1200, mest: 1200 } : { fore: 3500, minst: 4200, mest: 5000 };
+    const T = lugn ? { minst: 1200, mest: 1200 } : { fore: 3600, minst: 4400, mest: 5200 };
     const tider = [], efter = (ms, fn) => tider.push(setTimeout(fn, ms));
     const efterBild = (fn, n) => requestAnimationFrame(() => (n > 1 ? efterBild(fn, n - 1) : fn()));
     let vk = null, oppnad = false, obs = null;
-    const fore = () => { if (vk || st.profil || lugn || !el.isConnected) return; vk = valkommen({ fore: true }); };
+    const fore = () => { if (vk || lugn || !el.isConnected) return;
+      if (!st.profil) { vk = valkommen({ fore: true }); return; }
+      // har man redan en profil byggs Idag här, osynligt bakom loggorna som står stilla – annars föll hela bygget mitt i öppningen (150 ms stopp)
+      app.dataset.gfVanta = ''; hem('idag', { in: 'avslojning', kvar: 60000 }); vk = nu; vk.dataset.vanta = ''; };
     const oppna = () => {
       if (oppnad || !el.isConnected) return; oppnad = true;
       tider.forEach(clearTimeout); obs?.disconnect(); app.removeEventListener('pointerdown', hoppa, true);
       if (lugn) { el.dataset.oppnar = 'lugn'; setTimeout(() => (st.profil ? hem('idag', { in: 'tona' }) : valkommen()), 380); return; }
       el.dataset.oppnar = 'vag';
-      if (st.profil) { setTimeout(() => hem('idag', { in: 'avslojning', kvar: 1300 }), 260); return; }
+      if (st.profil) { const slapp = () => { delete app.dataset.gfVanta; if (vk?.isConnected) delete vk.dataset.vanta; setTimeout(() => el.remove(), 1300); };
+        if (vk) setTimeout(slapp, 260); else { fore(); efterBild(slapp, 3); } return; }
       // hoppade man fram innan välkommen låg färdig: lägg den nu och låt den tunga första bilden passera innan vågen går
       if (vk) introVag(el, vk); else { fore(); efterBild(() => introVag(el, vk), 2); }
     };
@@ -682,6 +686,12 @@
       <p class="mh-insikt">${ik('gnista')}<span>${e(insikt)}</span></p>
       <small class="mh-not">Förändring mot ditt snitt de senaste 7 dagarna · rörelse mot förra veckan</small></section>`;
   }
+  /* Första skärmen på varje sida (användaren 2026-12-15: "lika clean när man kommer in och när man börjar scrolla så kommer allt under"):
+     sidhuvudet, ev. en väljare, bågen med ETT tal, en rubrik, en rad och en knapp. Resten ligger under skärmkanten. Knappen med g = 'gf-ner' glider ner till [data-gf-ner]. */
+  const gfTopp = () => `<div class="tn-nu-topp"><button class="tn-nu-knapp" data-g="verktyg" aria-label="Verktyg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><img src="partner/svtf/svtf-liggande-vit.png" alt="Svenska Tennisförbundet"><button class="tn-nu-knapp" data-g="flik" data-v="jag" aria-label="Din profil">${ik('jag')}</button></div>`;
+  const gfBage = (p, ikon, [a, z] = ['', '']) => `<div class="tn-bage"><svg viewBox="0 0 320 96" aria-hidden="true"><g class="tn-bage-prick"><circle cx="62.7" cy="37.3" r="1.6"/><circle cx="125.3" cy="17.6" r="1.6"/><circle cx="194.7" cy="17.6" r="1.6"/><circle cx="257.3" cy="37.3" r="1.6"/></g><defs><linearGradient id="tn-bage-g" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="304" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#ffe9a8"/></linearGradient></defs><path class="tn-bage-spar" d="M 16 84 A 210 210 0 0 1 304 84" pathLength="100"/><path class="tn-bage-v" d="M 16 84 A 210 210 0 0 1 304 84" pathLength="100" style="stroke-dasharray:${klamp(p, 0, 100)} 100"/></svg><i>${a}</i><i>${z}</i><span class="tn-bage-bricka">${ik(ikon)}</span></div>`;
+  const gfFokus = ({ valj = '', p, ikon, skala, tal, namn, rubrik, text, knapp, g = 'gf-ner', v = '' }) => `<section class="tn-nu gf-fokus in" style="--i:0">${gfTopp()}${valj || '<div class="gf-luft"></div>'}${gfBage(p, ikon, skala)}
+      <b class="tn-fokus-tal tal">${tal}</b><span class="tn-fokus-namn">${e(namn)}</span><h2>${e(rubrik)}</h2><p>${e(text)}</p><button class="tn-piller" data-g="${g}"${v ? ` data-v="${v}"` : ''}>${e(knapp)}</button></section>`;
   function vyIdag() {
     const p = st.profil, c = senasteCheckin(), df = dagsform(c), [ord, ton] = statusOrd(df);
     const sju = st.checkin.slice(-7), somn = c ? c.somn : 0;
@@ -747,8 +757,7 @@
     const ilSeg = `<div class="tn-il in" role="group" aria-label="Visa" style="--i:1;--n:${iN}"><span class="tn-il-markor" aria-hidden="true"></span>${IL.map(([v, t]) => `<button type="button" data-g="idag-lage" data-v="${v}" aria-pressed="${il === v}">${t}</button>`).join('')}</div>`;
     let ilDel;
     const nuBak = '';
-    const nuTopp = `<div class="tn-nu-topp"><button class="tn-nu-knapp" data-g="verktyg" aria-label="Verktyg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><img src="partner/svtf/svtf-liggande-vit.png" alt="Svenska Tennisförbundet"><button class="tn-nu-knapp" data-g="flik" data-v="jag" aria-label="Din profil">${ik('jag')}</button></div>`;
-    const sidTopp = (rubrik, under) => `${nuBak}<section class="tn-vt in" style="--i:0">${nuTopp}${ilSeg}<h2>${rubrik}</h2><p>${under}</p></section>`;
+    const nuTopp = gfTopp();
     if (il === 'nu') {
       const ci = c && c.datum === dagStr(idag()), p0 = planFor(idag()), gj = passPa(dagStr(idag())).length, en = c ? c.energi : 0;
       const RR = 22, LL = 2 * Math.PI * RR;
@@ -774,9 +783,12 @@
       const vk = (i, namn, status, t, tal, enhet, p, lo, hi) => `<button type="button" class="tn-vkort tryck in" data-g="checkin"><span class="tn-srad-ik" aria-hidden="true">${ik(i)}</span><span class="tn-srad-t"><b>${namn}</b><small data-ton="${t}">${status}</small></span>${ik('hoger')}<b class="tn-vkort-tal">${tal}<i>${enhet}</i></b><span class="tn-vkort-skala" style="--p:${klamp(p, 2, 98)}%"><i></i><em>${lo}</em><em>${hi}</em></span></button>`;
       const niva = (v, a, b) => v >= a ? ['Bra', 'ok'] : v >= b ? ['Okej', 'is'] : ['Låg', 'gul'];
       const [s1, t1] = niva(df, 70, 50), [s2, t2] = niva(somn, 7, 5), [s3, t3] = niva(vecka, 150, 90), [s4, t4] = niva(en0, 7, 5);
-      ilDel = `${sidTopp('Värden', 'Dina värden i en blick. Tryck på ett kort för att göra en ny check-in.')}
+      const LV = [['Dagsform', df, 100, 'hjarta', 'Dagsformen'], ['Sömn', somn, 10, 'mane', 'Sömnen'], ['Rörelse', vecka, 150, 'puls', 'Rörelsen'], ['Energi', en0, 10, 'blixt', 'Energin']].map((x) => [...x, klamp(x[1] / x[2] * 100, 0, 100)]).sort((x, y) => x[5] - y[5])[0];
+      ilDel = `${gfFokus({ valj: ilSeg, p: LV[5], ikon: LV[3], skala: [0, LV[2]], tal: LV[1], namn: LV[0] === 'Rörelse' ? 'Minuter i veckan' : LV[0], rubrik: LV[5] >= 70 ? 'Allt ser bra ut' : `${LV[4]} är lägst`, text: LV[5] >= 70 ? 'Alla dina värden ligger bra till just nu.' : 'Av dina fyra värden är det här det som har mest att vinna.', knapp: 'Se alla värden' })}<div class="gf-ner" data-gf-ner></div>
         ${vk('hjarta', 'Dagsform', s1, t1, df, '/100', df, 0, 100)}${vk('mane', 'Sömn', s2, t2, somn, '/10', somn * 10, 0, 10)}${vk('puls', 'Rörelse', vecka >= 150 ? 'Veckomålet nått' : s3, t3, vecka, 'min i veckan', vecka / 3, 0, 300)}${vk('blixt', 'Energi', s4, t4, en0, '/10', en0 * 10, 0, 10)}${efter}`;
-    } else ilDel = `${sidTopp('Träning', 'Veckans plan, säsongen och verktygen.')}${veckoRemsa()}${schemaKort(2)}${sasongKort(3)}${elit() ? matchKort(3) : ''}${vallaKort(4)}${verktygKort(4)}`;
+    } else { const p0 = planFor(idag()), gj = passPa(dagStr(idag())).length, vl = veckoLage().filter((x) => x.plan), plan = vl.length, klara = vl.filter((x) => x.lage === 'klar').length; // samma räkning som Träningsschemat under
+      ilDel = `${gfFokus({ valj: ilSeg, p: plan ? klara / plan * 100 : 0, ikon: p0 ? typIkon(p0.typ) : 'mane', tal: p0 ? p0.min : klara, namn: p0 ? 'Minuter idag' : 'Pass klara i veckan', rubrik: gj ? 'Dagens pass är klart' : p0 ? p0.typ : 'Vilodag idag',
+        text: `${p0 && !gj ? `Kl ${p0.tid}. ` : ''}${klara} av ${plan} pass klara den här veckan.`, knapp: 'Se veckan' })}<div class="gf-ner" data-gf-ner></div>${veckoRemsa()}${schemaKort(2)}${sasongKort(3)}${elit() ? matchKort(3) : ''}${vallaKort(4)}${verktygKort(4)}`; }
     return `<div class="idag-vy tn-luft" data-il="${il}">${ilDel}
       <p class="exempel in" style="--i:8">Exempeldata i prototypen</p></div>`;
   }
@@ -984,7 +996,7 @@
           <ul class="kv-med-lista">${[['EKG', 'puls'], ['Spirometri', 'lunga'], ['Blodprov', 'droppe'], ['Blodtryck', 'hjarta']].map(([t, i]) => `<li><span class="ikonruta" data-ton="is">${ik(i)}</span><div><b>${t}</b><small>Visas efter läkarens granskning</small></div>${ik('las', 'kv-med-las')}</li>`).join('')}</ul>
           <div class="notis">${ik('info')}<span>Ett normalt värde bevisar inte att man är frisk och ett avvikande värde är ingen diagnos. Medicinsk data hålls skild från din hälsodata.</span></div></div>`;
     }
-    return `${topp('Din kropp')}
+    return `<h1 class="gf-dold">Din kropp</h1><div class="gf-kropptopp in" style="--i:0">${gfTopp()}</div>
       <section class="kv-scen in" style="--i:1" data-lage="${kroppLage}">${LANDS ? `<div class="ls-kv-bg tn-kv-bg" data-tn-bg="kropp" aria-hidden="true"><i></i><i></i><i></i>${tnBana('tn-kv-bana')}</div>` : ''}
         <div class="kv-lage" role="group" aria-label="Visa" style="--n:${KV_LAGEN.indexOf(kroppLage)};--fran:${fran}"><span class="kv-lage-markor" aria-hidden="true"></span>${seg.map(([v, t, i]) => `<button type="button" data-g="kropp-lage" data-v="${v}" aria-pressed="${kroppLage === v}">${ik(i)}<span>${t}</span></button>`).join('')}</div>
         <div data-kropp-plats></div>
@@ -1199,8 +1211,8 @@
     const steg = elit() ? TRAPPA : TRAPPA.slice(0, 4);
     const RESA = T.resa;
     const datum = testdag.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (x) => x.toUpperCase());
-    return `${topp(T.titel)}
-      <section class="sc-hjalte in" style="--i:1"><span class="sc-sken" aria-hidden="true"></span>
+    return `<h1 class="gf-dold">${T.titel}</h1>${gfFokus({ p: 100 - kvar / 30 * 100, ikon: 'kalender', tal: kvar, namn: `Dagar till ${T.ogon.replace(/^Ditt? /, '').toLowerCase()}`, rubrik: datum, text: `Kl ${T.tid} · ${T.langd} · ${T.plats.toLowerCase()}`, knapp: 'Förbered dig' })}
+      <section class="sc-hjalte gf-utan-ring in" style="--i:1" data-gf-ner><span class="sc-sken" aria-hidden="true"></span>
         <div class="sc-rad"><div class="ring sc-ring"><svg viewBox="0 0 96 96"><circle class="spar" cx="48" cy="48" r="${R}" stroke-width="8"/><circle class="bage" cx="48" cy="48" r="${R}" stroke-width="8" style="stroke-dasharray:${L};stroke-dashoffset:${L * (kvar / 30)}"/></svg>
             <div class="varde"><b class="tal" data-rakna="${kvar}">0</b><small>dagar</small></div></div>
           <div class="sc-text"><span class="ogon">${T.ogon}</span><h2>${e(datum)}</h2></div></div><div class="sc-meta"><span>${ik('klocka')}${T.tid}</span><span>${ik('timglas')}${T.langd}</span><span>${ik(ICARE ? 'team' : 'plats')}${T.plats}</span></div>
@@ -1297,8 +1309,8 @@
     const inst = [['coach', 'gnista', 'Coach', `<span class="jg-inst-varde"><span class="chip jg-tid">${e(TONER.find(([k]) => k === coach().ton)[1])}</span>${ik('hoger')}</span>`, 'is'], ['schema', 'kalender', 'Träningsschema', `<span class="jg-inst-varde"><span class="chip jg-tid tal">${schema().filter(Boolean).length} pass/v</span>${ik('hoger')}</span>`, 'ok'],
       ['notiser', 'info', 'Notiser', `<span class="vaxel" role="switch" aria-checked="${st.notiser !== false}" aria-hidden="true"></span>`, ''],
       ['export', 'dokument', 'Exportera mina data', ik('hoger'), 'gul'], ['integritet', 'skold', 'Integritet och samtycke', ik('hoger'), '']];
-    return `${topp('Jag')}
-      <section class="jg-hjalte in" style="--i:1">
+    return `<h1 class="gf-dold">Jag</h1>${gfFokus({ p: hp, ikon: 'hjarta', skala: [0, 100], tal: hp, namn: 'Hälsopoäng', rubrik: visNamn(), text: `${lage}. ${diff === null ? 'Din första vecka i appen.' : `${diff >= 0 ? '+' : '−'}${Math.abs(diff)} mot förra veckan.`}`, knapp: 'Se din profil' })}
+      <section class="jg-hjalte gf-utan-ring in" style="--i:1" data-gf-ner>
         <div class="jg-hjalte-sken" aria-hidden="true"></div>
         <div class="jg-id">
           <div class="jg-avatar"><span class="jg-avatar-ring" aria-hidden="true"></span><span class="jg-avatar-bild">${bok}</span><span class="jg-avatar-niva">${ik(elit() ? 'blixt' : 'sol')}</span></div>
@@ -2292,7 +2304,8 @@
     'screening-boka': () => { stangArk(); toast('Förscreeningen öppnas i nästa version'); },
     vy: (b) => { kropp?.vy?.(b.dataset.v); $$('[data-g=vy]', nu).forEach((x) => x.setAttribute('aria-pressed', x === b)); segmentMarkor(b.parentElement); },
     zon: (b) => ontArk(b.dataset.id),
-    'idag-lage': (b) => { const v = b.dataset.v; if (v === idagLage) return; idagLage = v; const g = document.querySelector('.tn-il'), n = ['nu', 'varden', 'traning'].indexOf(v); if (g) { g.style.setProperty('--n', n); g.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === n)); } setTimeout(() => hem('idag', { in: 'mjuk' }), lugn ? 0 : 260); },
+    'gf-ner': (b) => { const s = b.closest('.skarm'), m = $('[data-gf-ner]', s); if (m) s.scrollTo({ top: s.scrollTop + m.getBoundingClientRect().top - s.getBoundingClientRect().top - 112, behavior: lugn ? 'auto' : 'smooth' }); },
+    'idag-lage': (b) => { const v = b.dataset.v; if (v === idagLage) return; idagLage = v; const g = document.querySelector('.tn-il'), n = ['nu', 'varden', 'traning'].indexOf(v); if (g) { g.style.setProperty('--n', n); g.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === n)); } setTimeout(() => { hem('idag', { in: 'mjuk' }); nu.scrollTop = 0; }, lugn ? 0 : 260); },
     'kropp-lage': (b) => { if (b.dataset.v === kroppLage || G['kropp-lage'].pagar) return; const g = b.parentElement, m = $('.kv-lage-markor', g), n = KV_LAGEN.indexOf(b.dataset.v);
       $$('[data-g="kropp-lage"]', g).forEach((x) => x.setAttribute('aria-pressed', x === b));
       if (m && !lugn) { const fore = getComputedStyle(m).transform; m.style.animation = 'none'; m.style.transform = fore; void m.offsetWidth; m.style.transform = `translateX(calc(${n} * (100% + 4px)))`; }

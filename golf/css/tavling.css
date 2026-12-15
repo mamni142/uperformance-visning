@@ -1,0 +1,282 @@
+/* Golf: tävling, lagkamp, partners, golfkropp, självtester, svingräknare (tavling.js). Laddas sist. Vitt glas över banan som resten av appen. */
+/* 01 gemensamt */
+.tn-il[style] { grid-template-columns: repeat(4, 1fr); }
+.tn-il .tn-il-markor { width: calc((100% - 20px) / 4); }
+.tn-il button { min-width: 0; padding: 0; font-size: clamp(12px, 3.5vw, 14px); }
+.tv-inne { display: grid; gap: 20px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.skarm .tv-inne > .kort { margin: 0; padding: 20px; min-width: 0; }
+.tv-inne, .skarm.med-flikrad .kort[data-tv-kort], .skarm.med-flikrad .tv-inne .kort { color: #fff; }
+.tv-h3 { margin: 4px 0 0; overflow-wrap: anywhere; }
+.tv-fot { display: grid; grid-template-columns: 16px 1fr; gap: 8px; margin: 14px 0 0; font-size: 12px; line-height: 1.45; color: rgba(255, 255, 255, .78); }
+.tv-fot svg { width: 15px; height: 15px; margin-top: 1px; }
+.tv-inne > .tv-fot { padding: 0 8px; margin: 0; text-shadow: 0 1px 8px rgba(2, 12, 24, .7); }
+.tv-liten { margin: 8px 0 14px; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, .84); }
+.tv-lage { margin: 12px 0; font-size: 14px; font-weight: 600; }
+.tv-lage[data-ton="gul"] { color: #ffd24a; }
+.tv-ingress { margin: 4px 0 16px; font-size: 15px; line-height: 1.5; color: var(--text-2); }
+.tv-mini { font-size: 13px; }
+
+/* 02 val i rad */
+.tv-chips { display: flex; gap: 6px; margin: 12px 0; overflow-x: auto; scrollbar-width: none; }
+.tv-chips::-webkit-scrollbar { display: none; }
+.tv-chips button, .tv-form button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .13); color: #fff; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
+.tv-chips button[aria-pressed="true"], .tv-form button[aria-pressed="true"] { background: rgba(255, 255, 255, .94); color: #071d36; }
+.tv-chips button:focus-visible, .tv-rad:focus-visible, .tv-form button:focus-visible, .tv-testrutor button:focus-visible { outline: 2px solid #ffd24a; outline-offset: -2px; }
+.tv-tre, .tv-fyra-chips, .tv-tva-chips { display: grid; grid-template-columns: repeat(3, 1fr); }
+.tv-fyra-chips { grid-template-columns: repeat(4, 1fr); }
+.tv-tva-chips { grid-template-columns: 1fr 1fr; }
+.tv-tre button, .tv-fyra-chips button { padding: 0 4px; font-size: clamp(11.5px, 3.3vw, 13px); }
+.tv-jamn button { flex: 1 1 auto; padding: 0 6px; font-size: clamp(11.5px, 3.2vw, 13px); }
+.tv-delar { margin: 0; }
+.tv-delar button { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+
+/* 03 rader */
+.tv-lista, .tv-belon, .tv-topp { display: grid; grid-template-columns: minmax(0, 1fr); margin: 12px 0; padding: 0; list-style: none; border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, .08); }
+.tv-rad, .tv-belon li, .tv-topp li { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 9px 12px; border: 0; background: none; color: #fff; font: inherit; text-align: left; box-sizing: border-box; }
+button.tv-rad { cursor: pointer; }
+.tv-lista > * + *, .tv-belon li + li, .tv-topp li + li { border-top: 1px solid rgba(255, 255, 255, .1); }
+.tv-rad > svg { flex: none; width: 16px; height: 16px; opacity: .7; }
+.tv-radtext { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.tv-radtext b { font-size: 15px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.tv-radtext small { font-size: 12.5px; line-height: 1.35; color: rgba(255, 255, 255, .78); }
+.skarm.med-flikrad .kort.tv-ensam { display: flex; padding: 14px 16px; margin-top: 12px; color: #fff; }
+.skarm.med-flikrad .tv-inne > .kort.tv-ensam { margin-top: 0; }
+.tv-ik { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .14); }
+.tv-ik svg { width: 18px; height: 18px; }
+.tv-rad[data-klar] .tv-ik, .tv-belon [data-klar] .tv-ik, .tv-testrutor [data-klar] .tv-ik { background: #35b98a; color: #052a1e; }
+.tv-belon li > .tal { font-size: 13px; font-weight: 600; }
+.tv-datum { flex: none; width: 42px; display: grid; justify-items: center; padding: 5px 0; border-radius: 12px; background: rgba(255, 255, 255, .92); color: #071d36; }
+.tv-datum b { font-size: 17px; line-height: 1.1; }
+.tv-datum small { font-size: 11px; font-weight: 600; }
+.tv-marke { flex: none; padding: 4px 9px; border-radius: 999px; background: #ffcc00; color: #071d36; font-size: 12px; font-weight: 700; }
+.tv-om { flex: none; font-size: 13px; color: rgba(255, 255, 255, .78); }
+.tv-plus { flex: none; font-size: 14px; font-weight: 700; color: #ffd24a; }
+[data-klar] .tv-plus { color: #7fe3bd; }
+.tv-motpar { font-size: 20px; font-weight: 500; }
+.tv-tom { margin: 0; padding: 18px 14px; font-size: 14px; }
+.tv-rad[data-vald] { background: rgba(255, 204, 0, .16); }
+.tv-vaxelrad { padding: 10px 2px; }
+.tv-vaxelrad .vaxel { flex: none; pointer-events: none; }
+
+/* stora tal är tunna, som resten av golfappen */
+:root body :is(.tv-ned, .tv-ring, .tv-sv-rad, .tv-ur) b.tal, :root body .tv-match span.tal { font-weight: 300 !important; }
+
+/* 04 nästa tävling, mätare och ark */
+.tv-nasta-topp { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.tv-nasta-topp h3 { font-size: 22px; line-height: 1.15; }
+.tv-nasta-topp small { display: block; margin-top: 8px; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, .84); }
+.tv-ned { flex: none; text-align: right; }
+.tv-ned b { font-size: 48px; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+.tv-ned small { margin-top: 4px; }
+.tv-matrad { display: flex; justify-content: space-between; margin: 16px 0 7px; font-size: 13px; }
+.tv-matare { display: block; height: 6px; margin-bottom: 16px; border-radius: 6px; overflow: hidden; background: rgba(255, 255, 255, .18); }
+.tv-matare i { display: block; height: 100%; border-radius: 6px; background: #ffcc00; transform-origin: left; transform: scaleX(var(--v)); transition: transform .4s cubic-bezier(.32, .72, 0, 1); }
+.tv-radtext .tv-matare { height: 4px; margin: 6px 0 2px; }
+.tv-fakta { display: grid; margin: 4px 0 18px; border-radius: 16px; background: rgba(255, 255, 255, .08); }
+.tv-fakta > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 14px; font-size: 14px; }
+.tv-fakta > div + div { border-top: 1px solid rgba(255, 255, 255, .1); }
+.tv-fakta small { color: var(--text-2); }
+.tv-fakta b { text-align: right; font-weight: 600; }
+.tv-bockar { display: grid; margin-bottom: 14px; }
+.tv-ovn > span:last-child { display: grid; gap: 1px; }
+.tv-ovn small { font-size: 12.5px; color: var(--text-2); }
+.tv-knappar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tv-knappar .knapp { min-width: 0; padding-inline: 8px; font-size: 14px; }
+.tv-knappar .knapp:disabled { opacity: .4; }
+.tv-falt { display: grid; gap: 6px; margin-bottom: 14px; font-size: 13px; min-width: 0; }
+.tv-falt .falt { width: 100%; min-width: 0; box-sizing: border-box; min-height: 46px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 12px; background: rgba(255, 255, 255, .1); color: #fff; font: inherit; font-size: 16px; color-scheme: dark; }
+.tv-tva { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; align-items: end; }
+
+/* 05 lagkampen */
+.tv-nivakort { display: flex; align-items: center; gap: 20px; }
+.tv-ring { position: relative; flex: none; width: 112px; height: 112px; }
+.tv-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.tv-ring circle { fill: none; stroke: rgba(255, 255, 255, .18); stroke-width: 6; }
+.tv-ring .pa { stroke: #ffcc00; stroke-linecap: round; stroke-dasharray: var(--v) 100; }
+.tv-ring > div { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; }
+.tv-ring b { font-size: 30px; font-weight: 400; line-height: 1; }
+.tv-ring small { font-size: 12px; opacity: .84; }
+.tv-nivatext h3 { font-size: 26px; }
+.tv-nivatext p { margin: 4px 0 0; font-size: 14px; }
+.tv-nivatext .tv-vecka { display: flex; align-items: center; gap: 6px; color: #ffd24a; font-weight: 600; }
+.tv-vecka svg { width: 15px; height: 15px; }
+.tv-topp li { min-height: 52px; }
+.tv-topp li[data-du] { background: rgba(255, 204, 0, .2); }
+.tv-plats { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tv-plats[data-m] { color: #142233; background: #ffd24a; }
+.tv-plats[data-m="1"] { background: #d5dde5; }
+.tv-plats[data-m="2"] { background: #dba273; }
+.tv-av { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .16); font-size: 14px; font-weight: 600; }
+.tv-namn { flex: 1; min-width: 0; display: grid; }
+.tv-namn b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.tv-namn small { font-size: 12px; color: rgba(255, 255, 255, .78); }
+.tv-p { font-size: 17px; }
+.tv-match { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center; margin: 18px 0 12px; }
+.tv-match > div { display: grid; }
+.tv-match small { font-size: 12px; opacity: .82; }
+.tv-match em { font-style: normal; font-size: 13px; opacity: .78; }
+.tv-match span { font-size: 38px; font-weight: 300; line-height: 1.15; }
+.tv-match [data-du] span { color: #ffd24a; }
+.tv-dragkamp { height: 8px; border-radius: 8px; overflow: hidden; background: #8fc0ff; }
+.tv-dragkamp i { display: block; height: 100%; width: calc(var(--v) * 100%); background: #ffcc00; box-shadow: 2px 0 0 #071d36; }
+.tv-duell { display: grid; gap: 10px; margin: 16px 0 0; }
+.tv-duell > div { display: grid; grid-template-columns: 52px 1fr 44px; align-items: center; gap: 10px; font-size: 14px; }
+.tv-duell i { height: 12px; border-radius: 12px; background: linear-gradient(#8fc0ff, #8fc0ff) 0 / calc(var(--v) * 100%) 100% no-repeat, rgba(255, 255, 255, .12); }
+.tv-duell [data-du] i { background: linear-gradient(#ffcc00, #ffcc00) 0 / calc(var(--v) * 100%) 100% no-repeat, rgba(255, 255, 255, .12); }
+.tv-duell b { text-align: right; }
+.tv-prickar, .tv-vag { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0 10px; }
+.tv-vag { grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.tv-prickar i, .tv-vag i { height: 38px; display: grid; place-items: center; border-radius: 12px; background: rgba(255, 255, 255, .1); font-style: normal; font-size: 14px; font-weight: 600; }
+.tv-prickar svg, .tv-vag svg { width: 16px; height: 16px; }
+.tv-prickar [data-klar], .tv-vag [data-klar] { background: #35b98a; color: #052a1e; }
+.tv-vag [data-nu] { background: #ffcc00; color: #071d36; }
+.tv-vagnu { margin: 14px 0; }
+.tv-vagnu small { font-size: 12.5px; opacity: .84; }
+.tv-vagnu b { display: block; font-size: 20px; }
+.tv-vagnu p { margin: 4px 0 0; font-size: 14px; }
+
+/* 06 partners */
+.tv-lg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.tv-lg li { display: grid; place-items: center; min-height: 80px; padding: 10px; border-radius: 14px; background: #fff; box-sizing: border-box; }
+.tv-lg img { display: block; max-width: 100%; height: auto; object-fit: contain; }
+.tv-lg li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.tv-lg-huvud { grid-template-columns: minmax(0, 1fr); }
+.tv-lg-huvud li { min-height: 92px; }
+.tv-lg-liten li { min-height: 64px; }
+.skarm.med-flikrad .tv-inne > .kort.tv-lgrad { display: grid; gap: 12px; width: 100%; padding: 16px; font: inherit; text-align: center; cursor: pointer; }
+.tv-lgrad > span:first-child { font-size: 12.5px; font-weight: 600; }
+.tv-lgrad-inne { display: flex; align-items: center; justify-content: space-around; gap: 10px; padding: 14px 10px; border-radius: 14px; background: #fff; }
+.tv-lgrad-inne img { display: block; min-width: 0; flex: 0 1 auto; max-width: 30%; height: auto; }
+.tv-mer { margin-top: 14px; border-radius: 14px; background: rgba(255, 255, 255, .08); }
+.tv-mer summary { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.tv-mer summary::-webkit-details-marker { display: none; }
+.tv-mer summary svg { width: 16px; height: 16px; }
+.tv-mer summary svg:last-child { margin-left: auto; transition: transform .25s; }
+.tv-mer[open] summary svg:last-child { transform: rotate(180deg); }
+.tv-mer p, .tv-mer ul { margin: 0; padding: 0 14px 14px; font-size: 13.5px; line-height: 1.6; }
+.tv-mer ul { padding-left: 30px; list-style: disc; }
+.tv-vard summary svg:first-child { color: #ffd24a; }
+
+/* 07 golfkroppen, skadorna och självtesten */
+.skarm .tn-sk-lista, .skarm .tv-lista, .skarm .tv-topp, .skarm .tv-belon { background: rgba(4, 22, 40, .34); }
+.tv-segment { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-top: 14px; }
+.tv-segment i { height: 7px; border-radius: 7px; background: #35b98a; }
+.tv-segment [data-ton="gul"] { background: #ffd24a; }
+.tv-segment [data-ton="rod"] { background: #ff8a72; }
+.tv-gk-summa p { margin: 10px 0 0; font-size: 14px; line-height: 1.45; }
+.tn-sk.tv-gkrad summary { padding: 12px; }
+.tv-gkh { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tv-gkh .tn-sk-namn { flex: 1; }
+.tv-gkh .tv-ik svg { width: 18px; height: 18px; color: #fff; transform: none !important; }
+.tv-status { flex: none; font-size: 12px; font-weight: 700; color: #7fe3bd; }
+.tv-status[data-ton="gul"] { color: #ffd24a; }
+.tv-status[data-ton="rod"] { color: #ffab98; }
+.tv-hv { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tv-hv > span { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 7px; font-size: 12.5px; }
+.tv-hv em { font-style: normal; opacity: .8; }
+.tv-hv i { position: relative; height: 6px; border-radius: 6px; background: linear-gradient(#fff, #fff) 0 / calc(var(--v) * 100%) 100% no-repeat, rgba(255, 255, 255, .16); }
+.tv-hv i::after { content: ""; position: absolute; left: calc(var(--b) * 100% - 2px); top: -4px; bottom: -4px; width: 2px; background: #ffcc00; }
+.tv-faser { display: flex; flex-wrap: wrap; gap: 6px; }
+.tv-faser span { padding: 4px 10px; border-radius: 999px; background: rgba(255, 204, 0, .18); color: #ffe08a; font-size: 12px; font-weight: 600; }
+.tn-sk-inne .tv-ovl { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.tv-testrutor { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.tv-testrutor button { display: grid; align-content: start; gap: 6px; min-height: 124px; padding: 12px; border: 0; border-radius: 16px; background: rgba(255, 255, 255, .1); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.tv-testrutor b { font-size: 14.5px; line-height: 1.25; }
+.tv-testrutor small { font-size: 12.5px; color: rgba(255, 255, 255, .8); }
+.tv-ur { display: grid; justify-items: center; padding: 18px 0 20px; }
+.tv-ur b { font-size: 72px; font-weight: 200; line-height: 1; font-variant-numeric: tabular-nums; }
+.tv-ur small { margin-top: 6px; color: var(--text-2); }
+.tv-valrad { display: grid; gap: 10px; }
+.tv-form fieldset { margin: 0 0 18px; padding: 0; border: 0; min-width: 0; }
+.tv-form legend { padding: 0; margin-bottom: 9px; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.tv-form fieldset > div { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* 08 svingräknaren */
+.tv-sv-rad { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; }
+.tv-sv-rad b { display: block; font-size: 38px; font-weight: 300; line-height: 1.05; }
+.tv-sv-rad small { font-size: 12.5px; opacity: .84; }
+.tv-staplar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 16px; }
+.tv-staplar span { display: grid; gap: 5px; justify-items: center; }
+.tv-staplar i { width: 100%; height: 56px; border-radius: 6px; background: linear-gradient(rgba(255, 255, 255, .6), rgba(255, 255, 255, .6)) 0 100% / 100% calc(var(--h) * 100%) no-repeat, rgba(255, 255, 255, .08); }
+.tv-staplar [data-idag] i { background: linear-gradient(#ffcc00, #ffcc00) 0 100% / 100% calc(var(--h) * 100%) no-repeat, rgba(255, 255, 255, .08); }
+.tv-staplar small { font-size: 12px; opacity: .84; }
+.tv-svknappar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tv-svknappar .knapp { min-width: 0; padding: 0; }
+@media (max-width: 350px) { .tv-nivakort { gap: 14px; } .tv-ring { width: 92px; height: 92px; } .tv-ring b { font-size: 24px; } .tv-status { font-size: 11px; } .tv-hv { gap: 10px; } .tv-knappar .knapp { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .tv-matare i, .tv-chips button, .tv-mer summary svg { transition: none; } }
+
+/* 09 menyn som hos Oura (användaren: "fixa oura meny"): en lugn glaskapsel med fyra flikar och en fristående rund plusknapp i samma glas och höjd,
+   båda en bit ovanför iPhonens hemstreck. Allt i vitt – den valda fliken är ett ljusare piller. Plusknappen ligger utanför .flik-kapsel i app.html. */
+.app .flikrad { left: 16px; right: 16px; bottom: max(calc(var(--botten) - 8px), 26px); height: 64px; gap: 10px; align-items: center; }
+body .app .flikrad .flik-kapsel { grid-template-columns: repeat(4, minmax(0, 1fr)); height: 64px; padding: 5px; box-sizing: border-box; }
+body .app .flikrad .flik-kapsel, body[data-tema="landslaget"][data-niva] .app .flikrad .flik-plus { background: rgba(14, 30, 44, .62) !important; border: 0 !important; -webkit-backdrop-filter: blur(28px) saturate(1.5) !important; backdrop-filter: blur(28px) saturate(1.5) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), inset 0 1px 0 rgba(255, 255, 255, .14), 0 12px 30px rgba(2, 12, 24, .4) !important; }
+.app .flikrad .flik-kapsel::after, body[data-tema="landslaget"] .app .flikrad .flik-plus::before, body[data-tema="landslaget"] .app .flikrad .flik-plus::after, .app .flikrad .plus-glas { display: none !important; }
+.app .flikrad .flik-kapsel > button { height: 54px; gap: 3px; }
+.app .flikrad .flik-kapsel > button svg { width: 23px; height: 23px; }
+.app .flikrad .flik-kapsel > button span { font-size: 11px; font-weight: 600; }
+body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel > button, body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel > button * { color: rgba(255, 255, 255, .78) !important; }
+body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel > button[aria-current="page"], body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel > button[aria-current="page"] * { color: #fff !important; }
+.app .flikrad .flik-kapsel .flik-markor { top: 5px; width: calc((100% - 10px) / 4); height: 54px; }
+.app .flikrad .flik-kapsel .flik-markor::after { display: none; }
+body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel .flik-markor::before { background: rgba(255, 255, 255, .17) !important; box-shadow: none !important; }
+body[data-tema="landslaget"][data-niva] .app .flikrad .flik-plus { flex: none; width: 64px; height: 64px; margin: 0; color: #fff !important; animation: none; }
+.app .flikrad .flik-plus svg { width: 26px; height: 26px; }
+.app .flikrad .flik-plus svg use { stroke-width: 1.9; }
+.app .flikrad button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.app:has(.flikrad:not([hidden])) .toast { bottom: calc(max(calc(var(--botten) - 8px), 26px) + 78px); }
+.skarm.med-flikrad { padding-bottom: 116px !important; }
+@media (max-width: 350px) { .app .flikrad { left: 12px; right: 12px; gap: 8px; } .app .flikrad .flik-kapsel > button span { font-size: 10.5px; } }
+@media (max-width: 370px) { .sc-knappar { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* 10 menyns symboler och känsla i Ouras anda (egna ritningar, i-m-* i app.html): tunna öppna linjer, aldrig fyllda; lättare glas utan hård kant; valet = ljusare text och ett svagt piller */
+body .app .flikrad .flik-kapsel, body[data-tema="landslaget"][data-niva] .app .flikrad .flik-plus { background: rgba(38, 46, 54, .44) !important; -webkit-backdrop-filter: blur(34px) saturate(1.25) !important; backdrop-filter: blur(34px) saturate(1.25) !important;
+  box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .22), 0 10px 34px rgba(0, 8, 16, .28) !important; }
+.app .flikrad .flik-kapsel > button { gap: 4px; }
+.app .flikrad .flik-kapsel > button svg { width: 24px; height: 24px; transform: none; }
+.app .flikrad .flik-kapsel > button span { font-size: 10.5px; line-height: 13px; font-weight: 500; letter-spacing: .01em; }
+body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel > button, body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel > button * { color: rgba(255, 255, 255, .74) !important; }
+body[data-tema="landslaget"][data-niva] .app .flikrad .flik-kapsel .flik-markor::before { background: rgba(255, 255, 255, .13) !important; }
+.app .flikrad .flik-plus svg use { stroke-width: 1.45; }
+
+/* 11 Rena förstasidor på alla flikar (användaren: "lika clean när man kommer in … när man börjar scrolla så kommer allt under"): gfFokus i app.js.
+   Samma bakgrund och ton som på Idag, så att bollen och klubban syns under knappen. */
+.gf-dold { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gf-fokus .gf-luft { height: 76px; }
+.gf-fokus .tn-il { width: 100%; margin: 18px 0 44px !important; }
+.gf-fokus h2 { max-width: 340px; text-wrap: balance; }
+.gf-ner { height: 0; margin: 0; }
+body[data-sport="golf"]:is([data-sida="screening"], [data-sida="jag"]) .tn-app-bak .tn-nu-ton { background: linear-gradient(180deg, rgba(4, 22, 38, .5) 0, rgba(4, 22, 38, .3) 24%, rgba(4, 22, 38, .26) 44%, rgba(4, 22, 38, .3) 62%, rgba(4, 22, 38, 0) 76%, rgba(4, 22, 38, 0) 88%, rgba(4, 22, 38, .5) 100%); }
+/* det som redan står i fokus upprepas inte i korten under */
+.gf-utan-ring :is(.sc-rad, .sc-meta, .jg-matare) { display: none; }
+.gf-utan-ring .jg-poang { grid-template-columns: minmax(0, 1fr); }
+/* korten under ligger ovanpå bollen: lite tätare glas så att texten går att läsa */
+.skarm.med-flikrad :is(.kort, .sc-hjalte, .jg-hjalte, .sc-resa) { background-color: rgba(10, 30, 44, .46) !important; }
+/* Kropp: spelaren fyller skärmen, väljaren överst och foten precis ovanför menyn */
+.gf-kropptopp { margin-bottom: 4px; }
+body[data-sport="golf"] .kv-scen { height: max(430px, calc(100vh - 228px)); margin-bottom: 132px; }
+/* appen ligger färdig men osynlig bakom loggorna (introTakt i app.js) */
+.skarm[data-vanta] { pointer-events: none; }
+.skarm[data-vanta] * { animation-play-state: paused !important; }
+/* introt ligger överst och tonar bort över den färdiga appen – ingen klippning av hela skärmen (det gav 100 ms stopp i showcasen) */
+body[data-sport="golf"] .skarm.med-flikrad[data-in="avslojning"] { animation: none !important; clip-path: none !important; }
+body[data-sport="golf"] .splash[data-ut] { z-index: 6; }
+body[data-sport="golf"] .splash[data-tn3d][data-ut][data-oppnar="vag"] { animation: i-splash-ut .95s cubic-bezier(.4, 0, .2, 1) .5s both; }
+.app[data-gf-vanta] .flikrad { opacity: 0 !important; animation: none !important; pointer-events: none; }
+/* när man rullat ner dämpas bakgrunden mjukt, så att rubrikerna mellan korten går att läsa över bollen */
+.tn-app-bak::after { content: ""; position: absolute; inset: 0; background: rgba(4, 20, 32, .58); opacity: 0; transition: opacity .6s cubic-bezier(.3, 0, .2, 1); pointer-events: none; }
+.app[data-rullad] .tn-app-bak::after { opacity: 1; }
+body[data-sport="golf"] .kompakt-topp::before { background: linear-gradient(180deg, rgba(5, 22, 36, .9) 0, rgba(5, 22, 36, .62) 70%, transparent) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body[data-sport="golf"] .kompakt-topp::after { display: none; }
+/* små telefoner: samma första skärm i lägre höjd och smalare båge */
+.tn-nu { grid-template-columns: minmax(0, 1fr); }
+@media (max-height: 760px) {
+  body[data-sport="golf"] .tn-nu .tn-chips { margin: 4px 0 6px; } .gf-fokus .gf-luft { height: 26px; } .gf-fokus .tn-il { margin: 10px 0 14px !important; }
+  :root body[data-sport="golf"] .tn-nu b.tn-fokus-tal.tal { font-size: 56px; margin-top: 4px; } body[data-sport="golf"] .tn-nu h2 { margin-top: 6px; font-size: 27px; } body[data-sport="golf"] .tn-nu p { margin-top: 5px; font-size: 14.5px; }
+  body[data-sport="golf"] .tn-nu .tn-piller { margin-top: 9px; min-height: 44px; padding: 10px 26px; } }
+@media (max-width: 370px) { .tn-luft .tn-chip .tn-chip-skiva { width: 60px; height: 60px; } .tn-luft .tn-chip-skiva b { font-size: 19px; } .tn-nu .tn-chips { gap: 4px; justify-content: space-between; } .tn-nu .tn-bage { width: 268px; height: 92px; } .tn-nu .tn-bage svg { height: 80px; } .tn-nu .tn-bage-bricka { top: 52px; } .tn-il button { padding: 0 4px; font-size: 13px; } }
+.tn-nu-topp { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+.tn-nu-topp img { max-width: 100%; object-fit: contain; }
+@media (max-width: 370px) { .tn-nu .tn-bage { width: 250px; } .tn-nu .tn-bage i:nth-of-type(1) { left: 0; } .tn-nu .tn-bage i:nth-of-type(2) { right: -4px; } }
+@media (max-height: 600px) { .tn-nu p { display: none; } body[data-sport="golf"] .tn-nu .tn-bage { height: 78px; } :root body[data-sport="golf"] .tn-nu b.tn-fokus-tal.tal { font-size: 46px; } }
+@media (max-width: 370px) { .tn-nu::before { width: 280px; margin-left: -140px; } }

@@ -133,7 +133,15 @@
     return (delat = { tc, dc, lyss }); }
   const texAv = (gl, enhet, bild) => { const t = gl.createTexture(), ladda = () => { gl.activeTexture(gl.TEXTURE0 + enhet); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bild);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.activeTexture(gl.TEXTURE0); }; ladda(); return ladda; };
+  // Jämn klocka: scenen följer den riktiga tiden, men en tappad bild får aldrig kameran att hoppa – den tas igen mjukt under bilderna efter.
+  const klocka = () => { let sist = 0, t = 0, mal = 0, snitt = 16.7; return (nu) => { if (!sist) { sist = nu; return 0; } const d = Math.min(nu - sist, 250); sist = nu; mal += d; if (d < 60) snitt = snitt * 0.92 + d * 0.08; t += Math.min(mal - t, snitt + (mal - t) * 0.06); return t / 1000; }; };
+  // Tätheten väljs en gång per scen och ändras aldrig mitt i filmen (varje byte av storlek syntes som ett ryck). Inbyggd grafik får den lägre.
+  let svag = null; const inbyggd = (gl) => { if (svag !== null) return svag; const x = gl.getExtension('WEBGL_debug_renderer_info'), n = x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; return (svag = /intel|uhd|iris|radeon\(tm\) graphics|vega|swiftshader|llvmpipe|mali|adreno/i.test(n)); };
+  // Bromsen: är grafikkortet upptaget av annat (t.ex. ett Teams-möte) sänks tätheten ett steg efter en stunds tröga bilder. Steget gäller både introt och filmen. Hjälper det inte (bilderna blir inte minst 15 % snabbare) ångras steget och bromsen slutar försöka – då är det något annat som är trögt.
+  let broms = 1, provar = null, last = false; const vakt = () => { let sist = 0, s = 0, n = 0; return (nu) => { const d = nu - sist; sist = nu; if (d > 600 || document.hidden) { s = n = 0; return; } s += d; if (++n < 24) return; const m = s / n; s = n = 0; if (last) return; if (provar) { if (m > provar.m * 0.85) { broms = provar.broms; last = true; } provar = null; return; } if (m > 24 && broms > 0.6) { provar = { m, broms }; broms = Math.max(0.6, broms * 0.8); sist = 0; } }; };
+  const tathet = (gl, hog, lag) => window.UPTennisTat ?? broms * (inbyggd(gl) ? lag : Math.min(hog, Math.max(window.devicePixelRatio || 1, 2)));
   function start(splash) {
+    try { if (bg === null) bg = bgSkapa() || false; } catch (err) { bg = false; } // bakgrunden byggs före introts första bild, inte mitt i öppningen
     if (!splash || matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
     const lager = splash.querySelector('.tn-intro'); if (!lager) return false;
     const cv = document.createElement('canvas'); cv.className = 'tn-3d';
@@ -154,8 +162,8 @@
     const ud = splash.querySelector('.splash-u')?.getAttribute('d'); let slut = false;
     const D = tryckBilder(ud), laddaStrang = texAv(gl, 0, D.tc), laddaTryck = texAv(gl, 1, D.dc), om = () => { if (slut) { D.lyss.delete(om); return; } laddaTryck(); laddaStrang(); }; D.lyss.add(om);
     lager.appendChild(cv); splash.dataset.tn3d = '';
-    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3); let W = 0, H = 0; // minst dubbel täthet – skarpt även på en vanlig skärm
-    const matt = () => { const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (w && h && (w !== W || h !== H)) { W = cv.width = w; H = cv.height = h; } };
+    let W = 0, H = 0; const tid = klocka(), vakta = vakt(); // tätheten väljs en gång efter grafikkortet (tathet)
+    const matt = () => { const dpr = tathet(gl, 2.5, 1.75), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (w && h && (w !== W || h !== H)) { W = cv.width = w; H = cv.height = h; } };
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
     const attr = (buf) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); } };
     // koreografin: racketen står upprätt i origo med strängarna (och U-märket) mot kameran. Bollen flyger från kameran mot racketen,
@@ -167,8 +175,7 @@
     const sving = (t) => { // [bakåtlutning, vridning, framåt] – laddar lugnt, piskar igenom, följer med mjukt
       if (t < T) { const l = mjuk(T - 1.0, T - 0.28, t), s = Math.pow(mjuk(T - 0.3, T, t), 2); return [0.95 * l * (1 - s), -0.5 * l * (1 - s), -0.05 * l * (1 - s)]; }
       const u = Math.min(1, (t - T) / 0.7), e = 1 - Math.pow(1 - u, 4); return [-0.55 * e, 0.34 * e, 0.12 * e]; };
-    const t0 = performance.now();
-    function bild(nu) { if (slut) return; const t = window.UPTennisIntroTid ?? (nu - t0) / 1000; // UPTennisIntroTid = fryst tid (test)
+    function bild(nu) { if (slut) return; const tn = tid(nu), t = window.UPTennisIntroTid ?? tn; if (tn > 0.5) vakta(nu); // UPTennisIntroTid = fryst tid (test)
       if (!cv.isConnected) { slut = true; cv.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); return; }
       requestAnimationFrame(bild); matt(); if (!W) return; gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       const kam = kamVid(t);
@@ -214,36 +221,44 @@
     } catch (err) { return null; }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0); gl.disable(gl.DEPTH_TEST);
     gl.uniform1f(U.uGlod, 0); gl.uniform1f(U.uDekal, 0); gl.uniform3fv(U.uBoll, [0, 100, 0]); gl.uniformMatrix4fv(U.uM, false, ident());
-    const st = { cv, vy: 'idag', syns: true, t1: null, skala: 1 }, lugn = matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now(); let W = 0, H = 0, sist = 0, ritad = '', lang = 17, antal = 0;
+    const st = { cv, vy: 'idag', syns: true, t1: null, bage: null }, lugn = matchMedia('(prefers-reduced-motion: reduce)').matches, tid = klocka(), vakta = vakt(); let W = 0, H = 0, sist = 0, ritad = '';
+    if (!lugn) document.body.dataset.tnFilm = ''; // texten på Idag väntar tills bollen har glidit ner från bågen (rena.css 12)
+    // bågen på Idag som en cirkel i skärmens mått, så att bollen börjar precis under den (samma som i golfen)
+    const matBage = () => { const p = [...document.querySelectorAll('.tn-nu .tn-bage-spar')].pop()?.getBoundingClientRect(), d = cv.getBoundingClientRect(); if (!p || !p.width || !p.height || !d.height) return;
+      const r = (p.width * p.width / 4 + p.height * p.height) / (2 * p.height), rb = r * 0.68; st.bage = { r: rb / d.height * 2, y: (p.top + 11 + rb - d.top) / d.height * 2 - 1, x: (p.left + p.width / 2 - d.left) / d.width * 2 - 1 };
+      const sp = document.querySelector('.splash[data-tn3d]'), hj = cv.clientHeight; if (sp) { sp.style.setProperty('--bl-y', ((1 + st.bage.y) / 2 * hj - (hj - 128) / 2).toFixed(1) + 'px'); sp.style.setProperty('--bl-s', (st.bage.r * hj / 2 / ((hj + 128) * 0.1275)).toFixed(3)); } }; // introts boll glider hit innan den tonar bort (rena.css 13)
+    const mjuk5 = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * k * (k * (k * 6 - 15) + 10); }, RB = 0.0335;
     new IntersectionObserver((p) => { st.syns = p[p.length - 1].isIntersecting; }).observe(cv);
     const attr = (buf) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); } };
     function bild(nu) {
       if (!cv.isConnected || !st.syns || document.hidden) { setTimeout(() => requestAnimationFrame(bild), 350); return; }
-      requestAnimationFrame(bild); const idag = st.vy === 'idag'; if (sist && nu - sist < 200) { lang = lang * 0.95 + (nu - sist) * 0.05; if (++antal > 90 && lang > 26 && st.skala > 0.55) { st.skala -= 0.15; antal = 0; lang = 17; } } if (nu - sist < (idag && document.body.dataset.sida === 'idag' ? 0 : 31)) return; sist = nu; // filmen på Idag i full takt, bakom övriga flikar 30 bilder/s
-      const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) * st.skala, // minst dubbel täthet (4K-skärpa); st.skala sänks bara om datorn inte hinner med
+      requestAnimationFrame(bild); const idag = st.vy === 'idag'; const t = lugn ? 0 : tid(nu), full = idag && document.body.dataset.sida === 'idag'; if (full && !lugn && st.t1 !== null) vakta(nu); if (nu - sist < (full ? 0 : 31)) return; sist = nu; // filmen på Idag i full takt, bakom övriga flikar 30 bilder/s
+      const dpr = tathet(gl, 2.5, 1.75),
        w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (!w || !h) return;
       if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; ritad = ''; }
-      if (lugn) { const k = st.vy + W + 'x' + H; if (k === ritad) return; ritad = k; }
-      const t = lugn ? 0 : (nu - t0) / 1000; let kam, mal, dim = 1;
+      if (st.t1 === null && !document.querySelector('.splash')) st.t1 = t;
+      const u = lugn ? 99 : window.UPTennisBgTid ?? t - (st.t1 ?? t); if (idag && u > 1.95 && 'tnFilm' in document.body.dataset) delete document.body.dataset.tnFilm; if (idag && u <= 0.05) matBage();
+      if (lugn || (idag && st.t1 === null)) { const k = st.vy + W + 'x' + H + JSON.stringify(st.bage); if (k === ritad) return; ritad = k; } // bakom introt: en stillbild, så att introts slut får hela grafikkortet
+      let kam, mal, dim = 1, vand = 1;
       if (st.vy === 'kropp') { kam = [Math.sin(t * 0.16) * 0.9, MARK + 1.3 + Math.sin(t * 0.13) * 0.08, -5.6 + Math.sin(t * 0.09) * 0.55]; mal = [kam[0] * 0.25, MARK + 2.05, 9.4]; }
-      else { // Idag: bollen och racketen ligger på banan. Kameran börjar tätt på bollens tryck, glider ut över racketen och landar med arenan bakom
-        if (st.t1 === null && !document.querySelector('.splash')) st.t1 = t; const u = lugn ? 99 : t - (st.t1 ?? t), x = Math.min(1, Math.max(0, (u - 1.1) / 6.4)), a = x * x * x * (x * (x * 6 - 15) + 10); // mjukare än mjuk(): ingen märkbar start eller landning
-        // filmen: EN sammanhängande kamerarörelse utan klipp – en långsam båge runt bollen och racketen, som andas i avstånd och höjd
-        const fi = -Math.PI / 2 + 0.2 + 0.5 * Math.sin(u * 0.052 - 0.35), rr = 1.22 + 0.2 * Math.sin(u * 0.041 + 1.1), hh = 0.56 + 0.1 * Math.sin(u * 0.033 + 2.2), C = [P0[0] - 0.02, MARK, P0[2] + 0.12];
-        const borta = [C[0] + Math.cos(fi) * rr, MARK + hh, C[2] + Math.sin(fi) * rr], mB = [C[0] - Math.cos(fi) * 2.2, MARK - 0.08 + 0.04 * Math.sin(u * 0.047), C[2] - Math.sin(fi) * 2.2];
-        const nara = [BOLL[0] - 0.035 + 0.012 * Math.sin(u * 0.5), BOLL[1] + 0.078, BOLL[2] - 0.285 + 0.016 * Math.min(u, 3)], mN = [BOLL[0], BOLL[1] + 0.004, BOLL[2]];
-        kam = [0, 1, 2].map((i) => bland(nara[i], borta[i], a)); mal = [0, 1, 2].map((i) => bland(mN[i], mB[i], a)); dim = bland(1, 0.82, a); } // lutar ned: läktaren överst bakom loggan, banan dämpad bakom texten
+      else { // Idag, samma film som golfen: tätt på bollens tryck precis under bågen, sedan glider bollen ner till sin plats under knappen medan kameran backar i en båge
+        // så att racketen kommer in – och vaggar lugnt utan slut. Bollen hålls hela tiden på samma plats i bild (gir/lut räknas ur den).
+        const B = st.bage || { r: 0.32, y: -0.05, x: 0 }, ty = Math.tan(0.36), start = RB / Math.sin(Math.atan(B.r * ty)), a = mjuk5(0.7, 4.6, u), ned = mjuk5(0.6, 3.1, u), v = u * 0.16;
+        const avst = Math.exp(bland(Math.log(start), Math.log(1.08 + 0.05 * Math.sin(v * 0.71 + 1)), mjuk5(0.6, 3.8, u))), fi = Math.PI + a * (-0.02 + 0.13 * Math.sin(v)), hojd = bland(0.28, 0.43 + 0.03 * Math.sin(v * 0.53 + 2), a);
+        kam = [BOLL[0] + Math.sin(fi) * Math.cos(hojd) * avst, BOLL[1] + Math.sin(hojd) * avst, BOLL[2] + Math.cos(fi) * Math.cos(hojd) * avst];
+        const dx = BOLL[0] - kam[0], dy = BOLL[1] - kam[1], dz = BOLL[2] - kam[2], gir = Math.atan2(dx, dz) + Math.atan(bland(B.x, 0.5, a) * ty * W / H), lut = Math.atan2(dy, Math.hypot(dx, dz)) + Math.atan(bland(B.y, 0.66, ned) * ty);
+        mal = [kam[0] + Math.sin(gir) * Math.cos(lut), kam[1] + Math.sin(lut), kam[2] + Math.cos(gir) * Math.cos(lut)]; dim = bland(1, 0.86, a); vand = a; }
       gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.uniform1f(U.uDekal, 0); gl.uniform3fv(U.uBoll, idag ? BOLL : [0, 100, 0]);
       gl.uniformMatrix4fv(U.uVP, false, mul(persp(0.72, W / H, 0.03, 80), titta(kam, mal, [0, 1, 0]))); gl.uniform3fv(U.uCam, kam); gl.uniform1f(U.uDim, dim); gl.uniform1f(U.uTid, t);
       attr(bBuf); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); attr(gBuf); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); attr(vBuf); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       attr(dBuf); gl.uniform1f(U.uGlod, 0.3); gl.uniformMatrix4fv(U.uM, false, flytt(0, MARK + 5, 5.5)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);                      // dis med ljuskäglor framför läktaren
       gl.uniform1f(U.uGlod, 1); gl.uniformMatrix4fv(U.uM, false, flytt(kam[0] * 0.6, kam[1] + 0.3, kam[2] + 2.4)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);          // oskarpa partiklar nära kameran
       gl.uniform1f(U.uGlod, 0); gl.uniformMatrix4fv(U.uM, false, ident());
-      if (!cv.dataset.klar && (!idag || st.t1 !== null)) cv.dataset.klar = ''; // tonas in först när en riktig bild är ritad
+      if (!cv.dataset.klar) cv.dataset.klar = ''; // tonas in först när en riktig bild är ritad
       if (idag) { gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.uniform1f(U.uDekal, 1);
         gl.uniformMatrix4fv(U.uM, false, mul(flytt(P0[0] + 0.1, MARK + 0.016, P0[2] + 0.27), mul(rotY(0.42), rotX(Math.PI / 2))));
         attr(rBuf); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, rInd); gl.drawElements(gl.TRIANGLES, R.fast, gl.UNSIGNED_SHORT, 0); gl.depthMask(false); gl.drawElements(gl.TRIANGLES, R.ind.length - R.fast, gl.UNSIGNED_SHORT, R.fast * 2); gl.depthMask(true);
-        gl.uniformMatrix4fv(U.uM, false, mul(flytt(BOLL[0], BOLL[1], BOLL[2]), mul(rotY(-0.12), rotX(0.3)))); attr(kBuf); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, kInd); gl.drawElements(gl.TRIANGLES, K.ind.length, gl.UNSIGNED_SHORT, 0);
+        gl.uniformMatrix4fv(U.uM, false, mul(flytt(BOLL[0], BOLL[1], BOLL[2]), mul(rotY(bland(-0.16, -0.12, vand)), rotX(bland(0.14, 0.36, vand))))); attr(kBuf); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, kInd); gl.drawElements(gl.TRIANGLES, K.ind.length, gl.UNSIGNED_SHORT, 0);
         gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.uniformMatrix4fv(U.uM, false, ident()); }
     }
     requestAnimationFrame(bild); return st;
