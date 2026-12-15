@@ -70,7 +70,7 @@
     const obj = (nr, kropp) => { lagen[nr] = langd; skriv(nr + ' 0 obj\n'); kropp(); skriv('\nendobj\n'); };
     const B = 595.28, H = 841.89, n = sidor.length;
     const hex = (t) => 'FEFF' + Array.from(String(t)).map((c) => c.charCodeAt(0).toString(16).padStart(4, '0')).join('').toUpperCase();
-    skriv('%PDF-1.4\n');
+    skriv('%PDF-1.4\n'); skriv(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A])); // binärmarkören: läsare ska behandla filen som binär
     obj(1, () => skriv('<< /Type /Catalog /Pages 2 0 R >>'));
     obj(2, () => skriv('<< /Type /Pages /Count ' + n + ' /Kids [' + sidor.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + '] >>'));
     sidor.forEach((s, i) => {
@@ -110,8 +110,11 @@
     return { blob: byggPdf(sidor, titel), titel, sidor: sidor.length };
   }
   function ladda(blob, namn) {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = namn; document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+    // sparas som fil (octet-stream: webbläsaren ska ladda ner, inte försöka visa den i en flik) och adressen får leva
+    // så länge sidan är öppen – en webbläsare som öppnar filen från adressen i efterhand fick annars "kan inte visas"
+    const fil = new Blob([blob], { type: 'application/octet-stream' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(fil); a.download = namn; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.append(a); a.click(); setTimeout(() => a.remove(), 1000);
   }
   window.UPPdfNed = { skapa, ladda, byggPdf, ritaBlad, stilar, TATHET };
 })();
