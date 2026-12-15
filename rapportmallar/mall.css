@@ -529,3 +529,8 @@ dialog.gm .vk { width: auto !important; flex: none; padding: 0 14px !important; 
 @media (max-width: 600px) { .vk-ex a, .vk-ex button { position: relative; } .vk-ex a::after, .vk-ex button::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); } }
 /* telefon, kort version: Fullständig | Kort och Diagram | Avatar får en egen rad (stack förut ut till höger så att ⋯ inte gick att nå) */
 @media (max-width: 600px) { :is(body[data-ver="kort"], body.rg-sida) .verktyg { flex-wrap: wrap; height: auto; max-height: none; row-gap: 6px; } :is(body[data-ver="kort"], body.rg-sida) .verktyg > .vk-ex:not(.vk-bild) { flex: 0 1 auto; } :is(body[data-ver="kort"], body.rg-sida) .verktyg > .vk-mer { margin-left: auto; order: 3; } :is(body[data-ver="kort"], body.rg-sida) .verktyg > .vk-ver { order: 5; flex: 1 1 auto; } :is(body[data-ver="kort"], body.rg-sida) .verktyg > .vk-bild { order: 6; } :is(body[data-ver="kort"], body.rg-sida) .verktyg > .vk-seg { order: 4; } }
+
+/* Gör om gamla i webbläsaren (2026-12-15): granskningslistan under varje omgjord rapport */
+.gm-granska { margin-top: 4px; }
+.gm-granska summary { cursor: pointer; font-weight: 600; color: var(--teal); }
+.gm-granska ul { margin: 6px 0 0; padding-left: 16px; display: grid; gap: 2px; max-height: 160px; overflow: auto; }
