@@ -292,7 +292,7 @@ def up_sida1(S, U):
         s = under(va); U.satt('up.handstyrka.vanster', tal(s[4]) if s else None, K)
     n = S.hitta(r'^(M|K|F)\s+\d+\s*-\s*\d+')
     if n:
-        m = re.match(r'^(M|K|F)\s+(\d+)\s*-\s*(\d+)\s+<\s*([\d,]+)\s+([\d,]+)\s*-\s*([\d,]+)\s+>\s*([\d,]+)', n[4])
+        m = re.match(r'^(M|K|F)\s+(\d+)\s*-\s*(\d+)\s+<\s*([\d,]+)\s+([\d,]+)\s*-\s*([\d,]+)\s+>?\s*([\d,]+)', n[4])
         if m:
             kon = 'Män' if m.group(1) == 'M' else 'Kvinnor'
             U.satt('up.handstyrka.norm.grupp', f'{kon} {m.group(2)}–{m.group(3)} år', K)
@@ -330,7 +330,7 @@ def up_sida1(S, U):
 
     # syfte och bedömning: stycken i full bredd
     U.satt('syfte', S.stycke(r'^Testet har f(ö|o)r syfte'), K)
-    U.satt('bedomning', S.stycke(r'^(Man fann|Du har|Vi fann)'), K, 'testledarens egen text – läs igenom stavningen')
+    U.satt('bedomning', S.stycke(r'^(Man fann|Du har|Vi fann|Hej\b)'), K, 'testledarens egen text – läs igenom stavningen')
     t = [s for s in S.s if s[1] < 165 and s[0] > 120 and len(s[4]) > 12 and re.search(r'R(ö|o)rlighet|Styrka|Balans', s[4])]
     if t:
         U.satt('test.titel', ren(t[0][4]), K)
@@ -602,10 +602,11 @@ def las(fil):
         U = Utdata(fil, 'kinetikiq')
         kinetikiq(alltext, U)
         return efterarbeta(U)
-    forsta = doc[0].get_text() if len(doc) else ''
-    if re.search(r'dorsifex|dorsiflex', forsta, re.I) and re.search(r'Scale', forsta):
+    # UP-testets blad står oftast först, men sidorna kan ligga i annan ordning (t.ex. InBody först) – leta bland alla
+    upsida = next((p for p in doc if re.search(r'dorsifex|dorsiflex', p.get_text(), re.I) and re.search(r'Scale', p.get_text())), None)
+    if upsida is not None:
         U = Utdata(fil, 'up')
-        up_sida1(Sida(doc[0]), U)
+        up_sida1(Sida(upsida), U)
         ib = next((p for p in doc if re.search(r'InBody', p.get_text()) and re.search(r'Fettfri', p.get_text())), None)
         if ib:
             inbody(Sida(ib), U)
