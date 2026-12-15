@@ -72,8 +72,19 @@
 
   // de sex områdena: namn, mätare 0–4 och poängen (samma medel av betygen som spindeln)
   function omraden(K) {
+    let cmjVisas = false;
     const rader = K.a.omraden.map((o) => {
-      const har = R.arTal(o.poang); const p = har ? R.klam(o.poang / 4, 0, 1) * 100 : 0;
+      const har = R.arTal(o.poang); let p = har ? R.klam(o.poang / 4, 0, 1) * 100 : 0;
+      // Explosivitet: testet sätter inget betyg 1–4 på CMJ, så det finns ingen poäng att räkna medel av. Finns placeringen
+      // (procent i ålders- och könsgruppen) visas den i stället – det uppmätta värdet, inget påhittat betyg (2026-12-15,
+      // användaren: "explosivitet kommer inte med fast datan är där").
+      const cmj = !har && o.id === 'explosivitet' ? K.h('up.cmj.placering.v') : null;
+      if (R.arTal(cmj)) {
+        p = R.klam(cmj / 100, 0, 1) * 100; cmjVisas = true;
+        return `<li class="kv-omr ${K.an()}">${K.ik(o.ik)}<span class="kv-omr-namn">${R.esc(o.namn)}</span>
+        <span class="kv-matare" aria-hidden="true"><i style="--p:${p.toFixed(1)}%"></i><b></b><b></b><b></b></span>
+        <span class="kv-omr-p">${K.t('up.cmj.placering.v', { enh: '%' })}<small> CMJ</small></span></li>`;
+      }
       return `<li class="kv-omr ${K.an()}">${K.ik(o.ik)}<span class="kv-omr-namn">${R.esc(o.namn)}</span>
         <span class="kv-matare" aria-hidden="true"><i style="--p:${p.toFixed(1)}%"></i><b></b><b></b><b></b></span>
         <span class="kv-omr-p">${har ? R.tal(Math.round(o.poang * 10) / 10, 1) : '–'}<small> av 4</small></span></li>`;
@@ -81,7 +92,7 @@
     return `<section class="k kv-profil ${K.an()}">
       <div class="kv-profil-v">${R.kortBild === 'avatar' ? avatar(K) : `<div class="kv-spindel">${spindel(K)}</div>`}</div>
       <div class="kv-profil-h"><div class="et">Din profil</div><h2 class="kv-h">${R.kortBild === 'avatar' ? 'Kroppen och sex områden' : 'Sex områden, ett läge'}</h2><ul class="kv-omraden">${rader}</ul>
-        <p class="kv-not">Poängen är medel av testets betyg 1–4 per område. ${R.skala(K)}</p></div>
+        <p class="kv-not">Poängen är medel av testets betyg 1–4 per område.${cmjVisas ? ' Explosivitet: CMJ-placeringen i din grupp (testet ger inget betyg).' : ''} ${R.skala(K)}</p></div>
     </section>`;
   }
 
