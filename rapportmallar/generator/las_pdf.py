@@ -274,6 +274,10 @@ def up_sida1(S, U):
         s = under(oppna); U.satt('up.balans.ogonOppna.v', tal(s[4]) if s else None, K)
         s = under(stangda); U.satt('up.balans.ogonStangda.v', tal(s[4]) if s else None, K)
         s = under(svaj); U.satt('up.balans.svajindex.v', tal(s[4]) if s else None, K); U.satt('up.balans.svajindex.betyg', S.betyg(s) if s else None, K)
+    elif S.hitta(r'Balans p(å|a) ett ben'):
+        # en annan blankett: balans på ett ben med höger och vänster var för sig – mallarna har bara stående balans
+        # (ett värde), så inget av benen läggs där; det står i granskningen i stället för att gissas
+        U.d['saknas'].append('up.balans (rapporten har Balans på ett ben, höger och vänster – mallarna visar bara stående balans)')
     U.satt('up.balans.norm', S.stycke(r'svajindex mellan', x1=280, glapp=14, max_rader=3), K)
 
     # handstyrka
