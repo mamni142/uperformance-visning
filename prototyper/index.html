@@ -82,6 +82,7 @@ svg { display: block; }
 .funk b { font: inherit; } .funk small { display: none; }
 .funk-ikon { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--fi) 84%, #fff), var(--fi)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
 .funk-ikon .ik { width: 15px; height: 15px; } .funk span { display: inline-flex; align-items: center; gap: 8px; }
+.tanke-ikon { background: linear-gradient(180deg, color-mix(in srgb, var(--fi) 84%, #fff), var(--fi)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 5px 12px -6px rgba(0, 0, 0, .6); }
 .styr { display: grid; gap: 10px; }
 .seg { position: relative; display: flex; padding: 4px; border-radius: 99px; background: rgba(0, 0, 0, .22); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .14); }
 .seg button { position: relative; z-index: 1; flex: 1; min-height: 40px; padding: 0 6px; text-align: center; border-radius: 99px; font: 600 12.5px/1 var(--ios); color: var(--text-2); white-space: nowrap; transition: color .2s, transform .22s var(--fjader); }
@@ -223,9 +224,14 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
   .droppe { width: 124px; height: var(--vh, 78px); border-radius: 34px; transform: translateY(var(--y, 0)); }
   /* panelerna fylls helt: korten i Tanken bakom och rutorna i I appen delar på höjden, ingen tom yta i mitten */
   .tryck { display: none; } .panel h2 { color: rgba(255, 255, 255, .72); font-size: 13px; letter-spacing: 0; } .panel h1 + p { margin-bottom: 6px; }
-  .tanke { flex: 1 1 auto; grid-auto-rows: 1fr; gap: 8px; }
-  .tanke li, .tanke li + li { align-items: center; grid-template-columns: 42px minmax(0, 1fr); gap: 14px; padding: 10px 16px 10px 14px; border-radius: 20px; background: rgba(255, 255, 255, .055); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .08); }
-  .tanke-ikon { width: 42px; height: 42px; border-radius: 13px; } .tanke-ikon .ik { width: 22px; height: 22px; } .tanke b { font-size: 14.5px; } .tanke small { margin-top: 3px; color: rgba(255, 255, 255, .76); }
+  /* Tanken bakom: samma grupperade lista som I appen, större text när raderna är få */
+  .tanke { flex: 1 1 auto; grid-auto-rows: 1fr; gap: 0; padding: 4px 0; border-radius: 24px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .17), inset 0 1px 0 rgba(255, 255, 255, .1); --ti: 42px; --tb: 14.5px; --ts: 12.5px; }
+  .tanke[data-antal="4"] { --ti: 50px; --tb: 17px; --ts: 14px; } .tanke[data-antal="5"] { --ti: 46px; --tb: 15.5px; --ts: 13px; }
+  .tanke li, .tanke li + li { position: relative; align-items: center; grid-template-columns: var(--ti) minmax(0, 1fr); gap: 16px; padding: 8px 18px 8px 16px; border-radius: 20px; box-shadow: none; }
+  .tanke li + li::before { content: ""; position: absolute; top: 0; left: calc(var(--ti) + 32px); right: 16px; height: 1px; background: rgba(255, 255, 255, .1); }
+  .tanke li:hover { transform: none; background: rgba(255, 255, 255, .07); }
+  .tanke-ikon { width: var(--ti); height: var(--ti); border-radius: calc(var(--ti) * .29); } .tanke-ikon .ik { width: calc(var(--ti) * .56); height: calc(var(--ti) * .56); }
+  .tanke b { font-size: var(--tb); letter-spacing: -.01em; } .tanke small { margin-top: 4px; font-size: var(--ts); line-height: 1.42; color: rgba(255, 255, 255, .76); text-wrap: pretty; }
   /* I appen: EN grupperad lista i två spalter (som iOS Inställningar) med färgade symboler och hårfina linjer */
   .funk { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 0; padding: 4px 0; border-radius: 24px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .17), inset 0 1px 0 rgba(255, 255, 255, .1); }
   .funk span { position: relative; gap: 12px; min-width: 0; padding: 5px 10px 5px 14px; border-radius: 18px; background: none; box-shadow: none; }
@@ -323,6 +329,9 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
     [/vilotider|Rasten|Mikropaus/, 'klocka', 'orange'], [/Sömn/, 'mane', 'indigo'], [/Vätska|Blodsocker/, 'droppe', 'himmel'], [/^Blodtryck/, 'hjarta', 'rod'], [/^Vikt/, 'vag', 'lila'], [/KOL/, 'fraga', 'bla'], [/Syre|^Andning/, 'vind', 'himmel'], [/EKG|Pulszoner/, 'puls', 'rosa'], [/Avvikande/, 'info', 'orange'], [/insikt/, 'lampa', 'gul'],
     [/Skärmpaus/, 'oga', 'bla'], [/Gå-möte/, 'ga', 'gron'], [/Gården/, 'grund', 'gron'], [/Sitsanalys/, 'matare', 'lila'], [/dagbok/, 'bok', 'indigo'], [/Verktyg/, 'lager', 'gra'], [/Svingräkn/, 'om', 'lila']];
   const funkRad = (x) => { const f = FUNK.find(([r]) => r.test(x)) || [0, 'stjarna', 'gra'], [namn, under] = x.split(/: (.+)/); return `<span data-ikon="${f[0] ? f[1] : ''}"><i class="funk-ikon" style="--fi:${F[f[2]]}">${ik(I[f[1]])}</i><b>${namn}${under ? `<small>${under[0].toUpperCase() + under.slice(1)}</small>` : ''}</b></span>`; };
+  // Tanken bakom: samma iOS-färger, efter symbolen
+  const TANKE = { puls: 'rosa', skold: 'gron', las: 'gra', grund: 'indigo', trend: 'himmel', klocka: 'orange', skidor: 'bla', stjarna: 'gul', lager: 'lila', nal: 'rod', lastbil: 'bla', hjarta: 'rod', prat: 'gron', tva: 'himmel', kontor: 'bla', folk: 'bla', hast: 'orange', hinder: 'lila', kropp: 'mint', spel: 'lila' };
+  const tankeFarg = (d) => F[TANKE[(Object.entries(I).find(([, v]) => v === d) || [])[0]] || 'bla'];
   const GRUND = [I.lager, 'Egen design på samma grund'];
 
   /* Prototyperna. src = appen som laddas i telefonen, egen = prototypens egna visningssida, nivaer/flikar = det appen tar emot via postMessage. */
@@ -474,7 +483,7 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
       <h1 style="--n:1">${p.h}</h1><p style="--n:2">${p.p}</p>
       <div class="tryck"></div>
       <h2 style="--n:3">Tanken bakom</h2>
-      <ul class="tanke" style="--n:4">${p.tanke.map(([d, b, s]) => `<li><span class="tanke-ikon">${ik(d)}</span><div><b>${b}</b><small>${s}</small></div></li>`).join('')}</ul>`;
+      <ul class="tanke" data-antal="${p.tanke.length}" style="--n:4">${p.tanke.map(([d, b, s]) => `<li><span class="tanke-ikon" style="--fi:${tankeFarg(d)}">${ik(d)}</span><div><b>${b}</b><small>${s}</small></div></li>`).join('')}</ul>`;
     const bara = p.src + (p.src.includes('?') ? '&' : '?') + (p.id === 'ridsport' ? 'ram=1' : 'ensam');
     pH.innerHTML = `<h2 style="--n:0">I appen</h2>
       <div class="funk" style="--n:1">${p.funk.map(funkRad).join('')}</div>
@@ -502,8 +511,10 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
     // telefonen: tona ut, byt app, tona in när den har laddat (högst 6 s)
     if (!direkt && !lugn) { delete skarm.dataset.svep; void skarm.offsetWidth; skarm.dataset.svep = ''; $('.tel').animate([{ transform: 'rotateY(0) scale(1)' }, { transform: `rotateY(${P.indexOf(p) >= forra ? -8 : 8}deg) scale(.978)`, offset: .35 }, { transform: 'rotateY(0) scale(1)' }], { duration: 620, easing: 'cubic-bezier(.32,.72,0,1)' }); }
     forra = P.indexOf(p);
-    skarm.dataset.byter = ''; const klar = () => { clearTimeout(valj.t); if (nu === p) { delete skarm.dataset.byter; lasNiva(); } };
-    clearTimeout(valj.t0); valj.t0 = setTimeout(() => { f.addEventListener('load', () => setTimeout(klar, 60), { once: true }); f.src = p.src; valj.t = setTimeout(klar, 6000); }, direkt ? 0 : 190);
+    skarm.dataset.byter = ''; const klar = () => { clearTimeout(valj.t); if (nu === p) { delete skarm.dataset.byter; lasNiva(); varmUpp(); } };
+    // ridån går upp när bilden flyter (två jämna bilder i rad, högst 0,4 s extra), inte mitt i appens uppstart
+    const lugnt = () => { const t0 = performance.now(); let t = t0, ok = 0; const steg = (n) => { ok = n - t < 34 ? ok + 1 : 0; t = n; if (ok > 1 || n - t0 > 400) klar(); else requestAnimationFrame(steg); }; if (document.hidden) klar(); else requestAnimationFrame(steg); };
+    clearTimeout(valj.t0); valj.t0 = setTimeout(() => { f.addEventListener('load', () => setTimeout(lugnt, 40), { once: true }); f.src = p.src; valj.t = setTimeout(klar, 6000); }, direkt ? 0 : 190);
     $(`button[data-val="${p.id}"]`, val).scrollIntoView({ block: 'nearest', inline: 'center', behavior: lugn ? 'auto' : 'smooth' });
   }
 
@@ -531,15 +542,44 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
   val.addEventListener('click', () => { if ('auto' in r.dataset) auto(false); }, true);
   document.addEventListener('visibilitychange', () => r.toggleAttribute('data-dold', document.hidden));
   // telefonen lutar svagt efter pekaren – rak igen när pekaren är över telefonen (då ska man kunna trycka i lugn och ro)
-  if (matchMedia('(pointer: fine)').matches && !lugn) { addEventListener('pointermove', (e) => { if (innerWidth <= 1020) return; const b = ram.getBoundingClientRect(), over = e.clientX > b.left && e.clientX < b.right && e.clientY > b.top && e.clientY < b.bottom;
-      ram.style.setProperty('--ry', over ? '0deg' : ((e.clientX / innerWidth - .5) * 9).toFixed(2) + 'deg'); ram.style.setProperty('--rx', over ? '0deg' : ((.5 - e.clientY / innerHeight) * 5).toFixed(2) + 'deg'); }, { passive: true });
+  const finPek = matchMedia('(pointer: fine)').matches;
+  if (finPek && !lugn) {
     f.addEventListener('pointerenter', () => { ram.style.setProperty('--ry', '0deg'); ram.style.setProperty('--rx', '0deg'); }); }
   // ← → byter koncept när fokus inte står i telefonen
   addEventListener('keydown', (e) => { if (e.target.closest?.('input, textarea, select') || e.altKey || e.ctrlKey || e.metaKey) return; const i = P.indexOf(nu);
     const k = e.key.toLowerCase(), kv = { a: 'auto', z: 'fokus', f: 'hel', i: 'intro', l: 'lank' }[k]; if (kv) { e.preventDefault(); V[kv](); return; } if (/^[1-9]$/.test(k) && P[k - 1]) { valj(P[k - 1].id); return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); valj(P[(i + 1) % P.length].id); } else if (e.key === 'ArrowLeft') { e.preventDefault(); valj(P[(i + P.length - 1) % P.length].id); } });
-  // glasets ljus följer pekaren (bara mus)
-  if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', (e) => { $$('.gl').forEach((g) => { const b = g.getBoundingClientRect(), z = g.closest('.trio') ? (parseFloat(getComputedStyle(trio).zoom) || 1) * (parseFloat(getComputedStyle(g).zoom) || 1) : 1; g.style.setProperty('--mx', `${(e.clientX - b.left) / z}px`); g.style.setProperty('--my', `${(e.clientY - b.top) / z}px`); }); }, { passive: true });
+  // pekaren: telefonens lutning och glasets ljus – högst en gång per bild, först läses alla mått och sedan skrivs allt
+  let pek = null, pekVantar = false;
+  const pekSteg = () => { pekVantar = false; const x = pek.clientX, y = pek.clientY, zt = parseFloat(trio.style.getPropertyValue('--s')) || 1, zp = parseFloat(trio.style.getPropertyValue('--pf')) || 1, smal = innerWidth <= 1020;
+    const b = ram.getBoundingClientRect(), glas = $$('.gl').map((g) => [g, g.getBoundingClientRect()]).filter(([, m]) => x > m.left - 260 && x < m.right + 260 && y > m.top - 260 && y < m.bottom + 260);
+    for (const [g, m] of glas) { const z = !smal && g.closest('.trio') ? zt * zp : 1; g.style.setProperty('--mx', `${((x - m.left) / z).toFixed(1)}px`); g.style.setProperty('--my', `${((y - m.top) / z).toFixed(1)}px`); }
+    if (smal || lugn) return; const over = x > b.left && x < b.right && y > b.top && y < b.bottom;
+    ram.style.setProperty('--ry', over ? '0deg' : ((x / innerWidth - .5) * 9).toFixed(2) + 'deg'); ram.style.setProperty('--rx', over ? '0deg' : ((.5 - y / innerHeight) * 5).toFixed(2) + 'deg'); };
+  if (finPek) addEventListener('pointermove', (e) => { pek = e; if (!pekVantar) { pekVantar = true; requestAnimationFrame(pekSteg); } }, { passive: true });
+
+  /* Förberedelser i bakgrunden, medan man tittar på den första appen (en gång, bara på dator utan dataspar):
+     1. apparnas 3D-program (varm.json, byggs av _underlag/prototyper/bygg-varm.mjs) kompileras ett i taget utan att vänta in dem – webbläsaren
+        har dem sedan färdiga, så att golf, tennis och Spelarvyn inte fryser första gången;
+     2. apparnas filer hämtas till cachen (inte lokalt – där sparas inget). */
+  const paus = (ms) => new Promise((k) => setTimeout(k, ms));
+  async function varmUpp() {
+    if (varmUpp.kord || !finPek || navigator.connection?.saveData || location.search.includes('utanvarm')) return; varmUpp.kord = true; await paus(1500);
+    const gl = {}; try {
+      const { kallor, program } = await (await fetch('varm.json')).json();
+      for (const q of program) { const g = gl[q.v] ||= document.createElement('canvas').getContext(q.v === 2 ? 'webgl2' : 'webgl'), PS = g?.getExtension('KHR_parallel_shader_compile'); if (!PS) continue; // utan tillägget skulle det i stället frysa här
+        while (document.hidden || 'byter' in skarm.dataset) await paus(400);
+        q.e.forEach((n) => g.getExtension(n)); const pr = g.createProgram();
+        for (const [t, k] of [[g.VERTEX_SHADER, q.vs], [g.FRAGMENT_SHADER, q.fs]]) { const x = g.createShader(t); g.shaderSource(x, kallor[k]); g.compileShader(x); g.attachShader(pr, x); }
+        for (const [n, i] of Object.entries(q.a)) g.bindAttribLocation(pr, i, n); g.linkProgram(pr);
+        for (let i = 0; i < 160 && !g.getProgramParameter(pr, PS.COMPLETION_STATUS_KHR); i++) await paus(50);
+        await paus(60); }
+    } catch (e) { /* bara en förberedelse – apparna fungerar ändå */ }
+    Object.values(gl).forEach((g) => g?.getExtension('WEBGL_lose_context')?.loseContext()); r.dataset.varm = '';
+    if (/^(localhost|127\.|\[::1)/.test(location.host)) return;
+    const sett = new Set(); for (const p of P) { try { const bas = new URL(p.src, location.href), dok = new DOMParser().parseFromString(await (await fetch(bas)).text(), 'text/html');
+      for (const el of dok.querySelectorAll('script[src], link[rel="stylesheet"][href]')) { const u = new URL(el.getAttribute('src') || el.getAttribute('href'), bas); if (u.origin !== location.origin || sett.has(u.href)) continue; sett.add(u.href); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.href; document.head.append(l); await paus(40); } } catch (e) {} await paus(300); }
+  }
   addEventListener('resize', skala); addEventListener('hashchange', () => valj(location.hash.slice(1)));
   document.fonts?.ready.then(skala);
   valj(location.hash.slice(1) || 'uperformance', { direkt: true });
