@@ -17,13 +17,15 @@
     // mjuk snörök: en färdig rund gradient som skalas (ingen oskärpa per bild)
     const puff = document.createElement('canvas'); puff.width = puff.height = 64; { const p = puff.getContext('2d'); const l = p.createRadialGradient(32, 32, 0, 32, 32, 32);
       l.addColorStop(0, 'rgba(236,243,252,.9)'); l.addColorStop(.45, 'rgba(226,236,248,.45)'); l.addColorStop(1, 'rgba(220,232,246,0)'); p.fillStyle = l; p.fillRect(0, 0, 64, 64); }
+    const flinga = document.createElement('canvas'); flinga.width = flinga.height = 24; { const p = flinga.getContext('2d'); p.fillStyle = '#eef5ff'; p.beginPath(); p.arc(12, 12, 11, 0, 7); p.fill(); }
+    let granar = {}, monster = null; // granarna ritas en gång per skog och storlek
     const snoar = [], rok = [];
     // projektion: världen (x djup, y höjd, z längs vägen) → dukens pixlar
     const P = (x, y, z) => { const D = KAM + x; return [W / 2 + f * (z - .4) / D, H / 2 + f * (KH - y) / D - f * .2 / KAM]; };
     const zSkarm = (sx, D) => .4 + (sx - W / 2) * D / f; // vilket z en skärmkolumn visar på djupet D
 
     function storlek(w, h) {
-      W = w; H = h; f = (H / 2) / Math.tan(FOV / 2);
+      W = w; H = h; f = (H / 2) / Math.tan(FOV / 2); granar = {}; monster = null;
       // himlen målas en gång per storlek: natt, ljusare mot horisonten, stjärnor
       himmel = document.createElement('canvas'); himmel.width = W * 2; himmel.height = H * 2; const g = himmel.getContext('2d'); g.scale(2, 2);
       const gr = g.createLinearGradient(0, 0, 0, H * .62); gr.addColorStop(0, '#020817'); gr.addColorStop(.55, '#0a2144'); gr.addColorStop(1, '#27507f');
@@ -31,8 +33,8 @@
       for (let i = 0; i < 90; i++) { const x = slump(i) * W, y = slump(i + 500) * H * .5, r = slump(i + 900) * .9 + .25; g.globalAlpha = .35 + slump(i + 77) * .6; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
       g.globalAlpha = 1;
       // norrskenet: mjuka band som ritas en gång och sedan glider och andas
-      norr = document.createElement('canvas'); norr.width = W * 2; norr.height = Math.ceil(H * .6); const n = norr.getContext('2d');
-      n.filter = 'blur(7px)'; n.globalCompositeOperation = 'lighter';
+      norr = document.createElement('canvas'); norr.width = W * 2; norr.height = Math.ceil(H * .6); const skarpt = document.createElement('canvas'); skarpt.width = norr.width; skarpt.height = norr.height; const n = skarpt.getContext('2d');
+      n.globalCompositeOperation = 'lighter'; // ritas skarpt och görs oskarpt EN gång (förut per remsa – hundratals oskärpor gav ett ryck)
       for (const [bas, amp, farg, tjock] of [[H * .22, H * .07, '126,224,195', H * .16], [H * .14, H * .05, '120,170,255', H * .12]]) {
         for (let x = 0; x < W * 2; x += 3) {
           const y = bas + Math.sin(x / (W * .21)) * amp + Math.sin(x / (W * .07) + 1.3) * amp * .35;
@@ -40,6 +42,7 @@
           n.fillStyle = l; n.fillRect(x, y - tjock, 3, tjock * 1.25);
         }
       }
+      { const ng = norr.getContext('2d'); ng.filter = 'blur(7px)'; ng.drawImage(skarpt, 0, 0); }
       // asfaltens korn (en ruta som upprepas och glider med vägen)
       korn = document.createElement('canvas'); korn.width = 256; korn.height = 64; const k = korn.getContext('2d');
       for (let i = 0; i < 900; i++) { const a = slump(i + 3000); k.fillStyle = a > .5 ? `rgba(255,255,255,${(a - .5) * .12})` : `rgba(0,0,0,${a * .25})`; k.fillRect(slump(i + 4000) * 256, slump(i + 5000) * 64, 1 + slump(i) * 1.5, 1); }
@@ -74,10 +77,11 @@
     }
     function ritaSkog(g, D, steg, min, max, tathet, ljus, fro) {
       const yMark = P(D - KAM, 0, 0)[1]; const z0 = zSkarm(-40, D) + s, z1 = zSkarm(W + 40, D) + s;
+      const ref = f * max / D; let bildG = granar[fro]; if (!bildG) { bildG = granar[fro] = document.createElement('canvas'); const k = 3; bildG.width = Math.ceil(ref * .8 * k); bildG.height = Math.ceil(ref * 1.1 * k); const bg = bildG.getContext('2d'); bg.scale(k, k); gran(bg, ref * .4, ref * 1.05, ref, ljus); }
       for (let i = Math.floor(z0 / steg); i <= Math.ceil(z1 / steg); i++) {
         if (slump(i * 3.1 + fro) > tathet) continue;
         const zw = i * steg + (slump(i + fro * 9) - .5) * steg * .8; const x = P(D - KAM, 0, zw - s)[0];
-        gran(g, x, yMark + (slump(i + 70) - .5) * 2, f * (min + slump(i * 1.7 + fro) * (max - min)) / D, ljus);
+        const hp = f * (min + slump(i * 1.7 + fro) * (max - min)) / D, m = hp / ref; g.drawImage(bildG, x - ref * .4 * m, yMark + (slump(i + 70) - .5) * 2 - ref * 1.05 * m, bildG.width / 3 * m, bildG.height / 3 * m);
       }
     }
     function band(g, x0, x1, farg) { const a = P(x0, 0, 0)[1], b = P(x1, 0, 0)[1]; g.fillStyle = farg; g.fillRect(0, Math.min(a, b), W, Math.abs(b - a) + .5); }
@@ -121,7 +125,7 @@
       // vägen: asfalt med korn som glider, hjulspår, plogsträngar, vita linjer (mittlinjen 3 m streck / 9 m mellanrum)
       band(g, 5.9, 6.6, '#dbe6f2'); band(g, -2.2, 5.9, '#2b333d');
       const yA = P(5.9, 0, 0)[1], yB = P(-2.2, 0, 0)[1]; const vg = g.createLinearGradient(0, yA, 0, yB); vg.addColorStop(0, '#3a4552'); vg.addColorStop(1, '#262d36'); g.fillStyle = vg; g.fillRect(0, yA, W, yB - yA);
-      g.save(); g.beginPath(); g.rect(0, yA, W, yB - yA); g.clip(); const sk = f / (KAM + 1.8); g.fillStyle = g.createPattern(korn, 'repeat'); g.translate(-mod(s * sk, 256), yA); g.fillRect(0, 0, W + 256, yB - yA); g.restore();
+      g.save(); g.beginPath(); g.rect(0, yA, W, yB - yA); g.clip(); const sk = f / (KAM + 1.8); g.fillStyle = monster ||= g.createPattern(korn, 'repeat'); g.translate(-mod(s * sk, 256), yA); g.fillRect(0, 0, W + 256, yB - yA); g.restore();
       for (const x of [3.0, 4.6, -.95, .95]) band(g, x - .28, x + .28, 'rgba(10,14,20,.28)');
       for (const x of [3.8, 0]) band(g, x - .35, x + .35, 'rgba(200,215,232,.10)');
       linje(g, 5.5, .15, 'rgba(240,244,248,.85)'); linje(g, 1.85, .15, 'rgba(240,244,248,.9)', [3, 12]); linje(g, -1.85, .15, 'rgba(240,244,248,.9)');
@@ -149,7 +153,7 @@
       const ritaPartiklar = (gx, framfor) => {
         gx.fillStyle = '#eef5ff';
         for (const p of snoar) { if ((p.x < -1.35) !== framfor) continue; const D = KAM + p.x; const [px, py] = P(p.x, p.y, p.z); const r = Math.max(.6, f * .025 / D);
-          const ibeam = p.z > 7.4 && p.z < 24 && p.y < 2.2 && Math.abs(p.x) < 2 ? 1 : 0; gx.globalAlpha = Math.min(1, .35 + 9 / D) * (ibeam ? 1 : .75); gx.beginPath(); gx.arc(px, py, ibeam ? r * 1.3 : r, 0, 7); gx.fill(); }
+          const ibeam = p.z > 7.4 && p.z < 24 && p.y < 2.2 && Math.abs(p.x) < 2 ? 1 : 0; gx.globalAlpha = Math.min(1, .35 + 9 / D) * (ibeam ? 1 : .75); const rr = (ibeam ? r * 1.3 : r) * 12 / 11; gx.drawImage(flinga, px - rr, py - rr, rr * 2, rr * 2); }
         for (const p of rok) { if ((p.x < -1.35) !== framfor) continue; const D = KAM + p.x; const [px, py] = P(p.x, p.y, p.z); const k = p.liv / p.max; const r = f * (.12 + k * .6) / D;
           gx.globalAlpha = .5 * (1 - k) * (1 - k * .5); gx.drawImage(puff, px - r, py - r, r * 2, r * 2); }
         gx.globalAlpha = 1;
@@ -168,7 +172,7 @@
         for (let sx = 0; sx <= W + 6; sx += 6) { const D = KAM - 3.2; const zw = zSkarm(sx, D) + s; const hv = .18 + .12 * Math.sin(zw / 2.3) + .07 * Math.sin(zw / .9 + 1); q.lineTo(sx, P(-3.2, hv, 0)[1]); }
         q.lineTo(W, H); q.closePath(); const sv = q.createLinearGradient(0, yTop - 6, 0, H); sv.addColorStop(0, '#e9f1fa'); sv.addColorStop(1, '#a9bfd8'); q.fillStyle = sv; q.fill(); }
     }
-    return { rita };
+    return { rita, forbered(w, h) { if (w > 1 && h > 1 && (w !== W || h !== H)) storlek(w, h); } };
   }
   window.UPVagscen = { skapa };
 })();

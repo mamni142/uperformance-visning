@@ -82,3 +82,5 @@ body[data-hb-lage="aktiv"] .skarm.med-flikrad .jg-skiva-bage :is(.spar) { stroke
 /* skivan är rund – utan rundningen ritades glaset som en ljus fyrkant bakom ringen */
 body[data-hb-lage="aktiv"] .skarm.med-flikrad .jg-skiva { border-radius: 50% !important; }
 body[data-hb-lage="aktiv"] .skarm.med-flikrad .jg-skiva-karna::after { display: none; }
+/* allra minsta mobilerna (320 px): loggorna lite mindre så att märket Koncept ryms */
+@media (max-width: 350px) { .valkommen-topp .hb-lockup { zoom: .78; } }

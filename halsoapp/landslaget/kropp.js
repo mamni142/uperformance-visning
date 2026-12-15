@@ -589,14 +589,14 @@
     g.onsuccess = () => { const r = g.result; db.close(); klar(r && r.data instanceof Float32Array && r.index instanceof Uint32Array ? r : null); };
     g.onerror = () => { db.close(); klar(null); };
   });
-  const skrivCache = (nyckel, r) => idb((db, klar) => {
+  const skrivCache = (nyckel, r) => new Promise((k) => setTimeout(k, 6000)).then(() => idb((db, klar) => {
     const t = db.transaction('nat', 'readwrite'), st = t.objectStore('nat');
     // gamla versioner av samma form och upplösning tas bort (nyckeln börjar likadant)
     const del = nyckel.slice(0, nyckel.lastIndexOf(':') + 1);
     const c = st.openCursor();
     c.onsuccess = () => { const x = c.result; if (!x) { const { ms, cache, ...spar } = r; st.put(spar, nyckel); return; } if (String(x.key).startsWith(del) || !String(x.key).startsWith(`${NAT_VER}:`)) x.delete(); x.continue(); };
     t.oncomplete = () => { db.close(); klar(true); }; t.onerror = () => { db.close(); klar(null); };
-  });
+  }));
   const natFor = (K, h) => K.natCache[h] || (K.natCache[h] = (async () => {
     const t0 = performance.now();
     const nyckel = `${NAT_VER}:${K.form}:${h}:${hash(K.KARTA_KOD)}`;
@@ -1338,7 +1338,7 @@ void main(){
           lagerEt.append(knapp);
           const path = document.createElementNS(NS, 'path'), prick = document.createElementNS(NS, 'circle');
           prick.setAttribute('r', '2.6'); ledare.append(path, prick);
-          c = { el: knapp, path, prick, b: 0, h: 0, y: 0, x: 0, sida: '', synlig: false, skymd: false, rakna: i % 4, d: '' };
+          c = { el: knapp, path, prick, b: 0, h: 0, y: 0, x: 0, sida: '', synlig: false, skymd: false, rakna: i % 12, d: '' };
           chips.set(i, c);
         }
         c.el.querySelector('span').textContent = REGIONER[i].namn;
@@ -1346,7 +1346,7 @@ void main(){
         c.el.setAttribute('aria-label', `${REGIONER[i].namn}, ${textZ[i] != null ? text : `${nv} av 10`}`);
         c.el.style.setProperty('--kr-farg', rgb);
         c.path.style.setProperty('--kr-farg', rgb); c.prick.style.setProperty('--kr-farg', rgb);
-        c.b = 0;
+        c.b = c.matt = 0;
       }
     };
     const visaChip = (c, ja) => {
@@ -1361,10 +1361,10 @@ void main(){
       const smal = B < 480, max = smal ? 3 : 6, kant = smal ? 6 : 12;
       const kand = [];
       for (const [i, c] of chips) {
-        if (!c.b) { c.b = c.el.offsetWidth; c.h = c.el.offsetHeight; }
+        if (!c.b && (!c.matt || rutaNr % 20 === 0)) { c.matt = 1; c.b = c.el.offsetWidth; c.h = c.el.offsetHeight; } // dolda etiketter (0 px) mäts inte om i varje bild
         const a = K.ANK[i], sp = projicera(modell(a.p));
         const v = vander(i);
-        if ((rutaNr + c.rakna) % 4 === 0 || lugn) c.skymd = v > 0.05 && skymd(a.p);
+        if ((rutaNr + c.rakna) % 12 === 0 || lugn) c.skymd = v > 0.05 && skymd(a.p);
         const ok = natKlar && avsloj > a.p[1] + 0.02 && v > 0.08 && !c.skymd;
         kand.push({ i, c, sp, ok, prio: nivaMal[i] + (i === fokus.id ? 2 : 0) });
       }
@@ -1423,13 +1423,19 @@ void main(){
       for (let i = 0; i < antal; i++) { const info = gl.getActiveUniform(p, i); const namn = info.name.replace(/\[0\]$/, ''); u[namn] = gl.getUniformLocation(p, namn); }
       return { p, u };
     };
-    const laddaNat = (r) => {
+    const laddaKropp = (r) => {
       natData = r;
       natBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, natBuf); gl.bufferData(gl.ARRAY_BUFFER, r.data, gl.STATIC_DRAW);
       natInd = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, natInd); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, r.index, gl.STATIC_DRAW);
       natAntal = r.index.length; natTyp = r.index instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT;
+      return r; // golf och tennis: handen är knuten runt skaftet
+    };
+    const laddaKlader = (r) => {
       if (opts.tillbehor === 'landslaget') byggTillbehor(r);
     };
+    const laddaNat = (r) => { laddaKlader(laddaKropp(r)); };
+    // första laddningen i tre korta steg (kroppen, kläderna, visa) så att appens intro flyter – kroppen visas först när allt är klart
+    const laddaIBitar = (r0) => { const r = laddaKropp(r0); setTimeout(() => { if (forstord || !gl) return; laddaKlader(r); setTimeout(() => { if (forstord || !gl) return; natKlar = performance.now(); behov(); }, 24); }, 24); };
     let tbBuf = null, tbInd = null, tbAntal = 0, tbTex = null;
     function byggTillbehor(r) {
       try {
@@ -1714,7 +1720,7 @@ void main(){
     }
 
     /* storlek och synlighet */
-    const ro = new ResizeObserver(() => { if (utan3d) { reservRita(); return; } storlek(); for (const c of chips.values()) c.b = 0; behov(); });
+    const ro = new ResizeObserver(() => { if (utan3d) { reservRita(); return; } storlek(); for (const c of chips.values()) c.b = c.matt = 0; behov(); });
     ro.observe(el);
     const io = new IntersectionObserver(([p]) => { synligNu = p.isIntersecting; uppdateraKor(); if (synligNu) behov(); }, { rootMargin: '60px' });
     io.observe(el);
@@ -1738,7 +1744,7 @@ void main(){
         natFor(K, steg).then((r) => {
           if (forstord || !gl) return;
           if (r.index instanceof Uint32Array && !stora) { utan3d = true; reservRita(); return; }
-          laddaNat(r); natKlar = performance.now();
+          laddaIBitar(r);
           api.nat = { horn: r.horn, trianglar: r.index.length / 3, ms: Math.round(r.ms), webgl2: gl2, modell: false };
           behov();
         });
@@ -1750,8 +1756,8 @@ void main(){
         modellFor(o.kropp, niva).then((r) => {
           if (forstord || !gl) return;
           K.M = r; K.ANK = r.ank; K.MATT = r.matt;
-          storlek(); for (const c of chips.values()) c.b = 0;
-          laddaNat(r); natKlar = performance.now();
+          storlek(); for (const c of chips.values()) c.b = c.matt = 0;
+          laddaIBitar(r);
           api.nat = { horn: r.horn, trianglar: r.index.length / 3, ms: Math.round(r.ms), webgl2: gl2, modell: true, niva, cache: !!r.cache };
           if (fokus.id >= 0) api.markera(REGIONER[fokus.id].id);
           behov();

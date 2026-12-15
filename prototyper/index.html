@@ -197,7 +197,25 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
 .toast[data-syns] { opacity: 1; transform: none; }
 @media (max-width: 1320px) { .verktyg { right: 8px; } .verktyg button { width: 50px; height: 50px; } .verktyg button span { display: none; } }
 
-/* Smalare fönster: panelerna under telefonen, sidan rullar – telefonen behåller en och samma storlek för alla koncept */
+/* Tanken bakom: samma grupperade lista som I appen, större text när raderna är få */
+.tanke { flex: 1 1 auto; grid-auto-rows: 1fr; gap: 0; padding: 4px 0; border-radius: 24px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .17), inset 0 1px 0 rgba(255, 255, 255, .1); --ti: 42px; --tb: 14.5px; --ts: 12.5px; }
+.tanke[data-antal="4"] { --ti: 50px; --tb: 17px; --ts: 14px; } .tanke[data-antal="5"] { --ti: 46px; --tb: 15.5px; --ts: 13px; }
+.tanke li, .tanke li + li { position: relative; align-items: center; grid-template-columns: var(--ti) minmax(0, 1fr); gap: 16px; padding: 8px 18px 8px 16px; border-radius: 20px; box-shadow: none; }
+.tanke li + li::before { content: ""; position: absolute; top: 0; left: calc(var(--ti) + 32px); right: 16px; height: 1px; background: rgba(255, 255, 255, .1); }
+.tanke li:hover { transform: none; background: rgba(255, 255, 255, .07); }
+.tanke-ikon { width: var(--ti); height: var(--ti); border-radius: calc(var(--ti) * .29); } .tanke-ikon .ik { width: calc(var(--ti) * .56); height: calc(var(--ti) * .56); }
+.tanke b { font-size: var(--tb); letter-spacing: -.01em; } .tanke small { margin-top: 4px; font-size: var(--ts); line-height: 1.42; color: rgba(255, 255, 255, .76); text-wrap: pretty; }
+/* I appen: EN grupperad lista i två spalter (som iOS Inställningar) med färgade symboler och hårfina linjer */
+.funk { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 0; padding: 4px 0; border-radius: 24px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .17), inset 0 1px 0 rgba(255, 255, 255, .1); }
+.funk span { position: relative; gap: 12px; min-width: 0; padding: 5px 10px 5px 14px; border-radius: 18px; background: none; box-shadow: none; }
+.funk span:nth-child(n + 3)::before { content: ""; position: absolute; top: 0; left: 62px; right: 12px; height: 1px; background: rgba(255, 255, 255, .1); }
+.funk span:hover { transform: none; background: rgba(255, 255, 255, .07); } .funk span:hover .funk-ikon { transform: scale(1.08); }
+.funk-ikon { width: 36px; height: 36px; border-radius: 10.5px; transition: transform .35s var(--fjader); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 5px 12px -6px rgba(0, 0, 0, .6); } .funk-ikon .ik { width: 21px; height: 21px; }
+.funk b { min-width: 0; font: 600 13.5px/1.22 var(--ios); text-wrap: balance; } .funk small { display: block; margin-top: 2px; font: 400 11.5px/1.25 var(--ios); color: rgba(255, 255, 255, .72); text-wrap: wrap; }
+
+/* ---- Tre lägen efter skärmen (html[data-lay], väljs i skala()): tre = panel | telefon | panel (dator), tva = telefonen står kvar till vänster
+   och panelerna rullar bredvid (små datorfönster, surfplatta, liggande mobil), en = allt i en spalt (stående mobil) ---- */
+/* Smalare fönster: sidan rullar – telefonen behåller en och samma storlek för alla koncept */
 @media (max-width: 1020px) {
   html, body { height: auto; overflow: visible; } body { overflow-x: hidden; }
   .ring, .rakna, .verktyg { display: none; } .ram { transform: none; } .panel { animation: none !important; }
@@ -208,6 +226,9 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
   .ram { zoom: var(--s, 1); order: 1; } .panel[data-panel="v"] { order: 2; } .panel[data-panel="h"] { order: 3; }
   .panel { width: 100%; max-width: 520px; height: auto; border-radius: 30px; padding: 22px 20px; -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .07); }
   .tryck { display: none; } .panel h1 { font-size: 26px; } .piller { display: none; }
+  .panel h2 { font-size: 13px; letter-spacing: 0; color: rgba(255, 255, 255, .72); }
+  .funk { grid-auto-rows: minmax(54px, auto); } .tanke { grid-auto-rows: auto; } .tanke li, .tanke li + li { padding-top: 12px; padding-bottom: 12px; }
+  .val-inne { scroll-snap-type: x proximity; overscroll-behavior-x: contain; } .val button { scroll-snap-align: center; }
   .val { bottom: calc(12px + env(safe-area-inset-bottom)); }
   .val button { width: 84px; height: 56px; } .val button .val-namn, .val-grupp { display: none; } .droppe { width: 84px; height: 56px; } .val-logga { width: 68px; } .val button[data-ord] .val-logga { width: 74px; height: 30px; } .val button[data-ord] .val-logga img { width: 72px !important; } .val button[data-val="handelsbanken"] img, .val button[data-val="imaginecare"] img { width: 68px; }
 }
@@ -215,7 +236,7 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
    till höger, så telefonen får hela höjden. Panelerna tar bredden som blir över (--pw) och förstoras lika mycket för alla koncept (--pf). ---- */
 @media (min-width: 1021px) {
   .topp { height: 52px; } .piller { display: none; } .ring { top: calc(50% + 18px); }
-  .scen { inset: 52px 92px 14px 164px; }
+  .scen { inset: calc(52px * var(--vz, 1)) calc(92px * var(--vz, 1)) 14px calc(164px * var(--vz, 1)); } .val, .verktyg, .topp, .toast { zoom: var(--vz, 1); }
   .trio { grid-template-columns: var(--pw, 380px) 426px var(--pw, 380px); }
   .panel { zoom: var(--pf, 1); width: calc(var(--pw, 380px) / var(--pf, 1)); height: calc(898px / var(--pf, 1)); }
   .val { left: 20px; right: auto; bottom: auto; top: calc(50% + 18px); translate: 0 -50%; flex-direction: column; border-radius: 40px; padding: 6px; max-width: none; animation-name: sida-v; }
@@ -224,21 +245,6 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
   .droppe { width: 124px; height: var(--vh, 78px); border-radius: 34px; transform: translateY(var(--y, 0)); }
   /* panelerna fylls helt: korten i Tanken bakom och rutorna i I appen delar på höjden, ingen tom yta i mitten */
   .tryck { display: none; } .panel h2 { color: rgba(255, 255, 255, .72); font-size: 13px; letter-spacing: 0; } .panel h1 + p { margin-bottom: 6px; }
-  /* Tanken bakom: samma grupperade lista som I appen, större text när raderna är få */
-  .tanke { flex: 1 1 auto; grid-auto-rows: 1fr; gap: 0; padding: 4px 0; border-radius: 24px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .17), inset 0 1px 0 rgba(255, 255, 255, .1); --ti: 42px; --tb: 14.5px; --ts: 12.5px; }
-  .tanke[data-antal="4"] { --ti: 50px; --tb: 17px; --ts: 14px; } .tanke[data-antal="5"] { --ti: 46px; --tb: 15.5px; --ts: 13px; }
-  .tanke li, .tanke li + li { position: relative; align-items: center; grid-template-columns: var(--ti) minmax(0, 1fr); gap: 16px; padding: 8px 18px 8px 16px; border-radius: 20px; box-shadow: none; }
-  .tanke li + li::before { content: ""; position: absolute; top: 0; left: calc(var(--ti) + 32px); right: 16px; height: 1px; background: rgba(255, 255, 255, .1); }
-  .tanke li:hover { transform: none; background: rgba(255, 255, 255, .07); }
-  .tanke-ikon { width: var(--ti); height: var(--ti); border-radius: calc(var(--ti) * .29); } .tanke-ikon .ik { width: calc(var(--ti) * .56); height: calc(var(--ti) * .56); }
-  .tanke b { font-size: var(--tb); letter-spacing: -.01em; } .tanke small { margin-top: 4px; font-size: var(--ts); line-height: 1.42; color: rgba(255, 255, 255, .76); text-wrap: pretty; }
-  /* I appen: EN grupperad lista i två spalter (som iOS Inställningar) med färgade symboler och hårfina linjer */
-  .funk { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 0; padding: 4px 0; border-radius: 24px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .17), inset 0 1px 0 rgba(255, 255, 255, .1); }
-  .funk span { position: relative; gap: 12px; min-width: 0; padding: 5px 10px 5px 14px; border-radius: 18px; background: none; box-shadow: none; }
-  .funk span:nth-child(n + 3)::before { content: ""; position: absolute; top: 0; left: 62px; right: 12px; height: 1px; background: rgba(255, 255, 255, .1); }
-  .funk span:hover { transform: none; background: rgba(255, 255, 255, .07); } .funk span:hover .funk-ikon { transform: scale(1.08); }
-  .funk-ikon { width: 36px; height: 36px; border-radius: 10.5px; transition: transform .35s var(--fjader); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 5px 12px -6px rgba(0, 0, 0, .6); } .funk-ikon .ik { width: 21px; height: 21px; }
-  .funk b { min-width: 0; font: 600 13.5px/1.22 var(--ios); text-wrap: balance; } .funk small { display: block; margin-top: 2px; font: 400 11.5px/1.25 var(--ios); color: rgba(255, 255, 255, .72); text-wrap: wrap; }
   .not { color: rgba(255, 255, 255, .68); }
   /* väljaren i tre grupper med små rubriker och hårfina linjer; alla loggor i samma ruta, full färg */
   .val-inne { gap: 0; } .val-grupp { display: block; height: 22px; margin-top: 4px; padding-top: 7px; box-sizing: border-box; text-align: center; font: 600 10.5px/1 var(--ios); color: rgba(255, 255, 255, .62); }
@@ -251,6 +257,58 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
   .toast { bottom: 26px; }
   html[data-fokus] .scen { top: 10px; }
 }
+@media (max-width: 480px) {
+  .panel { padding: 20px 14px; } .panel > :not(.tanke):not(.funk):not(.styr) { margin-left: 6px; margin-right: 6px; }
+  .tanke, .tanke[data-antal] { --ti: 40px; --tb: 15px; --ts: 13px; } .tanke li, .tanke li + li { gap: 13px; padding-left: 13px; padding-right: 12px; } .tanke li + li::before { left: calc(var(--ti) + 26px); }
+  .funk span { gap: 9px; padding: 5px 6px 5px 10px; } .funk-ikon { width: 30px; height: 30px; border-radius: 9px; } .funk-ikon .ik { width: 18px; height: 18px; } .funk b { font-size: 13px; overflow-wrap: anywhere; } .funk span:nth-child(n + 3)::before { left: 49px; right: 6px; }
+}
+@media (max-width: 350px) { .funk { grid-template-columns: 1fr; } .funk span:nth-child(2)::before { content: ""; position: absolute; top: 0; left: 49px; right: 6px; height: 1px; background: rgba(255, 255, 255, .1); } .knapprad { grid-template-columns: 1fr; } .seg button { font-size: 11px; padding: 0 2px; } }
+/* låga mobiler: smalare topprad och väljare, så att telefonen får platsen */
+@media (max-width: 1020px) {
+  .scen { padding-top: 6px; }
+  html[data-kort] .topp { height: 42px; } html[data-kort] .topp svg.logga { height: 24px; }
+  html[data-kort] .val { bottom: calc(8px + env(safe-area-inset-bottom)); } html[data-kort] .val button, html[data-kort] .droppe { height: 46px; } html[data-kort] .val .val-logga { height: 30px; }
+  html[data-lagt] .topp { display: none; } html[data-lagt] .scen { padding: 8px max(14px, env(safe-area-inset-right)) 84px max(14px, env(safe-area-inset-left)); }
+  html[data-lagt] .val { translate: none; left: calc(max(14px, env(safe-area-inset-left)) + var(--tel-b, 170px) + 20px); right: max(14px, env(safe-area-inset-right)); max-width: none; width: auto; } html[data-lagt] .val-inne { flex: 1; min-width: 0; }
+}
+/* Innehållet tonar ut innan det når menyn – ingen text syns bakom eller under den */
+.val-sloja { display: none; }
+@media (max-width: 1020px) {
+  .val-sloja { display: block; position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; height: calc(var(--val-h, 88px) + 34px); pointer-events: none; background: linear-gradient(to top, #070e16 calc(100% - 44px), rgba(7, 14, 22, .72) calc(100% - 24px), transparent); }
+  html[data-lay="en"] .val-sloja { height: calc(var(--val-h, 88px) + 8px); background: linear-gradient(to top, #070e16 calc(100% - 22px), transparent); }
+  html[data-lagt] .val-sloja { left: calc(max(14px, env(safe-area-inset-left)) + var(--tel-b, 170px) + 8px); }
+  html[data-bara-appen] .val-sloja { display: none; }
+}
+/* Raden går att dra i sidled: kanterna tonar ut där det finns mer, och en glaspil gungar ditåt (tryck = bläddra) */
+.val .val-pil { display: none; }
+@media (max-width: 1020px) {
+  .val-inne { --tv: 0px; --th: 0px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--tv), #000 calc(100% - var(--th)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--tv), #000 calc(100% - var(--th)), transparent); }
+  .val[data-mer-v] .val-inne { --tv: 54px; } .val[data-mer-h] .val-inne { --th: 54px; }
+  .val .val-pil { position: absolute; z-index: 2; top: 0; bottom: 0; width: 46px; height: auto !important; display: grid; place-items: center; border-radius: 99px; color: #fff; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+  .val .val-pil[data-pil="-1"] { left: 2px; --ryck: -4px; } .val .val-pil[data-pil="1"] { right: 2px; --ryck: 4px; }
+  .val[data-mer-v] .val-pil[data-pil="-1"], .val[data-mer-h] .val-pil[data-pil="1"] { opacity: 1; visibility: visible; }
+  .val-pil svg { width: 28px; height: 28px; box-sizing: border-box; padding: 5px; border-radius: 50%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), 0 2px 8px rgba(0, 0, 0, .3); animation: pil-ryck 1.8s ease-in-out infinite; }
+  .val[data-dragen] .val-pil svg { animation: none; }
+}
+@keyframes pil-ryck { 0%, 55%, 100% { transform: none; } 75% { transform: translateX(var(--ryck)); } }
+/* Bara appen: telefonen ensam i fönstret */
+html[data-bara-appen] :is(.val, .verktyg, .topp, .panel, .ring) { display: none !important; } html[data-bara-appen] .scen { position: fixed; inset: 10px 0 !important; padding: 0; display: flex !important; } html[data-bara-appen] .trio { grid-template-columns: auto !important; width: auto; }
+/* två spalter */
+html[data-lay="tva"] .trio { display: grid; grid-template-columns: auto minmax(0, 1fr); justify-items: stretch; align-items: start; gap: 20px; width: 100%; max-width: 1120px; height: auto; margin: 0 auto; zoom: 1; }
+html[data-lay="tva"] .ram { grid-column: 1; grid-row: 1 / 3; order: 0; zoom: var(--s, 1); transform: none; }
+html[data-lay="tva"][data-klister] .ram { position: sticky; top: var(--klister, 0px); }
+html[data-lay="tva"] .panel { grid-column: 2; order: 0; zoom: 1; width: 100%; max-width: none; height: auto; border-radius: 30px; padding: 24px 22px; }
+html[data-lay="tva"] .panel[data-panel="v"] { grid-row: 1; } html[data-lay="tva"] .panel[data-panel="h"] { grid-row: 2; }
+html[data-lay="tva"] .tanke, html[data-lay="tva"] .tanke[data-antal] { --ti: 42px; --tb: 15.5px; --ts: 13.5px; grid-auto-rows: auto; } html[data-lay="tva"] .tanke li { padding-top: 12px; padding-bottom: 12px; }
+html[data-lay="tva"] .funk { grid-auto-rows: minmax(54px, auto); }
+@media (max-width: 860px) { html[data-lay="tva"] .funk { grid-template-columns: 1fr; } html[data-lay="tva"] .funk span + span::before { content: ""; position: absolute; top: 0; left: 62px; right: 12px; height: 1px; background: rgba(255, 255, 255, .1); } }
+@media (min-width: 1021px) { html[data-lay="tva"] .scen { display: block; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; padding: 4px 0 12px; } html[data-lay="tva"] .scen::-webkit-scrollbar { display: none; }
+  html[data-lay="tva"] .panel { background: rgba(255, 255, 255, .075); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* tre spalter på låga skärmar: tätare luft i stället för mindre text */
+html[data-lay="tre"][data-tat] .panel { padding: 20px 20px 18px; gap: 11px; border-radius: 34px; } html[data-lay="tre"][data-tat] .panel h1 { font-size: 25px; } html[data-lay="tre"][data-tat] .panel > p { font-size: 13.5px; line-height: 1.4; } html[data-lay="tre"][data-tat] .panel h1 + p { margin-bottom: 0; }
+html[data-lay="tre"][data-tat] .tanke { --ti: 36px; --tb: 14px; --ts: 12.5px; } html[data-lay="tre"][data-tat] .tanke[data-antal="4"] { --ti: 40px; --tb: 15px; --ts: 13px; } html[data-lay="tre"][data-tat] .tanke li { padding: 3px 12px; gap: 13px; } html[data-lay="tre"][data-tat] .tanke small { margin-top: 1px; line-height: 1.32; } html[data-lay="tre"][data-tat] .tanke li + li::before { left: calc(var(--ti) + 25px); }
+html[data-lay="tre"][data-tat] .funk span { padding: 2px 8px 2px 11px; gap: 10px; } html[data-lay="tre"][data-tat] .funk-ikon { width: 30px; height: 30px; border-radius: 9px; } html[data-lay="tre"][data-tat] .funk-ikon .ik { width: 18px; height: 18px; } html[data-lay="tre"][data-tat] .funk span:nth-child(n + 3)::before { left: 51px; }
+html[data-lay="tre"][data-tat] .styr { gap: 7px; } html[data-lay="tre"][data-tat] .seg button { min-height: 32px; } html[data-lay="tre"][data-tat] .rund { min-height: 36px; } html[data-lay="tre"][data-tat] .not { line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 </style>
 </head>
@@ -288,7 +346,8 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
   </div>
 </main>
 
-<nav class="val gl" aria-label="Välj prototyp"><div class="val-inne"><i class="droppe" aria-hidden="true"></i></div></nav>
+<div class="val-sloja" aria-hidden="true"></div>
+<nav class="val gl" aria-label="Välj prototyp"><div class="val-inne"><i class="droppe" aria-hidden="true"></i></div><button type="button" class="val-pil" data-pil="-1" aria-label="Fler prototyper åt vänster" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" class="val-pil" data-pil="1" aria-label="Fler prototyper åt höger" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></nav>
 
 <aside class="verktyg gl" aria-label="Verktyg">
   <button type="button" data-v="auto" aria-pressed="false" title="Visa koncepten ett i taget (A)"><svg class="autoring" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14"/></svg><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>Autovisa</span><kbd>A</kbd></button>
@@ -337,7 +396,7 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
   /* Prototyperna. src = appen som laddas i telefonen, egen = prototypens egna visningssida, nivaer/flikar = det appen tar emot via postMessage. */
   const P = [
     { id: 'uperformance', namn: 'Uperformance', kort: 'Hälsoappen – motionär och elit', k: '#22a587', k2: '#a7d2ff', ikon: I.u,
-      src: '../halsoapp/app.html?v=148', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Grunden · prototyp',
+      src: '../halsoapp/app.html?v=150', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Grunden · prototyp',
       h: 'Hälsoappen – <em>din kropp, dina värden</em>, nästa steg.',
       p: 'En app som följer dig före, under och efter testdagen – med ett upplägg för motionärer och ett för elit.',
       not: 'Prototyp med exempeldata – inga riktiga personuppgifter.',
@@ -349,7 +408,7 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
         [I.trend, 'Din baslinje, inte genomsnittet', 'Varje test jämförs med dina egna värden och normvärden för ålder och kön.'],
         [I.klocka, 'Belastning och tillgänglighet över tid', 'Skaderegister med varning efter 14 dagar och akut:kronisk belastning.']] },
     { id: 'landslaget', logga: '../halsoapp/partner/skiteam/ski-team-sweden-xc.png', namn: 'Längdlandslaget', kort: 'Hela säsongen i en app', k: '#1f6fd0', k2: '#f2c230', ikon: I.skidor,
-      src: '../halsoapp/landslaget/app.html?v=1', egen: '../halsoapp/index.html?pres=landslaget', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · skidor',
+      src: '../halsoapp/landslaget/app.html?v=3', egen: '../halsoapp/index.html?pres=landslaget', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · skidor',
       h: 'Längdlandslaget – <em>hela säsongen</em> i en app.',
       p: 'Ett koncept av Uperformance: samma hälsoapp, med landslagets färger, partner och funktioner för längdåkare – från höstens rullskidor till Vasaloppet.',
       not: 'Koncept – inte en officiell app från Svenska Skidförbundet. Exempeldata.',
@@ -360,8 +419,8 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
         [I.las, 'Hälsodata hålls isär från medicinsk data', 'Medicinska värden ses bara av medicinsk personal.'],
         [I.stjarna, 'Partnerna syns där åkaren är', 'Loggorna i kartan och belöningar längs Vasaloppet – exempel som bestäms med partnerna.'],
         [...GRUND, 'Samma app som Uperformance – landslagets färger, rörelser och funktioner ovanpå.']] },
-    { id: 'scania', logga: '../halsoapp/partner/scania/scania-symbol.svg', namn: 'Scania × Längdlandslaget', kortnamn: 'Scania', kort: 'Förarhälsa för chaufförer', k: '#0f4a9c', k2: '#f2c230', ikon: I.lastbil,
-      src: '../halsoapp/app.html?v=148&tema=scania', egen: '../halsoapp/index.html?pres=scania', nivaer: [['motionar', 'Lokalt'], ['elit', 'Fjärrtrafik']], tagg: 'Koncept · förarhälsa',
+    { id: 'scania', vanta: 'canvas[data-sc-buss]', logga: '../halsoapp/partner/scania/scania-symbol.svg', namn: 'Scania × Längdlandslaget', kortnamn: 'Scania', kort: 'Förarhälsa för chaufförer', k: '#0f4a9c', k2: '#f2c230', ikon: I.lastbil,
+      src: '../halsoapp/app.html?v=150&tema=scania', egen: '../halsoapp/index.html?pres=scania', nivaer: [['motionar', 'Lokalt'], ['elit', 'Fjärrtrafik']], tagg: 'Koncept · förarhälsa',
       h: 'Scania Förarhälsa – <em>från landslaget</em> till Scanias förare.',
       p: 'Ett konceptförslag från Ski Team Sweden till Scania, byggt av Uperformance. Landslagets sätt att tänka kring belastning, rörlighet och återhämtning – anpassat till förarens arbetsdag.',
       not: 'Koncept – inte en officiell app från Scania eller Svenska Skidförbundet. Exempeldata och en exempelrutt.',
@@ -372,7 +431,7 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
         [I.skold, 'Ingen diagnos', 'Allmänna råd för rygg, nacke och axlar. Har föraren ont hänvisar appen till vården.'],
         [I.tva, 'Två koncept, en grund', 'Längdlandslagets egen app och Scanias förarhälsa bygger på samma plattform från Uperformance.']] },
     { id: 'imaginecare', logga: '../halsoapp/partner/imaginecare/imaginecare-vit.svg', namn: 'ImagineCare', kort: 'Vården hemma', k: '#2b9c84', k2: '#8fd9c8', ikon: I.hjarta,
-      src: '../halsoapp/app.html?v=148&tema=imaginecare', nivaer: [['motionar', 'Mät hemma'], ['elit', 'Vård i hemmet']], tagg: 'Koncept · vård',
+      src: '../halsoapp/app.html?v=150&tema=imaginecare', nivaer: [['motionar', 'Mät hemma'], ['elit', 'Vård i hemmet']], tagg: 'Koncept · vård',
       h: 'ImagineCare – <em>vården hemma</em>, tryggt och enkelt.',
       p: 'Ett koncept av Uperformance: samma app, med ImagineCares färger och upplägg för egenmonitorering och distansmonitorering – patienten mäter hemma och vården följer värdena.',
       not: 'Koncept – inte en officiell app från ImagineCare. Exempeldata, inga riktiga personuppgifter.',
@@ -384,7 +443,7 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
         [I.las, 'Data hos vården', 'Mätningarna delas bara med vårdgivaren – i en riktig tjänst krävs inloggning med BankID.'],
         [...GRUND, 'Samma app som Uperformance – ImagineCares färger och vårdens funktioner ovanpå.']] },
     { id: 'handelsbanken', logga: '../handelsbanken/partner/handelsbanken/handelsbanken-vit.svg', namn: 'Handelsbanken', kort: 'Friskvård för medarbetare', k: '#005fa5', k2: '#3cadff', ikon: I.kontor,
-      src: '../handelsbanken/app.html?v=179', egen: '../handelsbanken/index.html', nivaer: [['motionar', 'Bas'], ['elit', 'Aktiv']],
+      src: '../handelsbanken/app.html?v=181', egen: '../handelsbanken/index.html', nivaer: [['motionar', 'Bas'], ['elit', 'Aktiv']],
       flikar: [['idag', 'Idag'], ['kropp', 'Kropp'], ['screening', 'Hälsokoll'], ['jag', 'Jag']], tagg: 'Koncept · arbetsplatsen',
       h: 'Friskvård för <em>bankens medarbetare.</em>',
       p: 'En hälsoapp för dig som arbetar på kontoret eller är ute hos kunder – pauser i skärmarbetet, återhämtning, sömn och rörelse, och en utmaning ihop med ditt kontor. Byggd av Uperformance på deras hälsoapp.',
@@ -395,7 +454,7 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
         [I.las, 'Ingen ser dina data', 'Arbetsgivaren får bara en anonym sammanställning (minst 5 svar).'],
         [I.kropp, 'Kroppen och Hälsokollen', 'Nacke, axlar, rygg och musarm – och stationerna på hälsokollen. Ingen diagnos.']] },
     { id: 'ridsport', logga: '../ridsport/partner/svrf/svrf-marke.svg', namn: 'Ridsport', kort: 'Ryttaren och hästen', k: '#1f7a5c', k2: '#e0b45a', ikon: I.hast,
-      src: '../ridsport/app.html?v=37', egen: '../ridsport/index.html',
+      src: '../ridsport/app.html?v=39', egen: '../ridsport/index.html',
       flikar: [['stall', 'Gården'], ['kropp', 'Kropp'], ['hopp', 'Hoppa'], ['screening', 'Screening'], ['jag', 'Jag']], tagg: 'Koncept · ridsport',
       h: 'Uperformance × Ridsport – <em>ryttaren och hästen</em> i samma app.',
       p: 'Hälsoappens struktur byggd för ryttare: skador inom ridsport på människokroppen, screening, verktyg för dig och hästen – och ett hoppspel i arkadstil.',
@@ -407,7 +466,7 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
         [I.hinder, 'Spelet håller kvar', 'Hästhoppning i 32-bitarsstil: poäng låser upp belöningar. Sponsorerna och koderna är exempel.'],
         [...GRUND, 'Hälsoappens struktur – med ridsportens färger, stallfilmen och egna verktyg ovanpå.']] },
     { id: 'spelarvy', logga: '../spelare/partner/ifk/ifk-goteborg.png', namn: 'Spelarvyn', kort: 'Hälsoutveckling för spelare', k: '#3aa9c9', k2: '#7ee0c3', ikon: I.trend,
-      src: '../spelare/app.html?v=12', flikar: [['oversikt', 'Översikt'], ['kropp', 'Kropp'], ['profil', 'Profil'], ['matningar', 'Mätningar']], tagg: 'Prototyp · spelare',
+      src: '../spelare/app.html?v=14', flikar: [['oversikt', 'Översikt'], ['kropp', 'Kropp'], ['profil', 'Profil'], ['matningar', 'Mätningar']], tagg: 'Prototyp · spelare',
       h: 'Spelarvyn – <em>hälsoutvecklingen</em> för en spelare.',
       p: 'Spelarens hälsoutveckling i en app: 3D-spelare med riskområden, Dale Reese Index, spelarprofil och mätområden – jämfört med säsong, benchmark och individuell tillväxt.',
       not: 'Koncept av Uperformance – inte en officiell app från IFK Göteborg. Tröjan är Gustav Svenssons nr 13; alla värden är exempeldata, inte hans. Ingen diagnos.',
@@ -417,7 +476,7 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
         [I.puls, 'P50 som måttstock', 'Varje del jämförs med medianen i jämförelsegruppen – och räknas om för försäsong, säsong och off-season.'],
         [I.skold, 'Ingen diagnos', 'Kliniska värden bedöms av medicinsk personal. Appen visar läget och vad som ska följas upp.']] },
     { id: 'tennis', namn: 'Tennislandslaget', kort: 'Tennis', k: '#2a3fd6', k2: '#f5d000', ikon: I.trend, logga: '../tennis/partner/svtf/svtf-marke.png',
-      src: '../tennis/app.html?v=59', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · tennis',
+      src: '../tennis/app.html?v=61', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · tennis',
       h: 'Uperformance × <em>Tennislandslaget</em>.',
       p: 'Ett koncept av Uperformance: samma hälsoapp som längdlandslagets, byggd om för tennis – spelaren i blågult med racket, slagarmen i fokus och nedräkning till Davis Cup.',
       not: 'Koncept av Uperformance – inte en officiell app från Svenska Tennisförbundet. Exempeldata. Ingen diagnos.',
@@ -427,7 +486,7 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
         [I.puls, 'Samma grund som de andra', 'Dagsform, belastning, schema, screening och verktyg är desamma som i längdlandslagets app.'],
         [I.skold, 'Ingen diagnos', 'Appen visar läget och vad som ska följas upp. Besvär hänvisas till medicinsk personal.']] },
     { id: 'golf', namn: 'Golflandslaget', kort: 'Golf', k: '#0f6ba8', k2: '#ffcc00', ikon: I.trend, logga: '../golf/partner/sgf/sgf-marke.svg',
-      src: '../golf/app.html?v=36', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · golf',
+      src: '../golf/app.html?v=38', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · golf',
       h: 'Uperformance × <em>Golflandslaget</em>.',
       p: 'Ett koncept av Uperformance: samma hälsoapp, byggd om för golf – svingen i fokus, ländrygg och handleder under uppsikt och nedräkning till lag-EM.',
       not: 'Koncept av Uperformance – inte en officiell app från Svenska Golfförbundet. Exempeldata. Ingen diagnos.',
@@ -453,20 +512,46 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
   // EN skala för hela trion (dator) – samma för alla koncept. Smalt fönster: bara telefonen skalas efter bredden.
   // Dator: telefonen tar höjden (--s), panelerna bredden som blir över (--pw) och förstoras (--pf) – allt lika för alla koncept.
   // pf provas mot ALLA koncept (det högsta innehållet bestämmer), så att ingen panel spiller och ingen byter storlek vid bytet.
-  let pfMinne = '', typsnitt = 0; document.fonts?.addEventListener?.('loadingdone', () => { typsnitt++; skala(); }); // mät om när typsnittet har kommit – annars kunde sista raden klippas
-  const skala = () => { const smal = innerWidth <= 1020;
-    if (smal) { ram.style.setProperty('--s', Math.min(1, (r.clientWidth - 36) / 426).toFixed(4)); ['--s', '--pw', '--pf'].forEach((k) => trio.style.removeProperty(k)); flyttaDroppe(); $$('.seg').forEach(platta); return; }
-    ram.style.removeProperty('--s'); r.style.setProperty('--vh', Math.max(46, Math.min(80, (innerHeight - 96 - 78) / P.length)).toFixed(1) + 'px');
-    const sc = $('.scen').getBoundingClientRect(), fokus = 'fokus' in r.dataset, GAP = 88;
-    let v = Math.min(1.3, (sc.height - (fokus ? 0 : 12)) / 898), pw = 380;
+  // Pilarna och toningen i raden visar var det finns mer; första gången glider raden förbi så att man ser att den går att dra.
+  const nav = $('.val'), merKoll = () => { const max = val.scrollWidth - val.clientWidth, x = val.scrollLeft; nav.toggleAttribute('data-mer-v', max > 4 && x > 4); nav.toggleAttribute('data-mer-h', max > 4 && x < max - 4); };
+  let visas = 0; val.addEventListener('scroll', merKoll, { passive: true });
+  const stoppaVisning = () => { if (!visas) return; cancelAnimationFrame(visas); visas = 0; val.style.scrollSnapType = ''; };
+  nav.addEventListener('pointerdown', () => { stoppaVisning(); nav.dataset.dragen = ''; });
+  nav.addEventListener('click', (e) => { const a = e.target.closest('[data-pil]'); if (a) val.scrollBy({ left: +a.dataset.pil * val.clientWidth * .7, behavior: lugn ? 'auto' : 'smooth' }); });
+  const visaRaden = () => { merKoll(); if (lugn || innerWidth > 1020 || val.scrollWidth <= val.clientWidth + 4) return;
+    const k = $('button[aria-pressed="true"]', val), max = val.scrollWidth - val.clientWidth, mal = Math.max(0, Math.min(max, k.offsetLeft + k.offsetWidth / 2 - val.clientWidth / 2)), fran = mal > max / 2 ? 0 : max; let t0 = 0;
+    val.style.scrollSnapType = 'none'; const steg = (t) => { t0 = t0 || t; const q = Math.max(0, Math.min(1, (t - t0 - 1100) / 1700)), m = q < .5 ? 4 * q ** 3 : 1 - (2 - 2 * q) ** 3 / 2; val.scrollLeft = fran + (mal - fran) * m; if (q < 1) visas = requestAnimationFrame(steg); else stoppaVisning(); };
+    visas = requestAnimationFrame(steg); };
+  const svh = document.createElement('div'); svh.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none'; document.body.append(svh);
+  let typsnitt = 0; document.fonts?.addEventListener?.('loadingdone', () => { typsnitt++; skala(); }); // mät om när typsnittet har kommit – annars kunde sista raden klippas
+  // Läget: stående mobil = en spalt, surfplatta och små fönster = två, dator = tre – men bara om panelernas text då blir minst MINST px.
+  const MINST = 9.8, LITEN = 11.5; let layMinne = {};
+  const overskott = (p) => { rita(p, true); return Math.max(pV.scrollHeight - pV.clientHeight, pH.scrollHeight - pH.clientHeight); }, spiller = (lista) => lista.some((p) => overskott(p) > 1);
+  const tre = (fokus) => { r.dataset.lay = 'tre'; r.removeAttribute('data-klister');
+    const sc = $('.scen').getBoundingClientRect(), GAP = 88; let v = Math.min(2.4, (sc.height - (fokus ? 0 : 12)) / 898), pw = 380;
     if (!fokus) { if ((426 + 760 + GAP) * v > sc.width) v = sc.width / (426 + 760 + GAP); else pw = Math.min(640, (sc.width / v - 426 - GAP) / 2); }
-    trio.style.setProperty('--s', v.toFixed(4)); trio.style.setProperty('--pw', pw.toFixed(1) + 'px');
-    const nyckel = pw.toFixed(0) + '|' + v.toFixed(3) + '|' + (document.fonts?.status || '') + typsnitt;
-    if (nyckel !== pfMinne && nu) { pfMinne = nyckel; let pf = Math.min(1.5, pw / 380); const h0 = [pV.innerHTML, pH.innerHTML];
-      const spill = () => P.some((p) => { rita(p, true); return [pV, pH].some((x) => x.scrollHeight > x.clientHeight + 1); });
-      for (trio.style.setProperty('--pf', pf.toFixed(3)); pf > .74 && spill(); ) { pf = Math.max(.74, pf - .03); trio.style.setProperty('--pf', pf.toFixed(3)); }
-      pV.innerHTML = h0[0]; pH.innerHTML = h0[1]; lasNiva(); }
-    flyttaDroppe(); $$('.seg').forEach(platta); };
+    trio.style.setProperty('--s', v.toFixed(4)); trio.style.setProperty('--pw', pw.toFixed(1) + 'px'); return [v, pw]; };
+  const provaPf = (pw) => { let lag = .74, hog = Math.min(1.5, pw / 380); const satt = (x) => trio.style.setProperty('--pf', x.toFixed(3)); satt(hog);
+    // alla koncept mäts en gång; sedan räcker de tre med mest innehåll, och till sist kontrolleras alla (annars tog ett nytt fönstermått en sekund)
+    const m0 = P.map((p) => [overskott(p), p]).sort((a, c) => c[0] - a[0]); if (m0[0][0] <= 1) return hog; const tunga = m0.slice(0, 3).map((x) => x[1]);
+    for (let i = 0; i < 5; i++) { const m = (lag + hog) / 2; satt(m); if (spiller(tunga)) hog = m; else lag = m; } satt(lag); for (let i = 0; i < 4 && lag > .74 && spiller(P); i++) { lag = Math.max(.74, lag - .025); satt(lag); } return lag; };
+  const skala = () => { const matT = performance.now(), W = innerWidth, H = innerHeight, fokus = 'fokus' in r.dataset || 'baraAppen' in r.dataset, vz = W > 1020 ? Math.max(1, Math.min(2, H / 1080, W / 1920)) : 1;
+    r.style.setProperty('--vz', vz.toFixed(3)); if (W > 1020) r.style.setProperty('--vh', Math.max(46, Math.min(80, (H / vz - 96 - 78) / P.length)).toFixed(1) + 'px');
+    let lay = W < 700 && H > W || W < 600 ? 'en' : W <= 1020 || H > W ? 'tva' : 'tre'; if (W > 1020 && fokus) lay = 'tre'; else if (fokus) lay = 'en';
+    if (lay === 'tre') { const [v, pw] = tre(fokus), nyckel = [W, H, typsnitt, document.fonts?.status].join('|');
+      if (!fokus && nu) { if (layMinne.nyckel !== nyckel) { const h0 = [pV.innerHTML, pH.innerHTML]; r.removeAttribute('data-tat'); let pf = provaPf(pw), tat = false;
+            if (LITEN * v * pf < 12.2) { r.dataset.tat = ''; const p2 = provaPf(pw); if (p2 > pf + .02) { pf = p2; tat = true; } else r.removeAttribute('data-tat'); }
+            layMinne = { nyckel, pf, tat, duger: LITEN * v * pf >= MINST, ms: Math.round(performance.now() - matT) }; r.dataset.matt = layMinne.ms; pV.innerHTML = h0[0]; pH.innerHTML = h0[1]; lasNiva(); }
+        r.toggleAttribute('data-tat', layMinne.tat); trio.style.setProperty('--pf', layMinne.pf.toFixed(3)); if (!layMinne.duger) lay = 'tva'; } }
+    if (lay !== 'tre') { r.dataset.lay = lay; r.removeAttribute('data-tat'); ['--s', '--pw', '--pf'].forEach((x) => trio.style.removeProperty(x));
+      // hela telefonen syns alltid, med väljaren under den. Höjden = minsta synliga höjden (svh), så att inget hoppar när webbläsarens adressrad åker in och ut.
+      // Liggande mobil (data-lagt): telefonen tar hela höjden till vänster och väljaren står bredvid den, längst ned.
+      const lagt = W <= 1020 && lay === 'tva' && H < 620, SH = Math.min(H, svh.offsetHeight || H), valEl = $('.val'); r.toggleAttribute('data-lagt', lagt); r.toggleAttribute('data-kort', W <= 1020 && SH < 720);
+      const under = valEl.offsetHeight + (parseFloat(getComputedStyle(valEl).bottom) || 12) + 10, topp = $('.topp').offsetHeight; r.style.setProperty('--val-h', (under - 10).toFixed(0) + 'px');
+      const fri = W > 1020 ? $('.scen').clientHeight - 16 : 'baraAppen' in r.dataset ? H - 24 : lagt ? SH - 16 : SH - topp - 6 - under, bred = lay === 'en' ? r.clientWidth - 36 : ($('.scen').clientWidth - 28) * (W > 1020 ? .46 : .48);
+      const z = Math.max(.2, Math.min(1.5, bred / 426, fri / 898)); ram.style.setProperty('--s', z.toFixed(4));
+      r.toggleAttribute('data-klister', lay === 'tva' && z * 898 <= fri + 2); r.style.setProperty('--klister', (W > 1020 ? 0 : (lagt ? 8 : topp + 6) / z).toFixed(1) + 'px'); r.style.setProperty('--tel-b', Math.round(426 * z) + 'px'); } else { ram.style.removeProperty('--s'); r.removeAttribute('data-lagt'); r.removeAttribute('data-kort'); }
+    flyttaDroppe(); merKoll(); $$('.seg').forEach(platta); };
 
   const klocka = () => $$('[data-klocka]').forEach((k) => { k.textContent = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }); });
   klocka(); setInterval(klocka, 20000);
@@ -492,7 +577,7 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
       <div class="styr" style="--n:3">
         ${p.nivaer ? `<div class="seg" data-seg="niva" role="group" aria-label="Läge i appen"><i class="seg-platta"></i>${p.nivaer.map(([v, t]) => `<button type="button" data-niva="${v}" aria-pressed="false">${t}</button>`).join('')}</div>` : ''}
         ${p.flikar ? `<div class="seg" data-seg="flik" role="group" aria-label="Flik i appen"><i class="seg-platta"></i>${p.flikar.map(([v, t]) => `<button type="button" data-flik="${v}" aria-pressed="false">${t}</button>`).join('')}</div>` : ''}
-        <div class="knapprad"><button type="button" class="rund${p.egen && p.id !== 'spelarvy' ? '' : ''}" data-om>${ik(I.om)}${'Spela introt igen'}</button><a class="rund" href="${bara}" target="_blank" rel="noopener">${ik(I.ut)}Bara appen</a>
+        <div class="knapprad"><button type="button" class="rund${p.egen && p.id !== 'spelarvy' ? '' : ''}" data-om>${ik(I.om)}${'Spela introt igen'}</button><a class="rund" data-bara data-app="${bara}" href="${bara}" target="_blank" rel="noopener">${ik(I.ut)}Bara appen</a>
         ${p.egen && p.id !== 'spelarvy' ? `<a class="rund hel" href="${p.egen}">${ik(I.ut)}Konceptets egen visningssida</a>` : ''}</div>
       </div>
       <p class="not" style="--n:4">${ik(I.info)}<span>${p.not}</span></p>`;
@@ -512,8 +597,9 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
     if (!direkt && !lugn) { delete skarm.dataset.svep; void skarm.offsetWidth; skarm.dataset.svep = ''; $('.tel').animate([{ transform: 'rotateY(0) scale(1)' }, { transform: `rotateY(${P.indexOf(p) >= forra ? -8 : 8}deg) scale(.978)`, offset: .35 }, { transform: 'rotateY(0) scale(1)' }], { duration: 620, easing: 'cubic-bezier(.32,.72,0,1)' }); }
     forra = P.indexOf(p);
     skarm.dataset.byter = ''; const klar = () => { clearTimeout(valj.t); if (nu === p) { delete skarm.dataset.byter; lasNiva(); varmUpp(); } };
-    // ridån går upp när bilden flyter (två jämna bilder i rad, högst 0,4 s extra), inte mitt i appens uppstart
-    const lugnt = () => { const t0 = performance.now(); let t = t0, ok = 0; const steg = (n) => { ok = n - t < 34 ? ok + 1 : 0; t = n; if (ok > 1 || n - t0 > 400) klar(); else requestAnimationFrame(steg); }; if (document.hidden) klar(); else requestAnimationFrame(steg); };
+    // ridån går upp när bilden flyter (fem jämna bilder i rad, högst 0,8 s extra), inte mitt i appens uppstart
+    const kvar = () => { try { return !!p.vanta && !!f.contentDocument.querySelector(p.vanta + ':not([data-klar]):not([data-fel])'); } catch (e) { return false; } }; // Scania: 3D-bussen i introt ska vara ritad
+    const lugnt = () => { const t0 = performance.now(); let t = t0, ok = 0; const steg = (n) => { ok = n - t < 34 && !kvar() ? ok + 1 : 0; t = n; if (ok > 4 || n - t0 > (p.vanta ? 1300 : 800)) klar(); else requestAnimationFrame(steg); }; if (document.hidden) klar(); else requestAnimationFrame(steg); };
     clearTimeout(valj.t0); valj.t0 = setTimeout(() => { f.addEventListener('load', () => setTimeout(lugnt, 40), { once: true }); f.src = p.src; valj.t = setTimeout(klar, 6000); }, direkt ? 0 : 190);
     $(`button[data-val="${p.id}"]`, val).scrollIntoView({ block: 'nearest', inline: 'center', behavior: lugn ? 'auto' : 'smooth' });
   }
@@ -551,7 +637,7 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
     if (e.key === 'ArrowRight') { e.preventDefault(); valj(P[(i + 1) % P.length].id); } else if (e.key === 'ArrowLeft') { e.preventDefault(); valj(P[(i + P.length - 1) % P.length].id); } });
   // pekaren: telefonens lutning och glasets ljus – högst en gång per bild, först läses alla mått och sedan skrivs allt
   let pek = null, pekVantar = false;
-  const pekSteg = () => { pekVantar = false; const x = pek.clientX, y = pek.clientY, zt = parseFloat(trio.style.getPropertyValue('--s')) || 1, zp = parseFloat(trio.style.getPropertyValue('--pf')) || 1, smal = innerWidth <= 1020;
+  const pekSteg = () => { pekVantar = false; const x = pek.clientX, y = pek.clientY, zt = parseFloat(trio.style.getPropertyValue('--s')) || 1, zp = parseFloat(trio.style.getPropertyValue('--pf')) || 1, smal = r.dataset.lay !== 'tre';
     const b = ram.getBoundingClientRect(), glas = $$('.gl').map((g) => [g, g.getBoundingClientRect()]).filter(([, m]) => x > m.left - 260 && x < m.right + 260 && y > m.top - 260 && y < m.bottom + 260);
     for (const [g, m] of glas) { const z = !smal && g.closest('.trio') ? zt * zp : 1; g.style.setProperty('--mx', `${((x - m.left) / z).toFixed(1)}px`); g.style.setProperty('--my', `${((y - m.top) / z).toFixed(1)}px`); }
     if (smal || lugn) return; const over = x > b.left && x < b.right && y > b.top && y < b.bottom;
@@ -580,9 +666,14 @@ html[data-fokus] .panel { opacity: 0; pointer-events: none; } html[data-fokus] .
     const sett = new Set(); for (const p of P) { try { const bas = new URL(p.src, location.href), dok = new DOMParser().parseFromString(await (await fetch(bas)).text(), 'text/html');
       for (const el of dok.querySelectorAll('script[src], link[rel="stylesheet"][href]')) { const u = new URL(el.getAttribute('src') || el.getAttribute('href'), bas); if (u.origin !== location.origin || sett.has(u.href)) continue; sett.add(u.href); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.href; document.head.append(l); await paus(40); } } catch (e) {} await paus(300); }
   }
-  addEventListener('resize', skala); addEventListener('hashchange', () => valj(location.hash.slice(1)));
+  // Bara appen: på mobil öppnas appen i helskärm, på större skärmar visas den i telefonen (?bara) – annars dras den ut över hela fönstret
+  pH.addEventListener('pointerdown', (e) => { const a = e.target.closest('[data-bara]'); if (a) a.href = r.dataset.lay === 'en' || innerHeight < 500 ? a.dataset.app : location.pathname + '?bara#' + nu.id; }, true);
+  pH.addEventListener('focusin', (e) => { const a = e.target.closest('[data-bara]'); if (a && r.dataset.lay !== 'en' && innerHeight >= 500) a.href = location.pathname + '?bara#' + nu.id; });
+  let skalaT = 0; addEventListener('resize', () => { cancelAnimationFrame(skalaT); skalaT = requestAnimationFrame(skala); }); addEventListener('hashchange', () => valj(location.hash.slice(1)));
   document.fonts?.ready.then(skala);
-  valj(location.hash.slice(1) || 'uperformance', { direkt: true });
+  if (new URLSearchParams(location.search).has('bara')) r.setAttribute('data-bara-appen', '');
+  valj(location.hash.slice(1) || 'tennis', { direkt: true });
+  visaRaden();
 })();
 </script>
 </body>

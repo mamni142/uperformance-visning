@@ -14,7 +14,9 @@
     const dv = new DataView(buf); const L = dv.getUint32(0, true); const rubrik = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, L)));
     const n = rubrik.horn; let o = 4 + L; const pos = new Int16Array(buf, o, n * 3); o += Math.ceil(n * 6 / 4) * 4;
     const norm = new Int8Array(buf, o, n * 3); o += Math.ceil(n * 3 / 4) * 4; const idx = new Uint32Array(buf, o);
-    return { rubrik, pos, norm, idx };
+    // fyra tal per hörn: grafikkortet har inget format med tre korta tal och gjorde annars om hela modellen vid första bilden (ett ryck på ~80 ms)
+    const p4 = new Int16Array(n * 4), n4 = new Int8Array(n * 4); for (let i = 0, a = 0, b = 0; i < n; i++, a += 3, b += 4) { p4[b] = pos[a]; p4[b + 1] = pos[a + 1]; p4[b + 2] = pos[a + 2]; p4[b + 3] = 32767; n4[b] = norm[a]; n4[b + 1] = norm[a + 1]; n4[b + 2] = norm[a + 2]; }
+    return { rubrik, pos: p4, norm: n4, idx };
   }));
   const bild = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 
@@ -47,7 +49,7 @@
     };
     sida(0, true); sida(H, false);
     // fronten: |x| < 0,9 m, y 0,6–1,5 m – griffen och ordmärket i Scanias blå på den vita fronten
-    const f = document.createElement('canvas'); f.width = 512; f.height = 256; const fg = f.getContext('2d');
+    const f = document.createElement('canvas'); f.width = 512; f.height = 256; const fg = f.getContext('2d', { willReadFrequently: true });
     if (symbol) fg.drawImage(symbol, 256 - 30, 22, 60, 56);
     if (scaniaBla) { const w = 250, h = w * (scaniaBla.naturalHeight / scaniaBla.naturalWidth || .17); fg.drawImage(scaniaBla, 256 - w / 2, 96, w, h); }
     fg.fillStyle = '#ffcd00'; fg.fillRect(156, 150, 200, 6);
@@ -114,19 +116,23 @@
   let dekorP = null;
   function montera(canvas, { lage = 'kor', vag = true, tat = false, vilar = null, fart = 7, vand = false, kam: kamAvst = 16.5 } = {}) {
     const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true }); if (!gl) return { stoppa() {} };
-    const ok = gl.getExtension('OES_element_index_uint');
-    const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x)); return x; };
-    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
-    const u = (n) => gl.getUniformLocation(pr, n);
+    const ok = gl.getExtension('OES_element_index_uint'), PS = gl.getExtension('KHR_parallel_shader_compile'); // före linkProgram – annars låser frågan om den är klar sidan
+    const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    // shadern byggs i bakgrunden: vi väntar in den utan att låsa sidan (KHR_parallel_shader_compile)
+    const bild1 = () => new Promise((k) => setTimeout(k, 16));
+    const shaderKlar = async () => { if (PS) for (let i = 0; i < 400 && !gl.getProgramParameter(pr, PS.COMPLETION_STATUS_KHR); i++) await bild1(); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) console.warn(gl.getProgramInfoLog(pr)); gl.useProgram(pr); };
+    const uMinne = {}, u = (n) => (n in uMinne ? uMinne[n] : (uMinne[n] = gl.getUniformLocation(pr, n)));
     let modell = null, stopp = false, raf = 0, syns = true, t0 = performance.now();
     const BAS = vand ? Math.PI / 2 : -Math.PI / 2; let vinkel = BAS, drag = null, rull = 0, forra = 0;
-    const textur = (enhet, kalla) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + enhet); gl.bindTexture(gl.TEXTURE_2D, t);
+    const textur = async (enhet, kalla, remsor) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + enhet); gl.bindTexture(gl.TEXTURE_2D, t);
       // skärpa: 2-potens + mipmaps + anisotropi, så dekoren och texten inte flimrar när bussen är liten
       const pot = (n) => 2 ** Math.round(Math.log2(n)); let k = kalla; const kw = kalla.width || 0, kh = kalla.height || 0;
       // prestanda (2026-12-03): högst 2048 px och pixlarna sparas en gång – varje buss laddar sedan upp en färdig bild (förut 4096 px ritades och lästes per buss)
       if (kalla._pot) k = kalla._pot; else if (kw && kh && (pot(kw) !== kw || pot(kh) !== kh || kw > 2048)) { k = kalla._pot = document.createElement('canvas'); k.width = Math.min(2048, pot(kw)); k.height = Math.min(1024, pot(kh)); const kg = k.getContext('2d', { willReadFrequently: true }); kg.imageSmoothingQuality = 'high'; kg.drawImage(kalla, 0, 0, k.width, k.height); }
-      if (k.getContext && !k._px) { try { k._px = k.getContext('2d').getImageData(0, 0, k.width, k.height).data; } catch (e) { k._px = null; } }
-      if (k._px) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, k.width, k.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(k._px.buffer)); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, k);
+      if (remsor && k.getContext) { const kg = k.getContext('2d'), R = 128; k._remsor ||= []; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, k.width, k.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        for (let y = 0, i = 0; y < k.height; y += R, i++) { const hh = Math.min(R, k.height - y); k._remsor[i] ||= new Uint8Array(kg.getImageData(0, y, k.width, hh).data.buffer); gl.activeTexture(gl.TEXTURE0 + enhet); gl.bindTexture(gl.TEXTURE_2D, t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, k.width, hh, gl.RGBA, gl.UNSIGNED_BYTE, k._remsor[i]); await bild1(); if (stopp) return; } gl.activeTexture(gl.TEXTURE0 + enhet); gl.bindTexture(gl.TEXTURE_2D, t); } else { if (k.getContext && !k._px) { try { k._px = k.getContext('2d').getImageData(0, 0, k.width, k.height).data; } catch (e) { k._px = null; } }
+      if (k._px) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, k.width, k.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(k._px.buffer)); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, k); }
       if (k.width && pot(k.width) === k.width && pot(k.height) === k.height) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); }
       else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
@@ -135,13 +141,15 @@
     if (window.UPVagscen && ram && vag) { bak = document.createElement('canvas'); bak.className = 'sc-land sc-land-bak'; fram = document.createElement('canvas'); fram.className = 'sc-land sc-land-fram';
       bak.setAttribute('aria-hidden', 'true'); fram.setAttribute('aria-hidden', 'true'); canvas.before(bak); canvas.after(fram); scen = UPVagscen.skapa(bak, fram, { kam: kamAvst }); }
     const LUGN = matchMedia('(prefers-reduced-motion: reduce)').matches; const FARTF = typeof fart === 'function' ? fart : null; const FART0 = LUGN || FARTF ? 0 : fart; // m/s, samma för vägen och hjulen; spelet skickar en funktion (farten följer gasen och bromsen)
-    Promise.all([hamta(), dekorP || (dekorP = dekor())]).then(([m, dek]) => {
-      if (stopp) return;
+    Promise.all([hamta(), dekorP || (dekorP = dekor())]).then(async ([m, dek]) => {
+      // ett steg per bild så att introt flyter: shadern, modellen, bilderna i remsor och vägscenen
+      if (stopp) return; await shaderKlar(); if (stopp) return;
       const b = (typ, arr) => { const x = gl.createBuffer(); gl.bindBuffer(typ, x); gl.bufferData(typ, arr, gl.STATIC_DRAW); return x; };
-      b(gl.ARRAY_BUFFER, m.pos); const aP = gl.getAttribLocation(pr, 'aP'); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.SHORT, true, 0, 0);
-      b(gl.ARRAY_BUFFER, m.norm); const aN = gl.getAttribLocation(pr, 'aN'); gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.BYTE, true, 0, 0);
+      b(gl.ARRAY_BUFFER, m.pos); const aP = gl.getAttribLocation(pr, 'aP'); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.SHORT, true, 8, 0);
+      b(gl.ARRAY_BUFFER, m.norm); const aN = gl.getAttribLocation(pr, 'aN'); gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.BYTE, true, 4, 0);
       b(gl.ELEMENT_ARRAY_BUFFER, m.idx);
-      textur(0, dek.sida); textur(1, dek.front); gl.uniform1i(u('uSida'), 0); gl.uniform1i(u('uFront'), 1);
+      await bild1(); if (stopp) return; await textur(0, dek.sida, true); if (stopp) return; await textur(1, dek.front, true); if (stopp) return;
+      if (scen && scen.forbered) { scen.forbered(canvas.clientWidth, canvas.clientHeight); await bild1(); if (stopp) return; } gl.useProgram(pr); gl.uniform1i(u('uSida'), 0); gl.uniform1i(u('uFront'), 1);
       const { min, max } = m.rubrik; const span = max.map((x, k) => x - min[k]);
       gl.uniform3fv(u('uMin'), min); gl.uniform3fv(u('uSpan'), span);
       const ax = (m.rubrik.axlar || []).map((a) => a.z); while (ax.length < 3) ax.push(ax[0] ?? 0); gl.uniform3fv(u('uAxZ'), ax.slice(0, 3));

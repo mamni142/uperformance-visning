@@ -589,14 +589,14 @@
     g.onsuccess = () => { const r = g.result; db.close(); klar(r && r.data instanceof Float32Array && r.index instanceof Uint32Array ? r : null); };
     g.onerror = () => { db.close(); klar(null); };
   });
-  const skrivCache = (nyckel, r) => idb((db, klar) => {
+  const skrivCache = (nyckel, r) => new Promise((k) => setTimeout(k, 6000)).then(() => idb((db, klar) => {
     const t = db.transaction('nat', 'readwrite'), st = t.objectStore('nat');
     // gamla versioner av samma form och upplösning tas bort (nyckeln börjar likadant)
     const del = nyckel.slice(0, nyckel.lastIndexOf(':') + 1);
     const c = st.openCursor();
     c.onsuccess = () => { const x = c.result; if (!x) { const { ms, cache, ...spar } = r; st.put(spar, nyckel); return; } if (String(x.key).startsWith(del) || !String(x.key).startsWith(`${NAT_VER}:`)) x.delete(); x.continue(); };
     t.oncomplete = () => { db.close(); klar(true); }; t.onerror = () => { db.close(); klar(null); };
-  });
+  }));
   const natFor = (K, h) => K.natCache[h] || (K.natCache[h] = (async () => {
     const t0 = performance.now();
     const nyckel = `${NAT_VER}:${K.form}:${h}:${hash(K.KARTA_KOD)}`;
@@ -1609,7 +1609,7 @@ void main(){
           lagerEt.append(knapp);
           const path = document.createElementNS(NS, 'path'), prick = document.createElementNS(NS, 'circle');
           prick.setAttribute('r', '2.6'); ledare.append(path, prick);
-          c = { el: knapp, path, prick, b: 0, h: 0, y: 0, x: 0, sida: '', synlig: false, skymd: false, rakna: i % 4, d: '' };
+          c = { el: knapp, path, prick, b: 0, h: 0, y: 0, x: 0, sida: '', synlig: false, skymd: false, rakna: i % 12, d: '' };
           chips.set(i, c);
         }
         // med egen text visas bara den (en kort rad) – utan text regionen + nivån
@@ -1618,7 +1618,7 @@ void main(){
         c.el.setAttribute('aria-label', `${REGIONER[i].namn}, ${textZ[i] != null ? text : `${nv} av 10`}`);
         c.el.style.setProperty('--kr-farg', rgb);
         c.path.style.setProperty('--kr-farg', rgb); c.prick.style.setProperty('--kr-farg', rgb);
-        c.b = 0;
+        c.b = c.matt = 0;
       }
     };
     const visaChip = (c, ja) => {
@@ -1633,10 +1633,10 @@ void main(){
       const smal = B < 480, max = smal ? 3 : 6, kant = smal ? 6 : 12;
       const kand = [];
       for (const [i, c] of chips) {
-        if (!c.b) { c.b = c.el.offsetWidth; c.h = c.el.offsetHeight; }
+        if (!c.b && (!c.matt || rutaNr % 20 === 0)) { c.matt = 1; c.b = c.el.offsetWidth; c.h = c.el.offsetHeight; } // dolda etiketter (0 px) mäts inte om i varje bild
         const a = K.ANK[i], sp = projicera(modell(a.p));
         const v = vander(i);
-        if ((rutaNr + c.rakna) % 4 === 0 || lugn) c.skymd = v > 0.05 && skymd(a.p);
+        if ((rutaNr + c.rakna) % 12 === 0 || lugn) c.skymd = v > 0.05 && skymd(a.p);
         const ok = natKlar && avsloj > a.p[1] + 0.02 && v > 0.08 && !c.skymd;
         kand.push({ i, c, sp, ok, prio: nivaMal[i] + (i === fokus.id ? 2 : 0) });
       }
@@ -1733,16 +1733,23 @@ void main(){
         return Object.assign({}, r0, { data: D });
       } catch (fel) { console.warn('[kropp] handen kunde inte knytas', fel); return r0; }
     };
-    const laddaNat = (r) => {
+    const laddaKropp = (r) => {
       if (opts.racket || opts.klubba) r = knytHand(r);
       natData = r;
       natBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, natBuf); gl.bufferData(gl.ARRAY_BUFFER, r.data, gl.STATIC_DRAW);
       natInd = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, natInd); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, r.index, gl.STATIC_DRAW);
       natAntal = r.index.length; natTyp = r.index instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT;
+      return r; // golf och tennis: handen är knuten runt skaftet
+    };
+    const laddaKlader = (r) => {
       if (opts.tillbehor === 'landslaget' || opts.tillbehor === 'scania') byggTillbehor(r, opts.tillbehor === 'scania');
       else if (opts.tillbehor === 'ryttare') byggRyttare(r);
-      else if (opts.tillbehor === 'fotboll') byggFotboll(r);
+      else if (opts.tillbehor === 'fotboll') return byggFotboll(r); // i bitar (generator)
     };
+    const laddaNat = (r) => { const g = laddaKlader(laddaKropp(r)); if (g) while (!g.next().done); };
+    // första laddningen i tre korta steg (kroppen, kläderna, visa) så att appens intro flyter – kroppen visas först när allt är klart
+    const laddaIBitar = (r0) => { const r = laddaKropp(r0); let g = null, forsta = true; const steg = () => { if (forstord || !gl) return;
+        if (forsta) { forsta = false; g = laddaKlader(r); setTimeout(steg, 16); return; } if (g && !g.next().done) { setTimeout(steg, 12); return; } natKlar = performance.now(); behov(); }; setTimeout(steg, 24); };
     let tbBuf = null, tbInd = null, tbAntal = 0, tbTex = null;
     /* Ryttarens tävlingsklädsel (ridsport, 2026-12-04): ridhjälm med skärm, marinblå kavaj med plastron och knappar,
        vita ridbyxor, höga svarta stövlar och handskar – skal som följer hudens hörn utåt (som landslagets mössa).
@@ -1858,7 +1865,7 @@ void main(){
     }
     /* Fotbollsstället (Spelarvyn, 2026-12-15): tröja med korta ärmar, shorts, strumpor och skor i Uperformances marinblått och mint –
        samma skalteknik som ryttarens kläder. aAo = typ 20–23. IFK Göteborgs blåvita ställ (användaren 2026-12-15: "deras riktiga logga och Gustav Svenssons riktiga tröja"); märket = opts.marke, ryggen = opts.tryck { namn, nummer }. Inga sponsorer. */
-    function byggFotboll(r) {
+    function* byggFotboll(r) { // yield = paus mellan stegen, så att sidan hinner rita
       try {
         const D = r.data, I = r.index, nv = D.length / 9; let topp = -9;
         for (let v = 0; v < nv; v++) if (D[v * 9 + 1] > topp) topp = D[v * 9 + 1];
@@ -1870,14 +1877,14 @@ void main(){
               karta.set(v, ut.length / 9); ut.push(X(v) + D[v * 9 + 3] * o, Y(v) + D[v * 9 + 4] * o, Z(v) + D[v * 9 + 5] * o, D[v * 9 + 3], D[v * 9 + 4], D[v * 9 + 5], typ, u, w); } ind.push(karta.get(v)); } } };
         // tröjan: bålen och korta ärmar (shadern klipper fållen, ärmslutet och halsringningen raka)
         const iHand = (v) => h(v) > 0.4 && h(v) < 0.53 && Math.abs(X(v)) > 0.215;
-        skal((v) => h(v) > 0.5 && h(v) < 0.875 && !iHand(v) && (Math.abs(X(v)) < 0.212 || h(v) > 0.655), 20, () => 0.011);
+        yield; skal((v) => h(v) > 0.5 && h(v) < 0.875 && !iHand(v) && (Math.abs(X(v)) < 0.212 || h(v) > 0.655), 20, () => 0.011);
         // shortsen: från midjan till mitt på låret, lite vidare nertill
-        skal((v) => h(v) > 0.365 && h(v) < 0.56 && Math.abs(X(v)) < 0.205, 21, (v) => 0.008 + Math.max(0, 0.5 - h(v)) * 0.07);
+        yield; skal((v) => h(v) > 0.365 && h(v) < 0.56 && Math.abs(X(v)) < 0.205, 21, (v) => 0.008 + Math.max(0, 0.5 - h(v)) * 0.07);
         // strumporna: upp under knät
-        skal((v) => h(v) < 0.285 && h(v) > 0.012, 22, () => 0.006); // ned i skon – ingen hud mellan strumpa och sko
+        yield; skal((v) => h(v) < 0.285 && h(v) > 0.012, 22, () => 0.006); // ned i skon – ingen hud mellan strumpa och sko
         // Fotbollsskon (användaren: "fixa formen som på bilden"): en riktig läst i fotens egen riktning – låg, spetsig tåhätta, rundad häl,
         // skaft runt fotleden – byggd av valv (tvärsnitt) längs foten. Varje valv är minst så brett och högt som foten själv där.
-        for (const sd of [1, -1]) {
+        for (const sd of [1, -1]) { yield;
           const vs = []; let y0 = 9; for (let v = 0; v < nv; v++) if (Math.sign(X(v)) === sd && h(v) < 0.1) { vs.push(v); y0 = Math.min(y0, Y(v)); }
           if (vs.length < 20) continue;
           const lag = vs.filter((v) => Y(v) < y0 + 0.05); let ox = 0, oz = 0; for (const v of lag) { ox += X(v); oz += Z(v); } ox /= lag.length; oz /= lag.length;
@@ -1950,11 +1957,11 @@ void main(){
             ror(rot, topp, 0.0152, 0.0136, 2, 0, 1); ror(pk(rot, d, -0.012), rot, 0.0195, 0.019, 3, 0, 0); // greppet och knoppen
             { const m = ut.length / 9, r0 = pk(rot, d, -0.012), e1 = e, e2 = n; ut.push(r0[0], r0[1], r0[2], -d[0], -d[1], -d[2], 24, 3, 0); for (let j = 0; j <= 8; j++) { const f = j / 8 * Math.PI * 2; ut.push(r0[0] + (e1[0] * Math.cos(f) + e2[0] * Math.sin(f)) * 0.0195, r0[1] + (e1[1] * Math.cos(f) + e2[1] * Math.sin(f)) * 0.0195, r0[2] + (e1[2] * Math.cos(f) + e2[2] * Math.sin(f)) * 0.0195, -d[0], -d[1], -d[2], 24, 3, 0); } for (let j = 0; j < 8; j++) ind.push(m, m + 1 + j, m + 2 + j); }
             { const m = ut.length / 9; for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const P = pk(mitt, e, B * sx, d, A * sy); ut.push(P[0], P[1], P[2], n[0], n[1], n[2], 25, sx, sy); } ind.push(m, m + 1, m + 2, m, m + 2, m + 3); } } }
-        tbBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tbBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ut), gl.STATIC_DRAW);
+        yield; tbBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tbBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ut), gl.STATIC_DRAW);
         const stor = ut.length / 9 > 65535; tbInd = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tbInd);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, stor ? new Uint32Array(ind) : new Uint16Array(ind), gl.STATIC_DRAW); tbAntal = ind.length; tbStor = stor;
         // Tryckets atlas (1024 × 512): vänster halva = ryggen (blå platta, SVENSSON, 13), höger = klubbmärket (opts.marke, laddas efteråt).
-        const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const c2 = cv.getContext('2d');
+        yield; const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const c2 = cv.getContext('2d');
         const tryck = opts.tryck || {};
         if (tryck.namn || tryck.nummer) { if (tryck.platta !== false) { c2.fillStyle = tryck.platta || '#17358a'; c2.beginPath(); c2.roundRect ? c2.roundRect(36, 10, 440, 492, 36) : c2.rect(36, 10, 440, 492); c2.fill(); }
           c2.fillStyle = tryck.farg || '#fff'; c2.textAlign = 'center'; c2.textBaseline = 'middle';
@@ -2281,7 +2288,7 @@ void main(){
     }
 
     /* storlek och synlighet */
-    const ro = new ResizeObserver(() => { if (utan3d) { reservRita(); return; } storlek(); for (const c of chips.values()) c.b = 0; behov(); });
+    const ro = new ResizeObserver(() => { if (utan3d) { reservRita(); return; } storlek(); for (const c of chips.values()) c.b = c.matt = 0; behov(); });
     ro.observe(el);
     const io = new IntersectionObserver(([p]) => { synligNu = p.isIntersecting; uppdateraKor(); if (synligNu) behov(); }, { rootMargin: '60px' });
     io.observe(el);
@@ -2305,7 +2312,7 @@ void main(){
         natFor(K, steg).then((r) => {
           if (forstord || !gl) return;
           if (r.index instanceof Uint32Array && !stora) { utan3d = true; reservRita(); return; }
-          laddaNat(r); natKlar = performance.now();
+          laddaIBitar(r);
           api.nat = { horn: r.horn, trianglar: r.index.length / 3, ms: Math.round(r.ms), webgl2: gl2, modell: false };
           behov();
         });
@@ -2317,8 +2324,8 @@ void main(){
         modellFor(o.kropp, niva).then((r) => {
           if (forstord || !gl) return;
           K.M = r; K.ANK = r.ank; K.MATT = r.matt;
-          storlek(); for (const c of chips.values()) c.b = 0;
-          laddaNat(r); natKlar = performance.now();
+          storlek(); for (const c of chips.values()) c.b = c.matt = 0;
+          laddaIBitar(r);
           api.nat = { horn: r.horn, trianglar: r.index.length / 3, ms: Math.round(r.ms), webgl2: gl2, modell: true, niva, cache: !!r.cache };
           if (fokus.id >= 0) api.markera(REGIONER[fokus.id].id);
           behov();
