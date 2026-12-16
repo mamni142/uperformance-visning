@@ -305,6 +305,16 @@ html[data-lay="tva"] .funk { grid-auto-rows: minmax(54px, auto); }
 @media (min-width: 1021px) { html[data-lay="tva"] .scen { display: block; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; padding: 4px 0 12px; } html[data-lay="tva"] .scen::-webkit-scrollbar { display: none; }
   html[data-lay="tva"] .panel { background: rgba(255, 255, 255, .075); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+/* Pekskärm: appen har ALLTID 402 × 874 och ingen zoom (motzoom 1/s), bara bilden skalas. På iPhone kunde appen annars ligga kvar i en äldre,
+   mindre storlek när sidans höjd ändrades – bilden fyllde bara övre vänstra delen av telefonen och resten var vit. */
+html:is([data-lay="en"], [data-lay="tva"]) .skarm iframe { inset: 0 auto auto 0; width: 402px; height: 874px; zoom: calc(1 / var(--s, 1)); transform-origin: 0 0; scale: var(--s, 1); transition: opacity .22s ease; }
+html:is([data-lay="en"], [data-lay="tva"]) .skarm[data-webb] iframe { top: calc(54px * var(--s, 1)); height: 820px; }
+html:is([data-lay="en"], [data-lay="tva"]) .skarm[data-byter] iframe { transform: none; }
+@media (hover: none) and (pointer: coarse) {
+  html[data-lay="tre"] .skarm iframe { inset: 0 auto auto 0; width: 402px; height: 874px; zoom: calc(1 / var(--s, 1)); transform-origin: 0 0; scale: var(--s, 1); transition: opacity .22s ease; }
+  html[data-lay="tre"] .skarm[data-webb] iframe { top: calc(54px * var(--s, 1)); height: 820px; }
+  html[data-lay="tre"] .skarm[data-byter] iframe { transform: none; }
+}
 </style>
 </head>
 <body>
@@ -391,7 +401,7 @@ html[data-lay="tva"] .funk { grid-auto-rows: minmax(54px, auto); }
   /* Prototyperna. src = appen som laddas i telefonen, egen = prototypens egna visningssida, nivaer/flikar = det appen tar emot via postMessage. */
   const P = [
     { id: 'uperformance', namn: 'Uperformance', kort: 'Hälsoappen – motionär och elit', k: '#22a587', k2: '#a7d2ff', ikon: I.u,
-      src: '../halsoapp/app.html?v=156', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Grunden · prototyp',
+      src: '../halsoapp/app.html?v=157', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Grunden · prototyp',
       h: 'Hälsoappen – <em>din kropp, dina värden</em>, nästa steg.',
       p: 'En app som följer dig före, under och efter testdagen – med ett upplägg för motionärer och ett för elit.',
       not: 'Prototyp med exempeldata – inga riktiga personuppgifter.',
@@ -403,7 +413,7 @@ html[data-lay="tva"] .funk { grid-auto-rows: minmax(54px, auto); }
         [I.trend, 'Din baslinje, inte genomsnittet', 'Varje test jämförs med dina egna värden och normvärden för ålder och kön.'],
         [I.klocka, 'Belastning och tillgänglighet över tid', 'Skaderegister med varning efter 14 dagar och akut:kronisk belastning.']] },
     { id: 'landslaget', logga: '../halsoapp/partner/skiteam/ski-team-sweden-xc.png', namn: 'Längdlandslaget', kort: 'Hela säsongen i en app', k: '#1f6fd0', k2: '#f2c230', ikon: I.skidor,
-      src: '../halsoapp/landslaget/app.html?v=9', egen: '../halsoapp/index.html?pres=landslaget', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · skidor',
+      src: '../halsoapp/landslaget/app.html?v=10', egen: '../halsoapp/index.html?pres=landslaget', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · skidor',
       h: 'Längdlandslaget – <em>hela säsongen</em> i en app.',
       p: 'Ett koncept av Uperformance: samma hälsoapp, med landslagets färger, partner och funktioner för längdåkare – från höstens rullskidor till Vasaloppet.',
       not: 'Koncept – inte en officiell app från Svenska Skidförbundet. Exempeldata.',
@@ -415,7 +425,7 @@ html[data-lay="tva"] .funk { grid-auto-rows: minmax(54px, auto); }
         [I.stjarna, 'Partnerna syns där åkaren är', 'Loggorna i kartan och belöningar längs Vasaloppet – exempel som bestäms med partnerna.'],
         [...GRUND, 'Samma app som Uperformance – landslagets färger, rörelser och funktioner ovanpå.']] },
     { id: 'scania', vanta: 'canvas[data-sc-buss]', logga: '../halsoapp/partner/scania/scania-symbol.svg', namn: 'Scania × Längdlandslaget', kortnamn: 'Scania', kort: 'Förarhälsa för chaufförer', k: '#0f4a9c', k2: '#f2c230', ikon: I.lastbil,
-      src: '../halsoapp/app.html?v=156&tema=scania', egen: '../halsoapp/index.html?pres=scania', nivaer: [['motionar', 'Lokalt'], ['elit', 'Fjärrtrafik']], tagg: 'Koncept · förarhälsa',
+      src: '../halsoapp/app.html?v=157&tema=scania', egen: '../halsoapp/index.html?pres=scania', nivaer: [['motionar', 'Lokalt'], ['elit', 'Fjärrtrafik']], tagg: 'Koncept · förarhälsa',
       h: 'Scania Förarhälsa – <em>från landslaget</em> till Scanias förare.',
       p: 'Ett konceptförslag från Ski Team Sweden till Scania, byggt av Uperformance. Landslagets sätt att tänka kring belastning, rörlighet och återhämtning – anpassat till förarens arbetsdag.',
       not: 'Koncept – inte en officiell app från Scania eller Svenska Skidförbundet. Exempeldata och en exempelrutt.',
@@ -426,7 +436,7 @@ html[data-lay="tva"] .funk { grid-auto-rows: minmax(54px, auto); }
         [I.skold, 'Ingen diagnos', 'Allmänna råd för rygg, nacke och axlar. Har föraren ont hänvisar appen till vården.'],
         [I.tva, 'Två koncept, en grund', 'Längdlandslagets egen app och Scanias förarhälsa bygger på samma plattform från Uperformance.']] },
     { id: 'imaginecare', logga: '../halsoapp/partner/imaginecare/imaginecare-vit.svg', namn: 'ImagineCare', kort: 'Vården hemma', k: '#2b9c84', k2: '#8fd9c8', ikon: I.hjarta,
-      src: '../halsoapp/app.html?v=156&tema=imaginecare', nivaer: [['motionar', 'Mät hemma'], ['elit', 'Vård i hemmet']], tagg: 'Koncept · vård',
+      src: '../halsoapp/app.html?v=157&tema=imaginecare', nivaer: [['motionar', 'Mät hemma'], ['elit', 'Vård i hemmet']], tagg: 'Koncept · vård',
       h: 'ImagineCare – <em>vården hemma</em>, tryggt och enkelt.',
       p: 'Ett koncept av Uperformance: samma app, med ImagineCares färger och upplägg för egenmonitorering och distansmonitorering – patienten mäter hemma och vården följer värdena.',
       not: 'Koncept – inte en officiell app från ImagineCare. Exempeldata, inga riktiga personuppgifter.',
@@ -438,7 +448,7 @@ html[data-lay="tva"] .funk { grid-auto-rows: minmax(54px, auto); }
         [I.las, 'Data hos vården', 'Mätningarna delas bara med vårdgivaren – i en riktig tjänst krävs inloggning med BankID.'],
         [...GRUND, 'Samma app som Uperformance – ImagineCares färger och vårdens funktioner ovanpå.']] },
     { id: 'handelsbanken', logga: '../handelsbanken/partner/handelsbanken/handelsbanken-vit.svg', namn: 'Handelsbanken', kort: 'Friskvård för medarbetare', k: '#005fa5', k2: '#3cadff', ikon: I.kontor,
-      src: '../handelsbanken/app.html?v=187', egen: '../handelsbanken/index.html', nivaer: [['motionar', 'Bas'], ['elit', 'Aktiv']],
+      src: '../handelsbanken/app.html?v=188', egen: '../handelsbanken/index.html', nivaer: [['motionar', 'Bas'], ['elit', 'Aktiv']],
       flikar: [['idag', 'Idag'], ['kropp', 'Kropp'], ['screening', 'Hälsokoll'], ['jag', 'Jag']], tagg: 'Koncept · arbetsplatsen',
       h: 'Friskvård för <em>bankens medarbetare.</em>',
       p: 'En hälsoapp för dig som arbetar på kontoret eller är ute hos kunder – pauser i skärmarbetet, återhämtning, sömn och rörelse, och en utmaning ihop med ditt kontor. Byggd av Uperformance på deras hälsoapp.',
@@ -449,7 +459,7 @@ html[data-lay="tva"] .funk { grid-auto-rows: minmax(54px, auto); }
         [I.las, 'Ingen ser dina data', 'Arbetsgivaren får bara en anonym sammanställning (minst 5 svar).'],
         [I.kropp, 'Kroppen och Hälsokollen', 'Nacke, axlar, rygg och musarm – och stationerna på hälsokollen. Ingen diagnos.']] },
     { id: 'ridsport', logga: '../ridsport/partner/svrf/svrf-marke.svg', namn: 'Ridsport', kort: 'Ryttaren och hästen', k: '#1f7a5c', k2: '#e0b45a', ikon: I.hast,
-      src: '../ridsport/app.html?v=45', egen: '../ridsport/index.html',
+      src: '../ridsport/app.html?v=46', egen: '../ridsport/index.html',
       flikar: [['stall', 'Gården'], ['kropp', 'Kropp'], ['hopp', 'Hoppa'], ['screening', 'Screening'], ['jag', 'Jag']], tagg: 'Koncept · ridsport',
       h: 'Uperformance × Ridsport – <em>ryttaren och hästen</em> i samma app.',
       p: 'Hälsoappens struktur byggd för ryttare: skador inom ridsport på människokroppen, screening, verktyg för dig och hästen – och ett hoppspel i arkadstil.',
@@ -461,7 +471,7 @@ html[data-lay="tva"] .funk { grid-auto-rows: minmax(54px, auto); }
         [I.hinder, 'Spelet håller kvar', 'Hästhoppning i 32-bitarsstil: poäng låser upp belöningar. Sponsorerna och koderna är exempel.'],
         [...GRUND, 'Hälsoappens struktur – med ridsportens färger, stallfilmen och egna verktyg ovanpå.']] },
     { id: 'spelarvy', logga: '../spelare/partner/ifk/ifk-goteborg.png', namn: 'Spelarvyn', kort: 'Hälsoutveckling för spelare', k: '#3aa9c9', k2: '#7ee0c3', ikon: I.trend,
-      src: '../spelare/app.html?v=20', flikar: [['oversikt', 'Översikt'], ['kropp', 'Kropp'], ['profil', 'Profil'], ['matningar', 'Mätningar']], tagg: 'Prototyp · spelare',
+      src: '../spelare/app.html?v=21', flikar: [['oversikt', 'Översikt'], ['kropp', 'Kropp'], ['profil', 'Profil'], ['matningar', 'Mätningar']], tagg: 'Prototyp · spelare',
       h: 'Spelarvyn – <em>hälsoutvecklingen</em> för en spelare.',
       p: 'Spelarens hälsoutveckling i en app: 3D-spelare med riskområden, Dale Reese Index, spelarprofil och mätområden – jämfört med säsong, benchmark och individuell tillväxt.',
       not: 'Koncept av Uperformance – inte en officiell app från IFK Göteborg. Tröjan är Gustav Svenssons nr 13; alla värden är exempeldata, inte hans. Ingen diagnos.',
@@ -471,7 +481,7 @@ html[data-lay="tva"] .funk { grid-auto-rows: minmax(54px, auto); }
         [I.puls, 'P50 som måttstock', 'Varje del jämförs med medianen i jämförelsegruppen – och räknas om för försäsong, säsong och off-season.'],
         [I.skold, 'Ingen diagnos', 'Kliniska värden bedöms av medicinsk personal. Appen visar läget och vad som ska följas upp.']] },
     { id: 'tennis', namn: 'Tennislandslaget', kort: 'Tennis', k: '#2a3fd6', k2: '#f5d000', ikon: I.trend, logga: '../tennis/partner/svtf/svtf-marke.png',
-      src: '../tennis/app.html?v=67', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · tennis',
+      src: '../tennis/app.html?v=68', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · tennis',
       h: 'Uperformance × <em>Tennislandslaget</em>.',
       p: 'Ett koncept av Uperformance: samma hälsoapp som längdlandslagets, byggd om för tennis – spelaren i blågult med racket, slagarmen i fokus och nedräkning till Davis Cup.',
       not: 'Koncept av Uperformance – inte en officiell app från Svenska Tennisförbundet. Exempeldata. Ingen diagnos.',
@@ -481,7 +491,7 @@ html[data-lay="tva"] .funk { grid-auto-rows: minmax(54px, auto); }
         [I.puls, 'Samma grund som de andra', 'Dagsform, belastning, schema, screening och verktyg är desamma som i längdlandslagets app.'],
         [I.skold, 'Ingen diagnos', 'Appen visar läget och vad som ska följas upp. Besvär hänvisas till medicinsk personal.']] },
     { id: 'golf', namn: 'Golflandslaget', kort: 'Golf', k: '#0f6ba8', k2: '#ffcc00', ikon: I.trend, logga: '../golf/partner/sgf/sgf-marke.svg',
-      src: '../golf/app.html?v=44', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · golf',
+      src: '../golf/app.html?v=45', nivaer: [['motionar', 'Motionär'], ['elit', 'Elit']], tagg: 'Koncept · golf',
       h: 'Uperformance × <em>Golflandslaget</em>.',
       p: 'Ett koncept av Uperformance: samma hälsoapp, byggd om för golf – svingen i fokus, ländrygg och handleder under uppsikt och nedräkning till lag-EM.',
       not: 'Koncept av Uperformance – inte en officiell app från Svenska Golfförbundet. Exempeldata. Ingen diagnos.',

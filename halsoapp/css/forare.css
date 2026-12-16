@@ -557,3 +557,6 @@ body[data-tema="scania"] .fs-hl-flagga::after { content: ""; position: absolute;
 /* 29 Skärpa (användaren: "krisp 4k-känsla"): text och loggor renderas skarpt, bilder skalas med hög kvalitet */
 body[data-tema="scania"] { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 body[data-tema="scania"] img { image-rendering: auto; }
+
+/* Välkommen: inga smärtetiketter på kroppen (de låg ovanpå Rasten och Rygg och nacke) – de hör hemma på Kropp */
+.valkommen :is(.kr-chip, .kr-ledare, .kr-etiketter) { display: none !important; }
