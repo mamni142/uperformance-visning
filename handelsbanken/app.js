@@ -116,7 +116,7 @@
     try {
       if (window.UPKropp?.montera) {
         kroppForm = onskadForm();
-        kropp = window.UPKropp.montera(scen, { lage: HB && st.profil ? 'motionar' : niva(), kropp: kroppForm, interaktiv: true, autoVrid: true, etiketter: true, tillbehor: LANDS ? 'landslaget' : FORARE ? 'scania' : '', golv: HB ? 'kontakt' : '' });
+        kropp = window.UPKropp.montera(scen, { lage: HB && st.profil ? 'motionar' : niva(), kropp: kroppForm, interaktiv: true, autoVrid: true, etiketter: true, tillbehor: LANDS ? 'landslaget' : FORARE ? 'scania' : HB ? 'kontor' : '', golv: HB ? 'kontakt' : '' });
         kropp.onVal?.((id, p) => kroppVald(id, p));
         return;
       }
@@ -470,7 +470,7 @@
     visa(html, { in: samma && (!inn || inn === 'tona' || inn === 'mjuk') ? 'mjuk' : inn || (fore < 0 ? 'tona' : efter > fore ? 'fram' : efter < fore ? 'bak' : 'tona'), kvar: kvar || 440, flikar: true, efter: (el) => {
       if (HB) kropp?.satLage?.('motionar'); // banken: kroppen i ljust läge i båda nivåerna (kontoret är ljust)
       if (HB && window.UPHBScen) { el.querySelectorAll('.hb-stad-cv').forEach((cv) => UPHBScen.stad(cv, { svag: cv.hasAttribute('data-svag') })); const ko = $('.hb-kontor', el), sc = $('.kv-scen', el);
-        if (ko && sc) { ko.style.height = `${sc.offsetTop + sc.offsetHeight}px`; const cv = $('canvas', ko); cv.dataset.hor = Math.round(sc.offsetTop + sc.offsetHeight * .7); UPHBScen.kontor(cv); } }
+        if (ko && sc) { ko.style.height = `${sc.offsetTop + sc.offsetHeight + 116}px`; const cv = $('canvas', ko); cv.dataset.hor = Math.round(sc.offsetTop + sc.offsetHeight * .7); UPHBScen.kontor(cv); } }
       if (f === 'idag') { kroppValFn = (id) => { if (id) ontArk(id); }; if (!valkomnaVisad && !lugn) { valkomnaVisad = true; el.dataset.valkomna = ''; /* ligger kvar på skärmen – tas den bort startar kortens vanliga intoning om */ } paminnKoll(); const x = $('.lp-kort .lp-karta', el); if (x) fargaRunda(x, exempelRunda(loppNu())); } else gomNotis();
       avsloja(el); requestAnimationFrame(() => avsloja(el, true)); // rent första intryck direkt (före första bilden) – resten kommer fram vid rullning
       [380, 900, 2200].forEach((ms) => setTimeout(() => avsloja(el, true), ms)); // scenerna och bilderna kan skjuta ned innehållet efteråt
@@ -490,7 +490,7 @@
     if (lugn || !rot || !rot.isConnected || !window.IntersectionObserver) return;
     // Idag: första vyn slutar med Din dag – allt efter kortet börjar gömt redan i första bilden, efter ordningen (ingen mätning: välkomsthälsningen
     // ligger över vyn vid starten och då gick det inte att mäta, så korten hann synas och försvann sedan – användaren: "baka in din dag där under istället")
-    if (!igen) { const dag = rot.querySelector('.hbo, .hbk-balans'); if (dag) for (let c = dag.nextElementSibling; c; c = c.nextElementSibling) c.setAttribute('data-sv', ''); }
+    if (!igen && !((rot.closest('.skarm') || rot).scrollTop > 8)) { const dag = rot.querySelector('.hbo, .hbk-balans, .kv-scen'); if (dag) for (let c = dag.nextElementSibling; c; c = c.nextElementSibling) c.setAttribute('data-sv', ''); }
     const rull = rot.closest('.skarm') || rot; if (rull.scrollTop > 8 || (rot.closest('.app')?.scrollTop || 0) > 8) return; // fliken rullar i .skarm
     const ih = innerHeight, fr = flikrad && !flikrad.hidden ? flikrad.getBoundingClientRect().top : ih, grans = Math.min(ih, fr) - 6;
     // ett block göms om det börjar i de nedersta 110 px ovanför flikraden; ett block som syns till största delen men skärs av
@@ -498,7 +498,7 @@
     // läget utan transform: entréanimationerna flyttar korten nedåt just när vi mäter (offsetTop räknar inte med transform)
     const las = (c) => { let y = 0; for (let e = c; e; e = e.offsetParent) y += e.offsetTop - (e !== c && e.scrollTop ? e.scrollTop : 0); return { top: y, bottom: y + c.offsetHeight, height: c.offsetHeight }; };
     const lin = grans - 110, block = [], gaIn = (el, d) => { for (const c of el.children) {
-      if (c.hasAttribute('data-sv')) continue;
+      if (c.hasAttribute('data-sv') || c.matches('.hbo, .kv-scen')) continue; // första skärmen göms aldrig
       const cs = getComputedStyle(c); if (cs.position === 'fixed' || cs.position === 'absolute' || cs.display === 'none' || c.matches('canvas, svg, script, style, [data-kropp-plats]')) continue;
       const r = las(c); if (!r.height || r.bottom <= grans) { if (r.height) block.push([c, r]); continue; }
       if (r.top < lin && d < 6 && c.children.length > 1) gaIn(c, d + 1); else block.push([c, r]); } };
@@ -1095,7 +1095,7 @@
           <ul class="kv-med-lista">${[['EKG', 'puls'], ['Spirometri', 'lunga'], ['Blodprov', 'droppe'], ['Blodtryck', 'hjarta']].map(([t, i]) => `<li><span class="ikonruta" data-ton="is">${ik(i)}</span><div><b>${t}</b><small>Visas efter läkarens granskning</small></div>${ik('las', 'kv-med-las')}</li>`).join('')}</ul>
           <div class="notis">${ik('info')}<span>Ett normalt värde bevisar inte att man är frisk och ett avvikande värde är ingen diagnos. Medicinsk data hålls skild från din hälsodata.</span></div></div>`;
     }
-    return `${HB ? '<div class="hb-kontor" aria-hidden="true"><canvas class="hb-kontor-cv"></canvas></div>' : ''}${topp('Din kropp')}
+    return `${HB ? '<div class="hb-kontor" aria-hidden="true"><canvas class="hb-kontor-cv"></canvas></div>' : ''}${HB && window.UPHB ? UPHB.fokusTopp(' hbo-topp-kropp in') : topp('Din kropp')}
       <section class="kv-scen in" style="--i:1" data-lage="${kroppLage}">${LANDS ? `<div class="ls-kv-bg" aria-hidden="true"><i></i><i></i><i></i><span>${Array.from({ length: 16 }, (_, n) => `<b style="--x:${(n * 37 + 7) % 100}%;--t:${7 + (n % 4) * 2}s;--d:${-(n * .9).toFixed(1)}s;--s:${(1.5 + (n % 3) * .8).toFixed(1)}px"></b>`).join('')}</span><canvas class="kv-ns-cv" width="220" height="110" aria-hidden="true"></canvas>${kvLandskap()}</div>` : ''}
         <div class="kv-lage" role="group" aria-label="Visa" style="--n:${KV_LAGEN.indexOf(kroppLage)};--fran:${fran}"><span class="kv-lage-markor" aria-hidden="true"></span>${seg.map(([v, t, i]) => `<button type="button" data-g="kropp-lage" data-v="${v}" aria-pressed="${kroppLage === v}">${ik(i)}<span>${t}</span></button>`).join('')}</div>
         <div data-kropp-plats></div>
@@ -1315,11 +1315,11 @@
     const steg = FORARE ? FS_TRAPPA : elit() ? TRAPPA : TRAPPA.slice(0, 4);
     const RESA = T.resa;
     const datum = testdag.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (x) => x.toUpperCase());
-    return `${topp(T.titel)}
-      <section class="sc-hjalte in" style="--i:1"><span class="sc-sken" aria-hidden="true"></span>
+    return `${HB && window.UPHB ? UPHB.fokus({ p: 100 - kvar / 30 * 100, ikon: 'kalender', tal: kvar, namn: 'Dagar till hälsokollen', rubrik: datum, text: `Kl ${T.tid} · ${T.langd} · ${T.plats}`, knapp: 'Förbered dig' }) : topp(T.titel)}
+      <section class="sc-hjalte${HB ? ' hbo-utan-ring' : ''} in" style="--i:1" data-gf-ner><span class="sc-sken" aria-hidden="true"></span>
         <div class="sc-rad"><div class="ring sc-ring"><svg viewBox="0 0 96 96"><circle class="spar" cx="48" cy="48" r="${R}" stroke-width="8"/><circle class="bage" cx="48" cy="48" r="${R}" stroke-width="8" style="stroke-dasharray:${L};stroke-dashoffset:${L * (kvar / 30)}"/></svg>
             <div class="varde"><b class="tal" data-rakna="${kvar}">0</b><small>dagar</small></div></div>
-          <div class="sc-text"><span class="ogon">${T.ogon}</span><h2>${e(datum)}</h2></div></div><div class="sc-meta"><span>${ik('klocka')}${T.tid}</span><span>${ik('timglas')}${T.langd}</span><span>${ik(ICARE ? 'team' : 'plats')}${T.plats}</span></div>
+          <div class="sc-text"><span class="ogon">${T.ogon}</span><h2>${e(datum)}</h2></div></div>${HB ? '' : `<div class="sc-meta"><span>${ik('klocka')}${T.tid}</span><span>${ik('timglas')}${T.langd}</span><span>${ik(ICARE ? 'team' : 'plats')}${T.plats}</span></div>`}
         <div class="sc-knappar"><button class="knapp knapp-primar" data-g="kalender-fil">${ik('kalender')}Lägg i kalendern</button><button class="knapp knapp-sek" data-g="boka-om">Boka om</button></div>
         <div class="sc-forbered"><div class="rad" style="justify-content:space-between"><b>Förbered dig</b><span class="liten tal">${fKlara}/${FORBERED_NU.length}</span></div>
           <div class="matare" style="margin:8px 0 4px"><i style="--v:${fKlara / FORBERED_NU.length * 100}%"></i></div>
@@ -1415,8 +1415,8 @@
       ['notiser', 'info', 'Notiser', `<span class="vaxel" role="switch" aria-checked="${st.notiser !== false}" aria-hidden="true"></span>`, ''],
       ...(HB ? [['paus', 'klocka', 'Påminn mig att resa mig', `<span class="vaxel" role="switch" aria-checked="${!!window.UPHB?.paminn()}" aria-hidden="true"></span>`, 'is']] : []),
       ['export', 'dokument', 'Exportera mina data', ik('hoger'), 'gul'], ['integritet', 'skold', 'Integritet och samtycke', ik('hoger'), '']];
-    return `${topp('Jag')}
-      <section class="jg-hjalte in" style="--i:1">
+    return `${HB && window.UPHB ? UPHB.fokus({ p: hp, ikon: 'hjarta', skala: [0, 100], tal: hp, namn: 'Hälsopoäng', rubrik: visNamn(), text: `${lage}. ${diff === null ? 'Din första vecka i appen.' : `${diff >= 0 ? '+' : '−'}${Math.abs(diff)} mot förra veckan.`}`, knapp: 'Se din profil' }) : topp('Jag')}
+      <section class="jg-hjalte${HB ? ' hbo-utan-ring' : ''} in" style="--i:1" data-gf-ner>
         <div class="jg-hjalte-sken" aria-hidden="true"></div>
         <div class="jg-id">
           <div class="jg-avatar"><span class="jg-avatar-ring" aria-hidden="true"></span><span class="jg-avatar-bild">${bok}</span><span class="jg-avatar-niva">${ik(elit() ? 'blixt' : 'sol')}</span></div>
@@ -2407,6 +2407,7 @@
     forbered: (b) => { st.forbered = st.forbered || {}; st.forbered[b.dataset.k] = !st.forbered[b.dataset.k]; b.setAttribute('aria-pressed', st.forbered[b.dataset.k]); spara(); summa();
       const n = FORBERED.filter(([k]) => st.forbered[k]).length, sek = b.closest('.sc-forbered'); $('.tal', sek).textContent = `${n}/${FORBERED.length}`; $('.matare i', sek).style.setProperty('--v', `${n / FORBERED.length * 100}%`);
       if (n === FORBERED.length) { const r0 = b.getBoundingClientRect(); konfetti(`${r0.left + r0.width / 2}px`, `${r0.top}px`); toast(ICARE ? 'Du är redo för avstämningen' : LANDS ? 'Du är redo för fystestet' : 'Du är redo för testdagen'); } },
+    'gf-ner': (b) => { const s = b.closest('.skarm'), m = $('[data-gf-ner]', s); if (m) s.scrollTo({ top: s.scrollTop + m.getBoundingClientRect().top - s.getBoundingClientRect().top - 112, behavior: lugn ? 'auto' : 'smooth' }); },
     'kalender-fil': () => { const d = dagar(14), ds = dagStr(d).replace(/-/g, ''); const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Uperformance//Halsoappen//SV', 'BEGIN:VEVENT', `UID:testdag-${ds}@uperformance`, `DTSTART:${ds}T083000`, `DTEND:${ds}T103000`, ICARE ? 'SUMMARY:Avstämning med vården (exempel)' : LANDS ? 'SUMMARY:Fystest – landslaget (exempel)' : 'SUMMARY:Testdag – Uperformance', ICARE ? 'DESCRIPTION:Videosamtal med din vårdkontakt.' : 'DESCRIPTION:Stationerna A–C. Plats meddelas.', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'testdag-uperformance.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Testdagen sparas i kalendern'); },
     'boka-om': () => toast('Ombokning öppnas i nästa version'),

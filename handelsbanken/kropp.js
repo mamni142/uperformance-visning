@@ -909,16 +909,20 @@ float ringAA(float d, float px, float fw){ return 1.0 - smoothstep(px * fw * 0.5
      2 tofs, 3 lapp), aReg/aKurv = u/v (lappens textur, mössans höjd). */
   const TB_VS = `
 attribute vec3 aPos; attribute vec3 aNor; attribute float aAo; attribute float aReg; attribute float aKurv;
-uniform mat4 uVP, uM; varying vec3 vObj; varying vec3 vVar; varying vec3 vNor; varying float vTyp; varying vec2 vUV;
-void main(){ vec4 w = uM * vec4(aPos, 1.0); vObj = aPos; vVar = w.xyz; vNor = (uM * vec4(aNor, 0.0)).xyz; vTyp = aAo; vUV = vec2(aReg, aKurv); gl_Position = uVP * w; }`;
+uniform mat4 uVP, uM; varying vec3 vObj; varying vec3 vVar; varying vec3 vNor; varying float vTyp; varying vec2 vUV; varying vec3 vON; varying vec3 vVarm;
+uniform vec3 uZc[${MAXZ}]; uniform vec3 uZn[${MAXZ}]; uniform vec4 uZf[${MAXZ}]; uniform float uZr[${MAXZ}]; uniform float uZant;
+void main(){ vec4 w = uM * vec4(aPos, 1.0); vObj = aPos; vVar = w.xyz; vNor = (uM * vec4(aNor, 0.0)).xyz; vTyp = aAo; vUV = vec2(aReg, aKurv); vON = aNor; gl_Position = uVP * w;
+  vec3 varm = vec3(0.0); if (aAo > 29.5) for (int i = 0; i < ${MAXZ}; i++) { if (float(i) >= uZant) break; float e = length(aPos - uZc[i]) / uZr[i]; float g = exp(-e * e * 1.15);
+    if (dot(uZn[i], uZn[i]) > 0.5) g *= smoothstep(-0.4, 0.4, dot(aNor, uZn[i])); varm += uZf[i].rgb * g * uZf[i].a * (0.6 + 0.4 * uZf[i].a); }
+  vVarm = min(varm, vec3(1.0)); }`;
   const TB_FS = `
 #if __VERSION__ >= 300\n#define texture2D texture\n#endif\nuniform vec3 uKamPos, uLjus; uniform float uLjust, uAvsloj, uTid; uniform sampler2D uTex;
-varying vec3 vObj; varying vec3 vVar; varying vec3 vNor; varying float vTyp; varying vec2 vUV;
+varying vec3 vObj; varying vec3 vVar; varying vec3 vNor; varying float vTyp; varying vec2 vUV; varying vec3 vON; varying vec3 vVarm;
 float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 void main(){
   if (vObj.y > uAvsloj) discard;
   vec3 n = normalize(vNor), v = normalize(uKamPos - vVar), l = normalize(-uLjus);
-  vec3 bas; float glans = 0.12, rund = 18.0;
+  vec3 bas; float glans = 0.12, rund = 18.0, vitt = 0.0;
   if (vTyp < 0.5) { // stickad mössa: resårränder runt om, en gul rand och mjuk ull
     float vinkel = atan(vObj.x, vObj.z); float rib = 0.5 + 0.5 * sin(vinkel * 46.0);
     bas = mix(vec3(0.1, 0.4, 0.9), vec3(0.17, 0.52, 1.0), rib);
@@ -941,14 +945,109 @@ void main(){
     bas = mix(bas, vec3(1.0, 0.8, 0.05), smoothstep(0.012, 0.016, h) * (1.0 - smoothstep(0.02, 0.024, h))); glans = 0.1; rund = 20.0;
   } else if (vTyp > 8.5 && vTyp < 9.5) { // skärmen: blå ovanpå, mörk under, en gul kant ytterst
     bas = n.y > 0.0 ? vec3(0.04, 0.16, 0.38) : vec3(0.02, 0.05, 0.1); bas = mix(bas, vec3(1.0, 0.8, 0.05), smoothstep(0.9, 0.94, vUV.x)); glans = 0.25; rund = 28.0;
+  } else if (vTyp > 29.5) { // kontorskläderna (byggKontor) – alla kanter klipps här, pixelskarpt
+    float hk = vUV.y, ax = abs(vObj.x), x = vObj.x, z = vObj.z; vec3 on = normalize(vON);
+    float framv = smoothstep(-0.005, 0.02, z), arm = smoothstep(0.195, 0.21, ax) * step(hk, 0.66);
+    float KN = 0.648;                                             // översta knappen, där slagen möts
+    float fr = smoothstep(0.0, 0.03, z);
+    float krage = 0.866 - 0.03 * fr * (1.0 - smoothstep(0.0, 0.056, ax)) + 0.018 * smoothstep(0.02, -0.06, z); // skjortkragens överkant: öppen i ett V fram, högre bak
+    float bojK = smoothstep(-0.015, 0.055, z); float v0 = ax - max(hk - KN, 0.0) * 0.305 - 40.0 * pow(max(hk - 0.826, 0.0), 2.0) * bojK; // öppningen rundas ut mot halsen, inget hörn                     // avståndet till V-ringningens kant
+    float halsK = 0.85 + 0.05 * smoothstep(0.1, 0.14, ax);      // kavajens krage runt nacken
+    float vav = 0.5 + 0.5 * sin((x - vObj.y) * 1500.0) * sin((z + vObj.y) * 1500.0);
+    if (vTyp < 30.5 || (vTyp > 36.5 && vTyp < 37.5)) {            // kavajen och slagen: marinblå ull
+      bas = vec3(0.088, 0.175, 0.3) * (0.97 + 0.03 * vav); glans = 0.07; rund = 12.0;
+      if (vTyp < 30.5) {
+        if (arm > 0.5 ? hk < 0.552 : hk < 0.478) discard;
+        if (hk > halsK) discard;
+        if (z > -0.015 && v0 < 0.005 * smoothstep(0.8, 0.83, hk) && hk > KN) discard;           // V-ringningen
+        float opp = pow(max(0.566 - hk, 0.0) / 0.09, 1.9) * 0.045;
+        if (z > 0.0 && ax < opp) discard;                         // framkanten rundas ut under nedersta knappen
+        // framkanten (vänster över höger), sömmar och ärmsöm
+        float f = framv * (1.0 - arm);
+        bas *= 1.0 - 0.45 * f * step(hk, KN) * step(0.572, hk) * (1.0 - smoothstep(0.0006, 0.0026, abs(x + 0.012)));
+        bas *= 1.0 - 0.3 * f * step(hk, 0.572) * (1.0 - smoothstep(0.0, 0.004, ax - opp));
+        bas *= 1.0 - 0.22 * f * (1.0 - smoothstep(0.0006, 0.002, abs(ax - 0.088 - (hk - 0.6) * 0.12))) * step(0.57, hk) * step(hk, 0.715); // insydd midja
+        bas *= 1.0 - 0.3 * (1.0 - framv) * (1.0 - smoothstep(0.0006, 0.002, ax)) * step(hk, 0.815);                                  // ryggsömmen
+        bas *= 1.0 - 0.5 * (1.0 - framv) * (1.0 - smoothstep(0.001, 0.003, ax)) * step(hk, 0.545);                                   // slitsen
+        float am = 0.172 + 0.012 * smoothstep(0.74, 0.8, hk);
+        bas *= 1.0 - 0.28 * (1.0 - smoothstep(0.0006, 0.0024, abs(ax - am))) * step(0.715, hk) * step(hk, 0.815);                     // ärmhålet
+        bas *= 1.0 - 0.35 * f * smoothstep(-0.001, 0.0, v0) * (1.0 - smoothstep(0.0, 0.012, v0 - min(0.016 + (hk - KN) * 0.36, 0.05))) * step(KN, hk) * step(min(0.016 + (hk - KN) * 0.36, 0.05), v0); // skuggan under slaget
+        // bröstficka med vit näsduk, fickor med lock
+        float bx = step(0.066, x) * step(x, 0.112), by = hk - 0.73 - (x - 0.066) * 0.1;
+        float nx = (x - 0.07) / 0.038, nt = max(0.0095 - abs(nx - 0.3) * 0.022, 0.0075 - abs(nx - 0.72) * 0.024), nd = f * step(0.0, nx) * step(nx, 1.0) * smoothstep(0.0, 0.0006, by) * (1.0 - smoothstep(nt - 0.0006, nt, by)); // näsduken: två vikta toppar
+        bas = mix(bas, vec3(0.97, 0.98, 1.0) * (1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.05, abs(nx - 0.52))) - 0.12 * smoothstep(0.3, 0.6, nx) * step(nx, 0.52)), nd); vitt = max(vitt, nd);
+        bas = mix(bas, vec3(0.02, 0.05, 0.1), f * bx * max(1.0 - smoothstep(0.0004, 0.0014, abs(by)), 0.7 * (1.0 - smoothstep(0.0004, 0.0012, abs(by + 0.0085)))));
+        float fx = step(0.062, ax) * step(ax, 0.128), fy = hk - 0.562 + (ax - 0.062) * 0.06;
+        bas = mix(bas, vec3(0.02, 0.05, 0.1), f * fx * max(1.0 - smoothstep(0.0005, 0.0016, abs(fy)), 0.75 * (1.0 - smoothstep(0.0004, 0.0014, abs(fy + 0.024)))));
+        // knapparna: två fram, tre på varje ärm
+        for (int i = 0; i < 2; i++) { vec2 q = vec2(x + 0.002, (hk - (i == 0 ? KN - 0.006 : 0.59)) * 1.8); float d = length(q), k = f * (1.0 - smoothstep(0.0078, 0.0088, d));
+          bas = mix(bas, vec3(0.1, 0.085, 0.075) * (0.75 + 0.5 * smoothstep(0.004, 0.0075, d)), k); float hal = 1.0 - smoothstep(0.0008, 0.0014, length(abs(q) - 0.0019)); bas = mix(bas, vec3(0.02), k * hal); glans = mix(glans, 0.5, k); rund = mix(rund, 40.0, k); }
+        for (int i = 0; i < 3; i++) { float d = length(vec2(z + 0.012, (hk - 0.561 - float(i) * 0.0085) * 1.8)); bas = mix(bas, vec3(0.1, 0.085, 0.075), arm * step(0.2, sign(x) * on.x) * (1.0 - smoothstep(0.0048, 0.0058, d))); }
+        // mjuka veck: armbågen och midjan
+        n = normalize(n + vec3(0.0, 1.0, 0.0) * (0.12 * sin(vObj.y * 190.0 + z * 60.0) * (1.0 - smoothstep(0.0, 0.07, abs(hk - 0.66))) * smoothstep(0.175, 0.2, ax) + 0.05 * sin(vObj.y * 120.0 + ax * 90.0) * (1.0 - smoothstep(0.0, 0.05, abs(hk - 0.61))) * (1.0 - smoothstep(0.17, 0.19, ax))));
+      } else {
+        // slaget: från knappen upp till hacket, därefter kavajkragen runt nacken
+        if (hk > 0.846) discard;
+        float HA = 0.785, lw = min(0.016 + (hk - KN) * 0.36, 0.05);
+        if (z > 0.01) { if (hk < KN || v0 < 0.004 * smoothstep(0.815, 0.84, hk)) discard; float kr = hk - HA - (ax - 0.09) * 0.35; // kr > 0 = kragen, < 0 = slaget
+          float yt = kr > 0.0 ? 0.034 : lw; if (v0 > yt) discard; if (abs(kr) < 0.0035 * smoothstep(0.018, 0.04, v0) + 0.0003) { if (v0 > 0.02) discard; bas *= 0.5; }
+          bas *= 1.0 - 0.4 * (1.0 - smoothstep(0.0004, 0.0014, abs(kr))) ;
+          bas *= 1.0 + 0.12 * (1.0 - smoothstep(0.0, 0.002, yt - v0)); bas *= 1.0 + 0.25 * (1.0 - smoothstep(0.0, 0.003, v0)); // kanterna fångar ljus
+          float kh = length(vec2(v0 - lw * 0.66, (hk - 0.762) * 1.8) * vec2(0.35, 1.0)); bas *= 1.0 - 0.5 * step(0.0, x) * (1.0 - smoothstep(0.0008, 0.0016, kh)) ; // knapphålet
+        } else discard;
+        bas *= 1.1; glans = 0.1;
+      }
+    } else if (vTyp < 31.5) {                                     // skjortan: vit poplin
+      if (hk > krage - 0.016 || hk < 0.635) discard; bas = vec3(0.96, 0.97, 0.985) * (0.985 + 0.015 * vav);
+      bas *= 1.0 - 0.3 * framv * smoothstep(-0.014, -0.001, v0) * step(hk, 0.835);                                    // skuggan innanför slaget
+      bas *= 1.0 - 0.16 * framv * (1.0 - smoothstep(0.0, 0.007, abs(ax - 0.014 - (0.8 - hk) * 0.1) )) * step(hk, 0.8); // skuggan bredvid slipsen
+      bas *= 1.0 - 0.14 * smoothstep(0.785, 0.81, hk) * (1.0 - smoothstep(0.81, 0.83, hk)) * framv;
+      glans = 0.06; vitt = 1.0;
+    } else if (vTyp < 32.5) {                                     // byxorna: grå ull med pressveck
+      if (hk > 0.592 || hk < 0.041) discard; bas = vec3(0.43, 0.455, 0.5) * (0.975 + 0.025 * vav); glans = 0.05; rund = 12.0;
+      float veckF = step(hk, 0.47) * (1.0 - smoothstep(0.02, 0.06, abs(on.x))) * step(0.0, on.z);
+      bas *= 1.0 + 0.035 * veckF;
+      bas *= 1.0 - 0.1 * (1.0 - smoothstep(0.02, 0.12, abs(on.z + 0.05))) * step(hk, 0.47);                     // sidsömmen
+      bas *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.004, hk - 0.041));                                                // fållen
+      bas *= 1.0 - 0.16 * (1.0 - smoothstep(0.0, 0.03, ax)) * smoothstep(0.44, 0.48, hk);                              // grenen
+      n = normalize(n + vec3(0.0, 1.0, 0.0) * (0.05 * sin(vObj.y * 170.0 + x * 40.0) * (1.0 - smoothstep(0.02, 0.07, abs(hk - 0.28))) * step(on.z, 0.3) + 0.12 * sin(vObj.y * 210.0 + z * 50.0) * (1.0 - smoothstep(0.05, 0.095, hk))));
+    } else if (vTyp < 33.5) {                                     // läderskorna: mörkbruna med tåhätta, sula och klack
+      float u = (vTyp - 33.0) / 0.8 + 0.5, y = vUV.y; bas = vec3(0.33, 0.17, 0.09); glans = 0.55; rund = 22.0; float spg = smoothstep(0.25, 0.75, reflect(-v, n).y); bas += vec3(0.16, 0.11, 0.08) * spg * spg * 0.75;
+      bas *= 1.0 - 0.35 * smoothstep(0.8, 1.0, u) - 0.2 * (1.0 - smoothstep(0.0, 0.2, u));                           // patina
+      float so = 1.0 - smoothstep(0.0007, 0.002, abs(u - 0.74 - 0.02 * vUV.x * vUV.x)); bas *= 1.0 - 0.55 * so;      // tåhättans söm
+      bas *= 1.0 - 0.4 * (1.0 - smoothstep(0.0007, 0.002, abs(u - 0.5 - 0.1 * abs(vUV.x)))) * step(0.02, y);          // snörpartiets kant
+      float sn = step(abs(vUV.x), 0.34) * step(0.42, u) * step(u, 0.6) * (1.0 - smoothstep(0.14, 0.22, abs(fract(u * 24.0) - 0.5))); bas = mix(bas, vec3(0.09, 0.045, 0.025), sn); glans = mix(glans, 0.1, sn);
+      if (y < 0.0125) { bas = vec3(0.035, 0.028, 0.025); glans = 0.12; if (y > 0.0095) bas = vec3(0.3, 0.19, 0.11); }  // sulan och randen
+    } else if (vTyp < 34.5) {                                     // manschetten: en vit kant under kavajärmen
+      if (hk > 0.57 || hk < 0.5415) discard; bas = vec3(0.95, 0.96, 0.98); bas *= 1.0 - 0.3 * smoothstep(0.5475, 0.552, hk); bas *= 1.0 - 0.15 * (1.0 - smoothstep(0.0003, 0.001, abs(hk - 0.5435))); glans = 0.06; vitt = 1.0;
+    } else if (vTyp < 35.5) {                                     // slipsen: bankens blå siden med fin diagonal väv
+      float kn = smoothstep(0.8095, 0.8105, hk), b = mix(0.0105 + (0.8095 - hk) * 0.125, 0.0125 + (hk - 0.81) * 0.26, kn);
+      if (hk > 0.84 || hk < 0.635 || ax > b) discard;
+      bas = mix(vec3(0.0, 0.36, 0.65), vec3(0.03, 0.43, 0.74), smoothstep(-0.2, 0.2, sin((x * mix(1.0, -1.0, kn) + vObj.y) * 700.0)));
+      float prick = 1.0 - smoothstep(0.0011, 0.0017, length(vec2(mod(x + step(0.5, fract(vObj.y / 0.024)) * 0.006, 0.012) - 0.006, mod(vObj.y, 0.012) - 0.006))); bas = mix(bas, vec3(0.7, 0.85, 0.97), prick * 0.75);
+      bas *= 1.0 - 0.45 * smoothstep(0.55, 1.0, ax / b); bas *= 1.0 - 0.5 * (1.0 - smoothstep(0.0, 0.004, abs(hk - 0.8095))); // rundad kant, skugga under knuten
+      bas *= 1.0 - 0.25 * (1.0 - kn) * (1.0 - smoothstep(0.0, 0.0016, ax)) * smoothstep(0.782, 0.808, hk); glans = 0.35; rund = 14.0; // gropen under knuten
+    } else if (vTyp > 38.5) {                                     // kavajkragen runt nacken
+      if (z > -0.015 && ax < ((vUV.x - KN) * 0.305 + 40.0 * pow(max(vUV.x - 0.826, 0.0), 2.0)) * bojK || (dot(n, v) < 0.0 || vUV.y < 0.0005) && z > -0.05) discard; bas = vec3(0.097, 0.192, 0.33) * (0.97 + 0.03 * vav); glans = 0.09; rund = 12.0;
+      bas *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.06, 1.0 - vUV.y)); if (dot(n, v) < 0.0) { n = -n; bas *= 0.6; }
+    } else if (vTyp > 37.5) { if (hk > 0.12) discard; bas = vec3(0.07, 0.1, 0.16); glans = 0.04; // strumpan
+    } else {                                                      // skjortkragen: egen form (byggKontor), u = fram → nacken, v = rullen → nederkanten
+      bas = vec3(0.985, 0.99, 1.0); float t = vUV.y, s = vUV.x; glans = 0.05; vitt = 1.0;
+      float som = max(1.0 - smoothstep(0.006, 0.02, abs(t - 0.9)), 1.0 - smoothstep(0.002, 0.005, abs(s - 0.016))) * step(0.06, t); bas *= 1.0 - 0.14 * som; // stickningen
+      bas *= 1.0 - 0.3 * smoothstep(0.965, 1.0, t) - 0.2 * step(0.02, t) * (1.0 - smoothstep(0.0, 0.004, s)) - 0.1 * (1.0 - t) * smoothstep(0.1, 0.5, s);
+      if (dot(n, v) < 0.0) { n = -n; bas *= 0.8; }                // insidan mot halsen
+    }
   } else { // nummerlappen / bröstmärket: tryckt tyg med rundade hörn
     vec2 q = abs(vUV - 0.5) * 2.0; vec2 d = max(q - vec2(0.82, 0.78), 0.0); if (q.x > 1.0 || q.y > 1.0 || length(d / vec2(0.18, 0.22)) > 1.0) discard;
     bas = texture2D(uTex, vec2(vUV.x, 1.0 - vUV.y)).rgb; glans = 0.18; rund = 30.0;
   }
   float dif = max(dot(n, l), 0.0) * 0.7 + 0.45;
+  if (vTyp > 29.5) dif = mix(0.6 + 0.55 * max(dot(n, l), 0.0) + 0.1 * n.y, 0.95 + 0.1 * max(dot(n, l), 0.0), vitt); // kontorskläderna: mjukt rumsljus, vitt tyg förblir vitt
   float kant = pow(1.0 - max(dot(n, v), 0.0), 3.0);
   float sp = pow(max(dot(reflect(-l, n), v), 0.0), rund) * glans;
-  vec3 c = bas * dif + sp + kant * mix(vec3(0.35, 0.6, 1.0), vec3(0.5), uLjust) * 0.35;
+  vec3 c = bas * dif + sp + kant * mix(vec3(0.35, 0.6, 1.0), vec3(0.5), uLjust) * (vTyp > 29.5 ? 0.16 * (1.0 - vitt) : 0.35);
+  if (vTyp > 29.5) { float zi = clamp(max(vVarm.r, max(vVarm.g, vVarm.b)), 0.0, 1.0), p = 0.75 + 0.25 * sin(uTid * 2.4); // ont-zonerna lyser genom tyget
+    c = mix(c, vVarm / max(zi, 1e-3) * (0.7 + 0.3 * dif), zi * 0.62 * p) + vVarm * 0.1; }
   gl_FragColor = vec4(c, 1.0);
 }`;
   const KROPP_VS = `${FARGER}
@@ -1443,11 +1542,134 @@ void main(){
     };
     const laddaKlader = (r) => {
       if (opts.tillbehor === 'landslaget' || opts.tillbehor === 'scania') byggTillbehor(r, opts.tillbehor === 'scania');
+      else if (opts.tillbehor === 'kontor') for (const _ of byggKontor(r)) {} // eslint-disable-line no-empty
     };
     const laddaNat = (r) => { laddaKlader(laddaKropp(r)); };
     // första laddningen i tre korta steg (kroppen, kläderna, visa) så att appens intro flyter – kroppen visas först när allt är klart
-    const laddaIBitar = (r0) => { const r = laddaKropp(r0); setTimeout(() => { if (forstord || !gl) return; laddaKlader(r); setTimeout(() => { if (forstord || !gl) return; natKlar = performance.now(); behov(); }, 24); }, 24); };
+    const laddaIBitar = (r0) => { const r = laddaKropp(r0); setTimeout(() => { if (forstord || !gl) return;
+      if (opts.tillbehor === 'kontor') { const g = byggKontor(r), steg = () => { if (forstord || !gl) return; if (g.next().done) { natKlar = performance.now(); behov(); } else setTimeout(steg, 12); }; steg(); return; }
+      laddaKlader(r); setTimeout(() => { if (forstord || !gl) return; natKlar = performance.now(); behov(); }, 24); }, 24); };
     let tbBuf = null, tbInd = null, tbAntal = 0, tbTex = null;
+    /* Kontorskläderna (2026-12-16, användaren: "fixa kontorskläder på avataren", "det ska se äkta ut"): marinblå kavaj, vit skjorta med krage och
+       manschetter, blå slips, grå kostymbyxor och bruna läderskor. Kroppens yta slätas först till en tygyta (annars syns musklerna genom tyget),
+       sedan ligger plaggen i lager utanför den: skjorta < slips < krage < kavaj < slag – aldrig genom varandra. aAo = typ 30–36, aKurv = höjd / toppen. */
+    function* byggKontor(r) {
+      try {
+        const D = r.data, I = r.index, nv = D.length / 9; let topp = -9;
+        for (let v = 0; v < nv; v++) if (D[v * 9 + 1] > topp) topp = D[v * 9 + 1];
+        const ut = [], ind = [], X = (v) => D[v * 9], Y = (v) => D[v * 9 + 1], Z = (v) => D[v * 9 + 2], h = (v) => Y(v) / topp;
+        // tygytan: en del av kroppen, slätad (sprid = hur många meter som jämnas ut) och aldrig närmare huden än minst
+        const tyg = (valj, sprid, minst, form) => {
+          const nr = new Int32Array(nv).fill(-1), V = [], T = [];
+          for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2]; if (!valj(a) || !valj(b) || !valj(c)) continue;
+            for (const v of [a, b, c]) if (nr[v] < 0) { nr[v] = V.length; V.push(v); } T.push(nr[a], nr[b], nr[c]); }
+          const n = V.length, P0 = new Float32Array(n * 3), N0 = new Float32Array(n * 3), A = new Float32Array(n * 3), S = new Float32Array(n * 3), G = new Float32Array(n);
+          for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) { P0[i * 3 + c] = A[i * 3 + c] = D[V[i] * 9 + c]; N0[i * 3 + c] = D[V[i] * 9 + 3 + c]; }
+          let e2 = 0; for (let t = 0; t < T.length; t += 3) { const a = T[t] * 3, b = T[t + 1] * 3; e2 += (P0[a] - P0[b]) ** 2 + (P0[a + 1] - P0[b + 1]) ** 2 + (P0[a + 2] - P0[b + 2]) ** 2; } e2 /= T.length / 3 || 1;
+          const varv = Math.max(3, Math.min(60, Math.round(2 * sprid * sprid / e2)));
+          const ute = () => { for (let i = 0; i < n; i++) { const k = i * 3; if (form && h(V[i]) < 0.11) continue; const d = (A[k] - P0[k]) * N0[k] + (A[k + 1] - P0[k + 1]) * N0[k + 1] + (A[k + 2] - P0[k + 2]) * N0[k + 2]; if (d < minst) for (let c = 0; c < 3; c++) A[k + c] += N0[k + c] * (minst - d); } };
+          const cykel = Math.max(2, Math.round(varv / 4)); // slätas och trycks ut om vartannat – svackorna mellan musklerna fylls
+          for (let w = 0; w < varv + 9; w++) { if (w === varv && form) form(A, V, n); S.fill(0); G.fill(0);
+            for (let t = 0; t < T.length; t += 3) { const a = T[t], b = T[t + 1], c = T[t + 2]; G[a] += 2; G[b] += 2; G[c] += 2;
+              for (let k = 0; k < 3; k++) { const x = A[a * 3 + k], y = A[b * 3 + k], z = A[c * 3 + k]; S[a * 3 + k] += y + z; S[b * 3 + k] += x + z; S[c * 3 + k] += x + y; } }
+            const m = w < varv ? 0.7 : 0.35; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) A[i * 3 + k] += (S[i * 3 + k] / (G[i] || 1) - A[i * 3 + k]) * m;
+            if (w >= varv - 1 || w % cykel === cykel - 1) ute(); }
+          // normalerna ur den slätade ytan
+          const N = new Float32Array(n * 3); for (let t = 0; t < T.length; t += 3) { const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3, ux = A[b] - A[a], uy = A[b + 1] - A[a + 1], uz = A[b + 2] - A[a + 2], vx = A[c] - A[a], vy = A[c + 1] - A[a + 1], vz = A[c + 2] - A[a + 2], q = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; for (const w of [a, b, c]) for (let k = 0; k < 3; k++) N[w + k] += q[k]; }
+          for (let i = 0; i < n; i++) { const k = i * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1, s = N[k] * N0[k] + N[k + 1] * N0[k + 1] + N[k + 2] * N0[k + 2] < 0 ? -1 : 1; for (let c = 0; c < 3; c++) N[k + c] *= s / l; }
+          return { V, T, A, N };
+        };
+        // ett plagg: hörnen i tygytan flyttade off utåt; v = höjden på kroppen (klipps raka i shadern)
+        const plagg = (b, valj, typ, off) => { const karta = new Map(); for (let t = 0; t < b.T.length; t += 3) { const tr = [b.T[t], b.T[t + 1], b.T[t + 2]]; if (!tr.every((i) => valj(b.V[i]))) continue;
+            for (const i of tr) { if (!karta.has(i)) { const k = i * 3, v = b.V[i], o = typeof off === 'function' ? off(v) : off; karta.set(i, ut.length / 9);
+              ut.push(b.A[k] + b.N[k] * o, b.A[k + 1] + b.N[k + 1] * o, b.A[k + 2] + b.N[k + 2] * o, b.N[k], b.N[k + 1], b.N[k + 2], typ, X(v), b.A[k + 1] / topp); } ind.push(karta.get(i)); } } };
+        const iHand = (v) => h(v) > 0.38 && h(v) < 0.53 && Math.abs(X(v)) > 0.205;
+        const arm = (v) => Math.abs(X(v)) > 0.205 && h(v) < 0.6;
+        yield; const over = tyg((v) => h(v) < 0.92 && (arm(v) ? h(v) > 0.505 : h(v) > 0.43), 0.04, 0.005, (A, V, n) => {
+          // runt halsen följer tyget huden (annars svävar kragen fritt från halsen)
+          for (let i = 0; i < n; i++) { const v = V[i], a = Math.min(1, Math.max(0, (h(v) - 0.8) / 0.035)) * Math.min(1, Math.max(0, (0.125 - Math.abs(X(v))) / 0.03)), m = a * a * (3 - 2 * a) * 0.9; for (let c = 0; c < 3; c++) A[i * 3 + c] += (D[v * 9 + c] + D[v * 9 + 3 + c] * 0.005 - A[i * 3 + c]) * m; } });
+        yield; const ben = tyg((v) => h(v) > 0.012 && h(v) < 0.605 && (h(v) < 0.4 || Math.abs(X(v)) < 0.215 && !iHand(v)), 0.045, 0.007, (A, V, n) => {
+          // byxbenen faller raka från knäet: ett rör runt benets mittlinje, minst lika vitt som vaden, ned över skon
+          for (const sd of [1, -1]) { const mitt = (h0, h1) => { let x = 0, z = 0, r = 0, m = 0; for (let i = 0; i < n; i++) if (Math.sign(X(V[i])) === sd && h(V[i]) > h0 && h(V[i]) < h1) { x += A[i * 3]; z += A[i * 3 + 2]; m++; } x /= m; z /= m; for (let i = 0; i < n; i++) if (Math.sign(X(V[i])) === sd && h(V[i]) > h0 && h(V[i]) < h1) r += Math.hypot(A[i * 3] - x, A[i * 3 + 2] - z); return [x, z, r / m]; };
+            const K = mitt(0.3, 0.33), B = mitt(0.09, 0.11), W = mitt(0.19, 0.23), hk = 0.315, hb = 0.1, R0 = W[2] * 1.04; let Rb = R0; for (let i = 0; i < n; i++) { const hv = h(V[i]); if (Math.sign(X(V[i])) !== sd || hv > 0.31 || hv < 0.17) continue; const t = (hk - hv) / (hk - hb); Rb = Math.max(Rb, Math.hypot(A[i * 3] - K[0] - (B[0] - K[0]) * t, A[i * 3 + 2] - K[1] - (B[1] + 0.008 - K[1]) * t)); }
+            for (let i = 0; i < n; i++) { const hv = h(V[i]); if (Math.sign(X(V[i])) !== sd || hv > 0.44) continue; const t = (hk - hv) / (hk - hb), tt = Math.min(1.25, t), cx = K[0] + (B[0] - K[0]) * tt, cz = K[1] + (B[1] + 0.008 - K[1]) * tt;
+              const dx = A[i * 3] - cx, dz = A[i * 3 + 2] - cz, r = Math.hypot(dx, dz) || 1e-4, bak = Math.max(0, -dz / r), mal = (R0 + (Rb - R0) * bak * bak * (3 - 2 * bak) * (1 - 0.45 * Math.min(1, Math.max(0, t)))) * (1 - 0.05 * Math.min(1, Math.max(0, t))), in1 = Math.min(1, Math.max(0, (0.44 - hv) / 0.09)), ned = Math.min(1, Math.max(0, (0.17 - hv) / 0.06));
+              const ny = Math.max(r, mal) * (1 - ned) + mal * ned, rr = r + (ny - r) * in1 * in1 * (3 - 2 * in1); A[i * 3] = cx + dx / r * rr; A[i * 3 + 2] = cz + dz / r * rr; } } });
+        yield; const sock = tyg((v) => h(v) < 0.14 && h(v) > 0.02, 0.004, 0.002); plagg(sock, () => true, 38, 0.0055); // strumporna – ingen hud mellan byxa och sko
+        yield; plagg(ben, () => true, 32, 0.004); // byxorna: rakare ben nedåt
+        yield; const fram = (v) => Z(v) > -0.02 && Math.abs(X(v)) < 0.14;
+        plagg(over, (v) => h(v) > 0.6 && (h(v) > 0.78 ? Math.abs(X(v)) < 0.13 : fram(v)), 31, 0.002); // skjortan
+        plagg(over, (v) => arm(v) && h(v) < 0.585, 34, 0.0035); // manschetterna
+        plagg(over, (v) => h(v) > 0.6 && Z(v) > 0 && Math.abs(X(v)) < 0.07, 35, 0.0055); // slipsen
+        // Kragarna är egna former runt halsen (klippta ur tyget blev kanterna hackiga): halsens radie per vinkel och höjd mäts på tygytan,
+        // sedan läggs skjortkragen (rulle upptill, två snibbar fram) och kavajkragen som band utanför. fi = 0 rakt fram, π = nacken.
+        { const NF = 48, NH = 34, H0 = 0.77, H1 = 0.92; let cz = 0, m = 0; const P = over.A, q = over.V.length;
+          for (let i = 0; i < q; i++) { const y = P[i * 3 + 1] / topp; if (y > 0.85 && y < 0.88 && Math.abs(P[i * 3]) < 0.075) { cz += P[i * 3 + 2]; m++; } } cz /= m || 1;
+          const sum = new Float64Array(NF * NH), ant = new Float64Array(NF * NH);
+          for (let i = 0; i < q; i++) { const y = P[i * 3 + 1] / topp, x = P[i * 3], z = P[i * 3 + 2] - cz; if (y < H0 || y > H1 || Math.abs(x) > 0.17) continue; const f = Math.atan2(Math.abs(x), z) / Math.PI * (NF - 1), g = (y - H0) / (H1 - H0) * (NH - 1), r = Math.hypot(x, z);
+            for (let a = Math.floor(f); a <= Math.ceil(f); a++) for (let b = Math.floor(g); b <= Math.ceil(g); b++) { const w = Math.max(0.001, (1 - Math.abs(f - a)) * (1 - Math.abs(g - b))); sum[b * NF + a] += r * w; ant[b * NF + a] += w; } }
+          let R = new Float64Array(NF * NH); for (let a = 0; a < NF; a++) { let sist = 0; for (let b = NH - 1; b >= 0; b--) { const k = b * NF + a; if (ant[k] > 0.01) sist = sum[k] / ant[k]; R[k] = sist; } let upp = 0; for (let b = 0; b < NH; b++) { const k = b * NF + a; if (R[k] > 0) upp = R[k]; else R[k] = upp; } }
+          for (let w = 0; w < 3; w++) { const U = R.slice(); for (let b = 0; b < NH; b++) for (let a = 0; a < NF; a++) U[b * NF + a] = (R[b * NF + a] * 2 + R[b * NF + Math.abs(a - 1)] + R[b * NF + (a === NF - 1 ? a - 1 : a + 1)] + R[Math.max(0, b - 1) * NF + a] + R[Math.min(NH - 1, b + 1) * NF + a]) / 6; R = U; }
+          const rad = (fi, y) => { const f = Math.min(NF - 1.001, Math.abs(fi) / Math.PI * (NF - 1)), g = Math.min(NH - 1.001, Math.max(0, (y - H0) / (H1 - H0) * (NH - 1))), a = Math.floor(f), b = Math.floor(g), u = f - a, w = g - b; return (R[b * NF + a] * (1 - u) + R[b * NF + a + 1] * u) * (1 - w) + (R[(b + 1) * NF + a] * (1 - u) + R[(b + 1) * NF + a + 1] * u) * w; };
+          const kurva = (pk, u) => { for (let i = 1; i < pk.length; i++) if (u <= pk[i][0]) { const k = (u - pk[i - 1][0]) / (pk[i][0] - pk[i - 1][0]), s = k * k * (3 - 2 * k); return pk[i - 1][1] + (pk[i][1] - pk[i - 1][1]) * s; } return pk[pk.length - 1][1]; };
+          const topK = (fi) => kurva([[0, 0.838], [0.35, 0.85], [0.85, 0.87], [1.5, 0.881], [3.15, 0.888]], fi);
+          const band = (typ, fram, bak, rader) => { const NS = 46, NR = rader.length, NT = 10; for (const sd of [1, -1]) { const b0 = ut.length / 9, kol = [];
+              for (let i = 0; i <= NS; i++) { const s = Math.pow(i / NS, 1.25), rad1 = []; // kolumnen: rullen upptill + fliken nedåt
+                for (let j = 0; j < NR + NT; j++) { const t = j < NR ? 0 : (j - NR + 1) / NT, f0 = fram(t), fi = f0 + (Math.PI - f0) * s, yT = topK(fi) + (typ === 39 ? -0.0115 : 0), yB = bak(fi, yT);
+                  const y = j < NR ? yT + rader[j][0] : yT - 0.002 + (yB - yT + 0.002) * t, o = j < NR ? rader[j][1] : rader[NR - 1][1] + (typ === 39 ? 0.005 : 0.003) * Math.sin(Math.min(1, t * 1.4) * Math.PI / 2);
+                  const r0 = rad(fi, j < NR ? yT - 0.004 : y), rr = r0 + o; rad1.push([sd * Math.sin(fi) * rr, y * topp, cz + Math.cos(fi) * rr, s, t]); } kol.push(rad1); }
+              const M = NR + NT; for (let i = 0; i <= NS; i++) for (let j = 0; j < M; j++) { const a = kol[Math.max(0, i - 1)][j], b = kol[Math.min(NS, i + 1)][j], c = kol[i][Math.max(0, j - 1)], d = kol[i][Math.min(M - 1, j + 1)], p = kol[i][j];
+                const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - c[0], vy = d[1] - c[1], vz = d[2] - c[2]; let n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; const l = Math.hypot(...n) || 1, tk = n[0] * p[0] + n[2] * (p[2] - cz) < 0 && j > 0 ? -1 : 1;
+                ut.push(p[0], p[1], p[2], tk * n[0] / l, tk * n[1] / l, tk * n[2] / l, typ, typ === 39 ? p[1] / topp : p[3], p[4]); }
+              for (let i = 0; i < NS; i++) for (let j = 0; j < M - 1; j++) { const a = b0 + i * M + j, b = a + M; ind.push(a, b, a + 1, a + 1, b, b + 1); } } };
+          band(36, (t) => 0.05 + 0.4 * t, (fi, yT) => yT - 0.032 - 0.027 * Math.exp(-Math.pow((fi - 0.44) / 0.24, 2)), [[-0.012, 0.0005], [-0.002, 0.0035], [0, 0.005], [-0.0012, 0.0072]]);
+          band(39, () => 0.42, (fi, yT) => yT - 0.033, [[-0.01, 0.0105], [-0.0015, 0.0115], [0, 0.013], [-0.0012, 0.0148]]); }
+        yield; plagg(over, () => true, 30, (v) => 0.012 + 0.005 * Math.min(1, Math.max(0, (Math.abs(X(v)) - 0.17) / 0.05))); // kavajen
+        plagg(over, (v) => h(v) > 0.6 && Math.abs(X(v)) < 0.17, 37, 0.0155); // slagen och kavajkragen
+        // Läderskorna: en läst i fotens egen riktning av valv (som tennisskorna), smal med rundad tå, sula och klack. typ 33 ± = läget längs foten.
+        for (const sd of [1, -1]) { yield;
+          const vs = []; let y0 = 9; for (let v = 0; v < nv; v++) if (Math.sign(X(v)) === sd && h(v) < 0.1) { vs.push(v); y0 = Math.min(y0, Y(v)); }
+          if (vs.length < 20) continue;
+          const lag = vs.filter((v) => Y(v) < y0 + 0.05); let ox = 0, oz = 0; for (const v of lag) { ox += X(v); oz += Z(v); } ox /= lag.length; oz /= lag.length;
+          let sxx = 0, sxz = 0, szz = 0; for (const v of lag) { const dx = X(v) - ox, dz = Z(v) - oz; sxx += dx * dx; sxz += dx * dz; szz += dz * dz; }
+          const vin = 0.5 * Math.atan2(2 * sxz, sxx - szz); let ax = Math.cos(vin), az = Math.sin(vin); if (az < 0) { ax = -ax; az = -az; }
+          const nx = az, nz = -ax, lang = (v) => (X(v) - ox) * ax + (Z(v) - oz) * az, sid = (v) => (X(v) - ox) * nx + (Z(v) - oz) * nz;
+          let a0 = 9, a1 = -9; for (const v of lag) { a0 = Math.min(a0, lang(v)); a1 = Math.max(a1, lang(v)); }
+          a0 -= 0.014; a1 += 0.042; const L = a1 - a0, ys = y0 - 0.012, NR = 40, NS = 26;
+          const led = (pk, u) => { for (let i = 1; i < pk.length; i++) if (u <= pk[i][0]) { const k = (u - pk[i - 1][0]) / (pk[i][0] - pk[i - 1][0]), m = k * k * (3 - 2 * k); return pk[i - 1][1] + (pk[i][1] - pk[i - 1][1]) * m; } return pk[pk.length - 1][1]; };
+          const HP = [[0, 0.085], [0.12, 0.092], [0.3, 0.09], [0.46, 0.078], [0.6, 0.06], [0.76, 0.048], [0.92, 0.042], [1, 0.036]], BP = [[0, 0.026], [0.14, 0.033], [0.4, 0.035], [0.68, 0.043], [0.86, 0.037], [1, 0.03]];
+          const R = [];
+          for (let i = 0; i <= NR; i++) { const u = 0.5 - 0.5 * Math.cos(Math.PI * i / NR), al = a0 + u * L, band = L / NR * 1.4; let l0 = 9, l1 = -9, hy = -9;
+            for (const v of vs) { if (Math.abs(lang(v) - al) > band) continue; if (Y(v) < y0 + 0.07) { l0 = Math.min(l0, sid(v)); l1 = Math.max(l1, sid(v)); } if (u > 0.45 && Y(v) < y0 + 0.07) hy = Math.max(hy, Y(v)); }
+            const har = l1 > l0; R.push({ u, al, c: har ? (l0 + l1) / 2 : null, w: Math.max(led(BP, u), har ? (l1 - l0) / 2 + 0.0035 : 0), hh: Math.max(led(HP, u), hy > -9 ? hy - ys + 0.007 : 0) }); }
+          for (let i = 1; i <= NR; i++) if (R[i].c === null) R[i].c = R[i - 1].c; for (let i = NR - 1; i >= 0; i--) if (R[i].c === null) R[i].c = R[i + 1].c; // utanför foten: rakt fram från närmaste tvärsnitt
+          // lästen slätas ordentligt (tårna gav annars veck i skotån) men blir aldrig smalare eller lägre än foten
+          const slata = (k, n) => { for (let om = 0; om < n; om++) { const v = R.map((q) => q[k]); for (let i = 1; i < NR; i++) R[i][k] = (v[i - 1] + 2 * v[i] + v[i + 1]) / 4; } };
+          for (const q of R) { q.c0 = q.c; q.w2 = q.w; q.h2 = q.hh; } slata('c', 24);
+          for (const q of R) q.w2 = Math.max(q.w, q.w + Math.abs(q.c - q.c0) * 0.8); slata('w2', 6); slata('h2', 6);
+          for (const q of R) { q.w2 = Math.max(q.w2, q.w + Math.abs(q.c - q.c0) * 0.6); q.h2 = Math.max(q.h2, q.hh); } slata('w2', 4); slata('h2', 4);
+          for (const q of R) { q.w = Math.max(q.w, q.w2 || 0); q.hh = Math.max(q.hh, q.h2 || 0);
+            const kapa = q.u < 0.1 ? Math.sqrt(Math.max(0, 1 - Math.pow(1 - q.u / 0.1, 2))) : q.u > 0.8 ? Math.sqrt(Math.max(0, 1 - Math.pow((q.u - 0.8) / 0.2, 2.6))) : 1;
+            q.w *= Math.max(0.004, kapa); if (q.u > 0.82) q.hh = Math.max(0.0165, q.hh * (0.4 + 0.6 * kapa)); }
+          const b0 = ut.length / 9, M = NS + 5, lagg = (q, lat, y, lu) => ut.push(ox + ax * q.al + nx * lat, y, oz + az * q.al + nz * lat, 0, 0, 0, 33 + (q.u - 0.5) * 0.8, lu, y - ys);
+          for (const q of R) { lagg(q, q.c + q.w * 1.04, ys, 1); lagg(q, q.c + q.w * 1.05 + 0.002, ys + 0.012, 1); // sulan går ut en aning (randen)
+            for (let j = 0; j <= NS; j++) { const fi = j / NS * Math.PI, co = Math.cos(fi), si = Math.sin(fi);
+              lagg(q, q.c + Math.sign(co) * Math.pow(Math.abs(co), 0.82) * q.w, ys + 0.0125 + (q.hh - 0.0125) * Math.pow(si, 0.8), co); }
+            lagg(q, q.c - q.w * 1.05 - 0.002, ys + 0.012, -1); lagg(q, q.c - q.w * 1.04, ys, -1); }
+          const t0 = ind.length;
+          for (let i = 0; i < NR; i++) { for (let j = 0; j < M - 1; j++) { const p = b0 + i * M + j, q = p + M; ind.push(p, q, p + 1, p + 1, q, q + 1); } const p = b0 + i * M, q = p + M; ind.push(p, p + M - 1, q, q, p + M - 1, q + M - 1); }
+          const slut = ut.length / 9, nn = new Float32Array((slut - b0) * 3), g = (w, c) => ut[w * 9 + c];
+          for (let t = t0; t < ind.length; t += 3) { const A = ind[t], B = ind[t + 1], C = ind[t + 2], ux = g(B, 0) - g(A, 0), uy = g(B, 1) - g(A, 1), uz = g(B, 2) - g(A, 2), vx = g(C, 0) - g(A, 0), vy = g(C, 1) - g(A, 1), vz = g(C, 2) - g(A, 2);
+            const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; for (const w of [A, B, C]) for (let c = 0; c < 3; c++) nn[(w - b0) * 3 + c] += n[c]; }
+          for (let w = b0; w < slut; w++) { const i = w - b0, q = R[Math.floor(i / M)], mx = ox + ax * q.al + nx * q.c, mz = oz + az * q.al + nz * q.c, my = ys + q.hh * 0.35, l = Math.hypot(nn[i * 3], nn[i * 3 + 1], nn[i * 3 + 2]) || 1;
+            const d = nn[i * 3] * (g(w, 0) - mx) + nn[i * 3 + 1] * (g(w, 1) - my) + nn[i * 3 + 2] * (g(w, 2) - mz), tk = d < 0 ? -1 : 1; for (let c = 0; c < 3; c++) ut[w * 9 + 3 + c] = tk * nn[i * 3 + c] / l; }
+        }
+        yield; tbBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tbBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ut), gl.STATIC_DRAW);
+        const stor = ut.length / 9 > 65535; tbInd = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tbInd);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, stor ? new Uint32Array(ind) : new Uint16Array(ind), gl.STATIC_DRAW); tbAntal = ind.length; tbStor = stor;
+        tbTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tbTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255])); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      } catch (err) { console.warn('Kontorskläderna kunde inte byggas', err); tbAntal = 0; }
+    }
     function byggTillbehor(r, SC = false) { // SC = Scania Förarhälsa: keps, halsduk i landslagets färger och bröstmärket Scania × Ski Team
       try {
         const D = r.data, I = r.index, nv = D.length / 9; let topp = -9, toppI = 0;

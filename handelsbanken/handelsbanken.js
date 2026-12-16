@@ -273,6 +273,24 @@
         <p class="hbk-text">Rekommendationen för vuxna är 150–300 minuter i veckan. Vilodagarna räknas också.</p>
         <button class="hb-knapp-primar" data-g="pass-ny">${A.ik('plus')}Logga ett pass</button></section>`;
   }
+  /* Första skärmen på Idag, Hälsokoll och Jag (användaren: "samma clean regel på alla sidor som tennis"): sidhuvudet, staden, bågen med ETT tal,
+     en rubrik, en rad och en knapp. Resten ligger under skärmkanten; knappen gf-ner (app.js) glider ner till [data-gf-ner]. */
+  const fokusTopp = (k = '') => { const ik = A.ik; return `<div class="hbo-topp${k}"><button type="button" class="hbo-rund" data-g="verktyg" data-v="" aria-label="Verktyg för arbetsdagen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button><img class="hbo-logga" src="partner/handelsbanken/handelsbanken-vit.svg" alt="Handelsbanken"><button type="button" class="hbo-rund" data-g="flik" data-v="jag" aria-label="Jag">${ik('jag')}</button></div>`; };
+  function fokus({ ringar = '', p, ikon, skala = ['', ''], tal, namn, rubrik, text, knapp, g = 'gf-ner', not = '' }) {
+    const ik = A.ik, e = A.e, BAGE = 'M 16 84 A 210 210 0 0 1 304 84';
+    return `<section class="hbo">
+        <div class="hbo-bak" aria-hidden="true">${A.stadHtml()}<i class="hbo-ton"></i></div>
+        ${fokusTopp()}
+        ${ringar || '<div class="hbo-luft"></div>'}
+        <div class="hbo-fokus">
+          <div class="hbo-bage"><svg viewBox="0 0 320 96" aria-hidden="true"><defs><linearGradient id="hbo-g" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="304" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#9fd6ff"/></linearGradient></defs><g class="hbo-prick"><circle cx="62.7" cy="37.3" r="1.6"/><circle cx="125.3" cy="17.6" r="1.6"/><circle cx="194.7" cy="17.6" r="1.6"/><circle cx="257.3" cy="37.3" r="1.6"/></g><path class="hbo-spar" d="${BAGE}" pathLength="100"/><path class="hbo-v" d="${BAGE}" pathLength="100" style="stroke-dasharray:${Math.max(0, Math.min(100, p))} 100"/></svg><i>${skala[0]}</i><i>${skala[1]}</i><span class="hbo-bricka">${ik(ikon)}</span></div>
+          <b class="hbo-tal tal" role="img" aria-label="${e(namn)}: ${tal}">${tal}</b><span class="hbo-etikett">${e(namn)}</span>
+          <h1 class="hbo-rubrik">${e(rubrik)}</h1>
+          <p class="hbo-text">${e(text)}</p>
+          <button type="button" class="hbo-knapp" data-g="${g}">${e(knapp)}</button>
+          ${not ? `<small class="hbo-not">${e(not)}</small>` : ''}
+        </div></section>`;
+  }
   function idag() {
     const ik = A.ik, e = A.e, B = balans(), h = new Date().getHours(), sedan = sedanSist();
     const fq = new URLSearchParams(location.search).get('fas'); // ?fas= (test) styr även hälsningen
@@ -289,19 +307,7 @@
     // Idag som en skärm med EN sak i fokus (2026-12-15, användaren: "fixa samma oura grej på denna med"): staden fyller skärmen, fyra små ringar,
     // dagens balans som båge och stort tal, en rubrik, en rad och en knapp. Resten kommer när man rullar.
     const chip = ([g, ic, t, tal, p]) => `<button type="button" class="hbo-chip" data-g="${g}" aria-label="${t}: ${tal}"><span class="hbo-skiva" style="--p:${Math.max(4, Math.round(p * 100))}">${ik(ic)}<b class="tal">${tal}</b></span><small>${t}</small></button>`;
-    const BAGE = 'M 16 84 A 210 210 0 0 1 304 84';
-    return `<section class="hbo">
-        <div class="hbo-bak" aria-hidden="true">${A.stadHtml()}<i class="hbo-ton"></i></div>
-        <div class="hbo-topp"><button type="button" class="hbo-rund" data-g="verktyg" data-v="" aria-label="Verktyg för arbetsdagen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button><img class="hbo-logga" src="partner/handelsbanken/handelsbanken-vit.svg" alt="Handelsbanken"><button type="button" class="hbo-rund" data-g="flik" data-v="jag" aria-label="Jag">${ik('jag')}</button></div>
-        <div class="hbo-chips">${[['hb-paus', 'klocka', 'Pauser', `${B.n}`, Math.min(1, B.n / MAL)], ['pass-ny', 'sko', 'Rörelse', `${B.vecka}`, Math.min(1, B.vecka / 150)], ['checkin', 'mane', 'Sömn', `${B.somn ?? '–'}`, B.somn === null ? 0 : B.somn / 10], ['hb-andas', 'vag', 'Stress', `${B.stress ?? '–'}`, B.stress === null ? 0 : (10 - B.stress) / 10]].map(chip).join('')}</div>
-        <div class="hbo-fokus">
-          <div class="hbo-bage"><svg viewBox="0 0 320 96" aria-hidden="true"><defs><linearGradient id="hbo-g" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="304" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#9fd6ff"/></linearGradient></defs><g class="hbo-prick"><circle cx="62.7" cy="37.3" r="1.6"/><circle cx="125.3" cy="17.6" r="1.6"/><circle cx="194.7" cy="17.6" r="1.6"/><circle cx="257.3" cy="37.3" r="1.6"/></g><path class="hbo-spar" d="${BAGE}" pathLength="100"/><path class="hbo-v" d="${BAGE}" pathLength="100" style="stroke-dasharray:${Math.max(0, Math.min(100, B.v))} 100"/></svg><i>0</i><i>100</i><span class="hbo-bricka">${ik('hjarta')}</span></div>
-          <b class="hbo-tal tal" role="img" aria-label="Dagens balans ${B.v} av 100">${B.v}</b><span class="hbo-etikett">Dagens balans</span>
-          <h1 class="hbo-rubrik">${ord}</h1>
-          <p class="hbo-text">${e(hej)}, ${e(A.namn())}. ${e(nasta)}.</p>
-          <button type="button" class="hbo-knapp" data-g="hb-paus">Ta en mikropaus</button>
-          <small class="hbo-not">En vägledning, ingen mätning.</small>
-        </div></section>
+    return `${fokus({ ringar: `<div class="hbo-chips">${[['hb-paus', 'klocka', 'Pauser', `${B.n}`, Math.min(1, B.n / MAL)], ['pass-ny', 'sko', 'Rörelse', `${B.vecka}`, Math.min(1, B.vecka / 150)], ['checkin', 'mane', 'Sömn', `${B.somn ?? '–'}`, B.somn === null ? 0 : B.somn / 10], ['hb-andas', 'vag', 'Stress', `${B.stress ?? '–'}`, B.stress === null ? 0 : (10 - B.stress) / 10]].map(chip).join('')}</div>`, p: B.v, ikon: 'hjarta', skala: [0, 100], tal: B.v, namn: 'Dagens balans', rubrik: ord, text: `${hej}, ${A.namn()}. ${nasta}.`, knapp: 'Ta en mikropaus', g: 'hb-paus', not: 'En vägledning, ingen mätning.' })}
       ${aktiv ? traningKort(B) : ''}
       <section class="hbk hbk-paus in" style="--i:2"><div class="hbk-rubrik"><h3>Mina pauser</h3><span class="hbk-varde tal">${Math.min(B.n, MAL)} av ${MAL}</span></div>
         <div class="hbp-rad" role="img" aria-label="${B.n} av ${MAL} mikropauser idag">${Array.from({ length: MAL }, (_, k) => `<i ${k < B.n ? 'data-pa' : ''}>${k < B.n ? ik('bock') : ''}</i>`).join('')}</div>
@@ -369,7 +375,7 @@
   const slut = () => `<footer class="hb-slut in" style="--i:9"><img src="partner/handelsbanken/handelsbanken-vit.svg" alt="Handelsbanken">
     <span class="hb-slut-rad"><span class="hb-slut-x" aria-hidden="true">×</span><svg viewBox="0 0 1274.2 395" aria-label="Uperformance"><use href="#logo" width="1274.2" height="395"/></svg></span><span class="hb-slut-titel">Friskvård för medarbetare</span></footer>`; // märkningen står på välkommen, i Jag och på visningssidan (användaren tog bort den här 2026-12-13)
   window.UPHB = {
-    slut,
+    slut, fokus, fokusTopp,
     init: (a) => { A = a; },
     pausKort, aterhamtKort, utmaningKort, kroppKort, idag,
     pauser: () => pauserIdag().length,

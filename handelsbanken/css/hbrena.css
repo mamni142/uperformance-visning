@@ -1,0 +1,53 @@
+/* Menyn i Ouras anda och rena förstasidor på alla flikar (2026-12-16, användaren: "fixa oura på handelsbanken och alla sidor som tennis",
+   "samma clean regel på alla sidor som tennis") – samma regler som tennis/css/rena.css. Laddas SIST. Bara transform/opacitet rör sig. */
+
+/* 01 menyn: en lugn glaskapsel med fyra flikar och en fristående rund plusknapp i samma glas (utanför .flik-kapsel i app.html), ovanför hemstrecket */
+body[data-hb-lage] .app #flikrad { left: 16px; right: 16px; bottom: max(calc(var(--botten) - 8px), 26px); height: 64px; display: flex; gap: 10px; align-items: center; }
+body[data-hb-lage] .app #flikrad[hidden] { display: none; }
+body[data-hb-lage] .app #flikrad .flik-kapsel { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 64px; padding: 5px; box-sizing: border-box; border-radius: 999px; }
+body[data-hb-lage] .app #flikrad .flik-kapsel, body[data-hb-lage] .app #flikrad .flik-plus { background: rgba(10, 46, 78, .62) !important; border: 0 !important;
+  -webkit-backdrop-filter: blur(34px) saturate(1.3) !important; backdrop-filter: blur(34px) saturate(1.3) !important;
+  box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .22), 0 10px 34px rgba(0, 12, 24, .3) !important; }
+body[data-hb-lage] .app #flikrad :is(.flik-kapsel, .flik-plus)::before, body[data-hb-lage] .app #flikrad :is(.flik-kapsel, .flik-plus)::after, body[data-hb-lage] .app #flikrad .plus-glas { display: none !important; }
+body[data-hb-lage] .app #flikrad .flik-kapsel > button { height: 54px; gap: 4px; color: rgba(255, 255, 255, .76) !important; }
+body[data-hb-lage] .app #flikrad .flik-kapsel > button * { color: inherit !important; }
+body[data-hb-lage] .app #flikrad .flik-kapsel > button[aria-current="page"] { color: #fff !important; }
+body[data-hb-lage] .app #flikrad .flik-kapsel > button svg { display: block; width: 24px; height: 24px; transform: none; }
+body[data-hb-lage] .app #flikrad .flik-kapsel > button span { font-size: 10.5px; line-height: 13px; font-weight: 500; letter-spacing: .01em; }
+body[data-hb-lage] .app #flikrad .flik-kapsel .flik-markor { top: 5px; width: calc((100% - 10px) / 4); height: 54px; }
+body[data-hb-lage] .app #flikrad .flik-kapsel .flik-markor::before { background: rgba(255, 255, 255, .14) !important; box-shadow: none !important; }
+body[data-hb-lage] .app #flikrad .flik-kapsel .flik-markor::after { display: none !important; }
+body[data-hb-lage] .app #flikrad .flik-plus { flex: none; width: 64px; height: 64px; margin: 0; border-radius: 50%; color: #fff !important; animation: none; }
+body[data-hb-lage] .app #flikrad .flik-plus svg { width: 26px; height: 26px; color: #fff; }
+body[data-hb-lage] .app #flikrad .flik-plus svg use { stroke-width: 1.45; }
+body[data-hb-lage] .app #flikrad button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.app:has(.flikrad:not([hidden])) .toast { bottom: calc(max(calc(var(--botten) - 8px), 26px) + 78px); }
+@media (max-width: 350px) { body[data-hb-lage] .app #flikrad { left: 12px; right: 12px; gap: 8px; } body[data-hb-lage] .app #flikrad .flik-kapsel > button span { font-size: 10px; } }
+@media (prefers-reduced-transparency: reduce) { body[data-hb-lage] .app #flikrad :is(.flik-kapsel, .flik-plus) { background: #002d4d !important; } }
+
+/* 02 första skärmen på Hälsokoll och Jag är samma som på Idag (UPHB.fokus): luften står där ringarna står, så att huset, bågen och talet ligger på samma plats */
+.hbo-luft { height: 96px; margin-top: 18px; flex: none; }
+/* det som redan står i fokus upprepas inte i korten under */
+.hbo-utan-ring :is(.sc-rad, .sc-meta, .jg-matare) { display: none !important; }
+.hbo-utan-ring .jg-poang { grid-template-columns: minmax(0, 1fr); }
+
+/* 03 Kropp: avataren fyller första skärmen – samma sidhuvud, väljaren överst och foten precis ovanför menyn */
+.hbo-topp-kropp { margin: -2px 0 10px; }
+.hbo-topp-kropp .hbo-logga { visibility: visible; filter: drop-shadow(0 1px 6px rgba(0, 20, 40, .5)); }
+.hbo-topp-kropp .hbo-rund { background: rgba(0, 35, 62, .42); }
+body[data-hb-lage] .kv-scen { height: max(400px, calc(100vh - var(--topp) - 172px)); margin-bottom: 128px; }
+
+/* 04 staden följer skärmens höjd: skylten står alltid mellan ringarna och bågen, och huset tonar ut i stället för att klippas */
+.hbo { --skylt: 282px; }
+.hbo-bak .hb-stad { top: calc(var(--skylt) - var(--skylt-y, 66vh)) !important; -webkit-mask-image: linear-gradient(#000 calc(100% - 190px), transparent calc(100% - 20px)) !important; mask-image: linear-gradient(#000 calc(100% - 190px), transparent calc(100% - 20px)) !important; }
+@media (max-height: 760px) { .hbo { --skylt: 238px; } .hbo-fokus { margin-top: 60px; } .hbo-luft { height: 86px; } :root body .hbo b.hbo-tal.tal { font-size: 60px; } :root body .hbo h1.hbo-rubrik { font-size: 26px; margin-top: 10px; } .hbo-text { margin-top: 6px; } .hbo-knapp { margin-top: 12px; height: 46px; } .hbo-not { display: none; } }
+/* låga telefoner: allt på första skärmen ryms ovanför menyn */
+@media (max-height: 700px) {
+  .hbo { --skylt: 228px; } .hbo-luft { height: 86px; margin-top: 10px; } .hbo-chips { margin-top: 10px; } .hbo-fokus { margin-top: 48px; }
+  .hbo-bage { width: min(100%, 270px); } :root body .hbo b.hbo-tal.tal { font-size: 52px; margin-top: 0; } .hbo-etikett { margin-top: 2px; } :root body .hbo h1.hbo-rubrik { font-size: 23px; margin-top: 6px; }
+  .hbo-text { margin-top: 4px; font-size: 14px; line-height: 1.35; } .hbo-knapp { margin-top: 8px; height: 42px; } .hbo-not { display: none; } }
+@media (max-width: 370px) { .sc-knappar { grid-template-columns: minmax(0, 1fr) !important; } }
+body[data-hb-lage="aktiv"] .jg-hjalte .jg-trend { color: #9fd6ff !important; }
+/* Bas (ljust): menyn i tätare marin så att den inte blir grå på ljus botten, och första skärmen tonar mot ljust först bakom menyn */
+body[data-hb-lage="bas"] .app #flikrad .flik-kapsel, body[data-hb-lage="bas"] .app #flikrad .flik-plus { background: rgba(0, 45, 77, .86) !important; }
+body[data-hb-lage="bas"] .hbo-ton { background: radial-gradient(60% 150px at 50% 455px, rgba(60, 173, 255, .2), transparent 100%), linear-gradient(180deg, rgba(0, 27, 45, .42) 0, rgba(0, 27, 45, .08) 150px, rgba(0, 27, 45, 0) 240px, rgba(0, 27, 45, 0) 300px, rgba(0, 27, 45, .22) 350px, rgba(0, 27, 45, .5) 420px, rgba(0, 27, 45, .78) 485px, rgba(0, 27, 45, .95) 540px, #001b2d 574px, #001b2d calc(100% - 84px), #f6f5ee 100%) !important; }

@@ -728,6 +728,8 @@
       if (b.fodd == null) b.fodd = t;
       const dt = lugn ? 99 : t - b.fodd;
       const h = w * 40 / 374, by = Math.round(ty - 12), sx = Math.round(tx - w / 2), sy = by - h;
+      // första skärmen (.hbo) lägger staden så att skylten står mellan ringarna och bågen på alla skärmhöjder (hbrena.css 04)
+      const mittY = Math.round(by - h / 2); if (b.mittY !== mittY) { b.mittY = mittY; cv.closest('.hbo')?.style.setProperty('--skylt-y', `${mittY}px`); }
       // fästet: en slät skena (kanal) i mörk lackerad plåt under bokstäverna och två smala stolpar ner till taket – stilrent, som bankens takskyltar
       const mork = b.natt ? '#0f1b28' : '#26333f', kant = b.natt ? 'rgba(170, 215, 255, .5)' : 'rgba(255,255,255,.55)';
       const gx0 = sx + 2, gx1 = sx + w - 2, gy0 = by + 1, gy1 = by + 6;
